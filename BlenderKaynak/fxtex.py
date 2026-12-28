@@ -1,0 +1,16 @@
+from texlib import *
+O='/home/claude/out/fx/';r=np.random.default_rng(3)
+def G(n): y,x=np.mgrid[0:n,0:n].astype('f4');u=(x+.5)/n*2-1;v=(y+.5)/n*2-1;return u,v,np.hypot(u,v),np.dstack([u,v,u*0])
+def sv(n,c,a): save(O+n+'.png',np.dstack([np.broadcast_to(np.asarray(c,'f4') if np.ndim(c)==1 else c,(*a.shape,3)),np.clip(a,0,1)]))
+u,v,d,p=G(256);n1=fbm(p,2,5,seed=1);sm=np.clip(ss(1,.15,d+n1*.55)*(.55+.9*fbm(p,3.5,5,seed=2)+.35),0,1)
+sv('fx_smoke',mix(np.ones((256,256,3)),np.full((256,256,3),.7),ss(-.2,.3,n1)),sm);n2=fbm(p,2.6,6,seed=5);sv('fx_dust',mix(np.ones((256,256,3)),np.full((256,256,3),.55),ss(-.2,.3,n2)),np.clip(ss(1,.1,d+n2*.6)*(.7+.8*fbm(p,5,5,seed=6)),0,1))
+f=np.clip(ss(1,.1,d+fbm(p,2.4,5,seed=8)*.8),0,1);sv('fx_fire',np.dstack([f*0+1,np.clip(f**1.5*.9+.1,0,1),np.clip(f**4*.6,0,1)]),f)
+u,v,d,p=G(64);sv('fx_spark',[1,1,1],ss(1,0,d)**2);sv('fx_ash',[1,1,1],ss(.75,.35,d+fbm(p,2,3,seed=9)*.9));sv('fx_chip',[1,1,1],(d+fbm(p,2,3,seed=4)<.7)*1.);sv('fx_rain',[1,1,1],ss(1,0,np.abs(u))*ss(1,.4,np.abs(v)))
+u,v,d,p=G(128);sv('fx_blood',[1,1,1],ss(.8,.55,d+fbm(p,2.2,4,seed=7)*.7));sv('fx_mist',[1,1,1],np.clip(ss(1,.05,d+fbm(p,2.5,4,seed=17)*.7)*.9,0,1))
+an=np.arctan2(v,u);st=.35+.45*np.abs(np.cos(an*2.5+.4))**6+.2*np.abs(np.cos(an*3.5))**10;sv('fx_flash',np.dstack([d*0+1,np.clip(1.15-d*.6,0,1),np.clip(1-d*1.3,0,1)]),np.clip(ss(st,st*.15,d)+ss(.3,0,d),0,1))
+n=512;u,v,d,p=G(n);h=ss(.55,.28,d+fbm(p,2.2,5,seed=21)*.75)
+for i in range(70):
+    a=r.uniform(0,6.28);q=r.uniform(.35,.93);s=r.uniform(.008,.05)*(1.2-q);x,y=np.cos(a)*q,np.sin(a)*q;c,t=np.cos(a),np.sin(a);du=(u-x)*c+(v-y)*t;dv=-(u-x)*t+(v-y)*c;h=np.maximum(h,ss(1.1,.7,np.hypot(du/ (s*r.uniform(1,3.5)),dv/s)))
+sv('fx_splat',mix(np.full((n,n,3),[.085,.006,.006]),np.full((n,n,3),[.16,.012,.01]),ss(-.2,.3,fbm(p,4,4,seed=22))),h*.94);save(O+'fx_splat_N.png',nrm((cv2.GaussianBlur(h,(0,0),2)*5).astype('f4'),2,False)*.5+.5)
+u,v,d,p=G(128);ds=d+fbm(p,3,4,seed=31)*.35;sv('fx_hole',mix(np.full((128,128,3),[.35,.34,.32]),np.full((128,128,3),[.02,.02,.02]),ss(.5,.3,ds)),ss(.95,.6,ds))
+u,v,d,p=G(512);ds=d+fbm(p,2,6,seed=41)*.5;sv('fx_scorch',np.array([.012,.011,.01]),ss(1,.2,ds)*.9);sv('fx_tracer',[1,1,1],np.ones((8,8)))

@@ -1,0 +1,16 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild*/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+Test/
+*.csproj
+*.sln
+*.slnx
+.DS_Store
+KurulumRaporu.txt
+.vscode/
+.idea/
+*.blend1
+__pycache__/

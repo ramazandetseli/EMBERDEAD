@@ -1,0 +1,53 @@
+#if UNITY_EDITOR
+using System.IO;
+using UnityEngine;
+
+public class Pilot : MonoBehaviour
+{
+    float shot, t;
+    int n, frames;
+    BotBrain brain;
+    float goal = 40;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Init()
+    {
+        if (!File.Exists("Test/basla")) return;
+        File.Delete("Test/basla");
+        Application.runInBackground = true;
+        new GameObject("Pilot").AddComponent<Pilot>();
+    }
+
+    void Update()
+    {
+        t += Time.unscaledDeltaTime;
+        frames++;
+        shot -= Time.unscaledDeltaTime;
+        if (shot <= 0 && t > 3)
+        {
+            shot = 6;
+            ScreenCapture.CaptureScreenshot("Test/kare" + n++ + ".png");
+            var p = Game.Player;
+            File.AppendAllText("Test/pilot.log", t.ToString("F0") + "s fps " + (frames / 6f).ToString("F0") + " durum " + Game.State + " yer " + (p != null ? p.Position.ToString("F1") + " can " + p.Total.ToString("F0") : "-") + " zombi " + Zombie.All.Count + " asansör " + Game.ElevatorTime.ToString("F0") + "\n");
+            frames = 0;
+        }
+        if (t > 5 && Game.State == GameState.Menu) { Game.Begin(); brain = new BotBrain(Game.Player); }
+    }
+
+    public static bool Drive(Survivor s, ref Cmd c, float dt)
+    {
+        var p = FindAnyObjectByType<Pilot>();
+        if (p == null || p.brain == null) return false;
+        float far = Director.Length(Game.Map.path);
+        if (!Game.LeftSafeRoom && p.t > 14) foreach (var u in Usable.All) if (u is SafeDoor) { u.Use(s); break; }
+        if (p.t < 14) foreach (var u in Usable.All.ToArray()) if (u is Pickup && u.Prompt(s) != null && Vector3.Distance(u.transform.position, s.Position) < 9) { u.Use(s); break; }
+        float at = Director.Progress(s.Position) * far;
+        if (p.t > 16) p.goal = Mathf.Max(p.goal, at + 8);
+        Vector3 g = Director.Along(Game.Map.path, Mathf.Min(p.goal, far - 1));
+        if (at > far - 26) foreach (var u in Usable.All) if (u is Generator && !Game.ElevatorCalled) { g = u.transform.position; if (Vector3.Distance(g, s.Position) < 4) { u.Use(s); break; } }
+        if (Game.ElevatorCalled) g = Game.Map.cage + new Vector3(0, 0, Game.Boarding ? 0 : -5);
+        p.brain.Drive(ref c, dt, p.t < 14 ? s.Position : g);
+        return true;
+    }
+}
+#endif

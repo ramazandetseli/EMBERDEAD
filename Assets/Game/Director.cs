@@ -1,0 +1,204 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+public class Director : MonoBehaviour
+{
+    static Director I;
+    public static bool Danger { get; private set; }
+    public static float Shake;
+    public static string Message = "";
+    public static float MessageTime;
+    readonly float[] stress = new float[4];
+    readonly Queue<Kind> queue = new Queue<Kind>();
+    float hordeTimer = 55, specialTimer = 40, relax, spawnT, travelled, dangerT;
+    bool tankDone, finale;
+    int next, finaleTanks;
+    const int Cap = 30;
+
+    void Awake()
+    {
+        I = this;
+        Danger = false;
+        Shake = 0;
+        MessageTime = 0;
+    }
+
+    public static void Say(string s) { Message = s; MessageTime = 4; }
+
+    public static void Stress(Survivor s, float dmg)
+    {
+        if (I != null) I.stress[s.id] = Mathf.Min(1, I.stress[s.id] + dmg / 45f);
+    }
+
+    public static void Quake(Vector3 at, float power)
+    {
+        if (Game.Player != null) Shake = Mathf.Max(Shake, power * Mathf.Clamp01(1 - Vector3.Distance(at, Game.Player.Position) / 22));
+    }
+
+    public static void Noise(Vector3 at, float radius)
+    {
+        for (int i = 0; i < Zombie.All.Count; i++)
+        {
+            var z = Zombie.All[i];
+            if (z.awake) continue;
+            float d = Vector3.Distance(z.transform.position, at);
+            if (d < radius * 0.45f || (d < radius && Random.value < 0.12f)) z.Wake(false);
+        }
+    }
+
+    public static void Horde(int n, string text)
+    {
+        if (I == null) return;
+        for (int i = 0; i < n; i++) I.queue.Enqueue(Kind.Common);
+        Sfx.Play2D("horde", 0.8f);
+        if (text != null) Say(text);
+    }
+
+    public static void Finale()
+    {
+        I.finale = true;
+        I.hordeTimer = 3;
+        I.specialTimer = 14;
+        I.relax = 0;
+    }
+
+    public void Populate()
+    {
+        var path = Game.Map.path;
+        float total = Length(path);
+        for (float d = 58; d < total - 6; d += Random.Range(5.5f, 9f))
+        {
+            Vector3 p = Along(path, d);
+            int n = Random.value < 0.25f ? 3 : 1;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 q = p + new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-4f, 4f));
+                if (NavMesh.SamplePosition(q, out var h, 5, NavMesh.AllAreas) && Connected(h.position)) Zombie.Spawn(Kind.Common, h.position, Random.Range(0, 360), false);
+            }
+        }
+    }
+
+    bool Connected(Vector3 p)
+    {
+        var path = new NavMeshPath();
+        return NavMesh.SamplePosition(Game.Map.outside, out var s, 5, NavMesh.AllAreas) && NavMesh.CalculatePath(p, s.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
+    }
+
+    void Update()
+    {
+        float dt = Time.deltaTime;
+        MessageTime -= dt;
+        Shake = Mathf.MoveTowards(Shake, 0, dt * 1.6f);
+        if (Game.State != GameState.Playing || !Game.LeftSafeRoom) return;
+        float peak = 0;
+        int awake = 0;
+        foreach (var z in Zombie.All)
+        {
+            if (z.dead || !z.awake) continue;
+            awake++;
+            if (z.prey != null && Vector3.Distance(z.transform.position, z.prey.Position) < 9) stress[z.prey.id] = Mathf.Min(1, stress[z.prey.id] + dt * 0.03f);
+        }
+        for (int i = 0; i < 4; i++) { stress[i] = Mathf.MoveTowards(stress[i], 0, dt * 0.035f); peak = Mathf.Max(peak, stress[i]); }
+        dangerT = awake > 2 ? 3 : dangerT - dt;
+        Danger = dangerT > 0;
+        if (peak > 0.85f && relax <= 0 && !finale) { relax = Random.Range(22f, 34f); queue.Clear(); }
+        relax -= dt;
+
+        if (relax <= 0)
+        {
+            hordeTimer -= dt;
+            specialTimer -= dt;
+        }
+        if (hordeTimer <= 0)
+        {
+            hordeTimer = finale ? Random.Range(17f, 24f) : Random.Range(75f, 115f);
+            Horde(finale ? 15 : Random.Range(13, 20), finale ? null : "Bir sürü geliyor!");
+        }
+        if (specialTimer <= 0)
+        {
+            specialTimer = finale ? Random.Range(16f, 25f) : Random.Range(34f, 55f);
+            queue.Enqueue(next++ % 2 == 0 ? Kind.Ciglik : Kind.Ciger);
+        }
+        float progress = Game.Player != null ? Progress(Game.Player.Position) : 0;
+        if (!tankDone && progress > 0.6f) { tankDone = true; queue.Enqueue(Kind.Kazici); }
+        if (finale && finaleTanks == 0 && Game.ElevatorTime < 45) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
+
+        spawnT -= dt;
+        if (queue.Count > 0 && spawnT <= 0 && Alive() < Cap)
+        {
+            spawnT = finale ? 0.28f : 0.35f;
+            if (FindSpot(out var p, queue.Peek() == Kind.Kazici ? 26 : 15))
+            {
+                var k = queue.Dequeue();
+                var z = Zombie.Spawn(k, p, Random.Range(0, 360), k != Kind.Ciglik);
+                if (k == Kind.Ciglik) z.Wake(false);
+                if (k == Kind.Kazici) { Say("KAZICI GELİYOR!"); Sfx.Play2D("kazici1", 0.9f); Sfx.Music("tank_music"); }
+            }
+        }
+    }
+
+    static int Alive()
+    {
+        int n = 0;
+        foreach (var z in Zombie.All) if (!z.dead) n++;
+        return n;
+    }
+
+    bool FindSpot(out Vector3 spot, float min)
+    {
+        spot = default;
+        var up = Survivor.All.FindAll(s => s.Alive);
+        if (up.Count == 0) return false;
+        for (int i = 0; i < 14; i++)
+        {
+            var s = up[Random.Range(0, up.Count)];
+            float a = Random.Range(0, Mathf.PI * 2), r = Random.Range(min, min + 24);
+            Vector3 p = s.Position + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+            if (!NavMesh.SamplePosition(p, out var h, 4, NavMesh.AllAreas) || !Connected(h.position)) continue;
+            bool seen = false;
+            foreach (var o in up)
+            {
+                float d = Vector3.Distance(o.Position, h.position);
+                if (d < min - 3) seen = true;
+                if (d < 42 && (!o.isPlayer || Vector3.Angle(o.AimDir, h.position - o.Eye) < 62) && Layers.Clear(o.Eye, h.position + Vector3.up * 1.4f)) seen = true;
+            }
+            if (seen) continue;
+            spot = h.position;
+            return true;
+        }
+        return false;
+    }
+
+    public static float Length(Vector3[] p)
+    {
+        float l = 0;
+        for (int i = 1; i < p.Length; i++) l += Vector3.Distance(p[i - 1], p[i]);
+        return l;
+    }
+
+    public static Vector3 Along(Vector3[] p, float d)
+    {
+        for (int i = 1; i < p.Length; i++)
+        {
+            float l = Vector3.Distance(p[i - 1], p[i]);
+            if (d <= l) return Vector3.Lerp(p[i - 1], p[i], d / l);
+            d -= l;
+        }
+        return p[p.Length - 1];
+    }
+
+    public static float Progress(Vector3 at)
+    {
+        var p = Game.Map.path;
+        float best = 1e9f, run = 0, res = 0;
+        for (int i = 1; i < p.Length; i++)
+        {
+            Vector3 d = p[i] - p[i - 1];
+            float t = Mathf.Clamp01(Vector3.Dot(at - p[i - 1], d) / d.sqrMagnitude), q = Vector3.Distance(at, p[i - 1] + d * t);
+            if (q < best) { best = q; res = run + t * d.magnitude; }
+            run += d.magnitude;
+        }
+        return res / run;
+    }
+}

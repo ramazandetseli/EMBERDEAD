@@ -1,0 +1,174 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+public enum GameState { Menu, Playing, Paused, Won, Lost }
+
+public class Game : MonoBehaviour
+{
+    public static Game I;
+    public static GameState State;
+    public static MapInfo Map;
+    public static Survivor Player;
+    public static bool LeftSafeRoom, ElevatorCalled, Boarding;
+    public static float ElevatorTime, Clock;
+    public static readonly int[] Kills = new int[4];
+    public static int Chosen;
+    const float ElevatorWait = 110;
+    Director director;
+    NavMeshData nav;
+    NavMeshDataInstance navInstance;
+    Vector3 liftHome;
+    float board;
+    AudioSource motor;
+
+    void Awake()
+    {
+        I = this;
+        State = GameState.Menu;
+        LeftSafeRoom = ElevatorCalled = Boarding = false;
+        ElevatorTime = ElevatorWait;
+        Clock = 0;
+        Player = null;
+        Time.timeScale = 1;
+        for (int i = 0; i < 4; i++) Kills[i] = 0;
+        Chosen = PlayerPrefs.GetInt("survivor", 0);
+        GameInput.sensitivity = PlayerPrefs.GetFloat("sens", 0.09f);
+        AudioListener.volume = PlayerPrefs.GetFloat("volume", 0.8f);
+        Map = FindAnyObjectByType<MapInfo>();
+        Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Survivor);
+        Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Item);
+        gameObject.AddComponent<Sfx>();
+        gameObject.AddComponent<Fx>();
+        gameObject.AddComponent<Instancer>().Build(Map);
+        gameObject.AddComponent<LightRig>().Build(Map);
+        director = gameObject.AddComponent<Director>();
+        gameObject.AddComponent<PlayerView>();
+        gameObject.AddComponent<Hud>();
+        liftHome = Map.lift.position;
+        Map.lift.position = liftHome + Vector3.up * 13.5f;
+        BuildNav();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    void OnDestroy() => navInstance.Remove();
+
+    void BuildNav()
+    {
+        var sources = new List<NavMeshBuildSource>();
+        var area = new Bounds(new Vector3(35, 20, 105), new Vector3(170, 90, 320));
+        NavMeshBuilder.CollectSources(area, Layers.WorldMask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
+        sources.RemoveAll(s => s.component != null && (s.component.transform.IsChildOf(Map.lift) || s.component.GetComponentInParent<SafeDoor>() != null));
+        var set = NavMesh.GetSettingsByIndex(0);
+        set.agentRadius = 0.34f;
+        set.agentHeight = 1.8f;
+        set.agentClimb = 0.45f;
+        set.agentSlope = 42;
+        set.minRegionArea = 4;
+        nav = NavMeshBuilder.BuildNavMeshData(set, sources, area, Vector3.zero, Quaternion.identity);
+        navInstance = NavMesh.AddNavMeshData(nav);
+    }
+
+    public static void Begin()
+    {
+        PlayerPrefs.SetInt("survivor", Chosen);
+        for (int i = 0; i < 4; i++)
+        {
+            var s = Survivor.Spawn(i, Map.start[i], -90, i == Chosen);
+            if (i == Chosen) Player = s;
+        }
+        State = GameState.Playing;
+        I.director.Populate();
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        Director.Say(Map.title + ", " + Map.region + ". Silahını al, kapıyı aç.");
+    }
+
+    public static void LeaveSafeRoom()
+    {
+        if (LeftSafeRoom) return;
+        LeftSafeRoom = true;
+        Director.Say("Madendeki asansöre ulaşın");
+    }
+
+    public static void CallElevator()
+    {
+        ElevatorCalled = true;
+        Director.Say("Asansör geliyor. Dayanın!");
+        Director.Finale();
+        I.motor = Sfx.Loop("elevator", Map.lift.position, 0.9f, 45);
+    }
+
+    public static void Pause(bool on)
+    {
+        State = on ? GameState.Paused : GameState.Playing;
+        Time.timeScale = on ? 0 : 1;
+        AudioListener.pause = on;
+        Cursor.lockState = on ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = on;
+    }
+
+    public static void CheckLost()
+    {
+        bool up = false;
+        foreach (var s in Survivor.All) if (s.life == Life.Up) up = true;
+        if (up && Player.Alive) return;
+        if (up) return;
+        End(GameState.Lost, "lose");
+    }
+
+    static void End(GameState s, string sound)
+    {
+        if (State == GameState.Won || State == GameState.Lost) return;
+        State = s;
+        Sfx.Music(null);
+        Sfx.Play2D(sound, 0.8f);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    public static void Restart()
+    {
+        Time.timeScale = 1;
+        AudioListener.pause = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex < 0 ? 0 : SceneManager.GetActiveScene().buildIndex);
+    }
+
+    void Update()
+    {
+        if (GameInput.Escape && (State == GameState.Playing || State == GameState.Paused)) Pause(State == GameState.Playing);
+        if (State == GameState.Won) { Map.lift.position += Vector3.up * Time.deltaTime * 1.5f; return; }
+        if (State != GameState.Playing) return;
+        Clock += Time.deltaTime;
+        bool allDown = Survivor.All.Count > 0;
+        foreach (var s in Survivor.All) if (s.life == Life.Up) allDown = false;
+        if (allDown) End(GameState.Lost, "lose");
+        if (!ElevatorCalled) return;
+        ElevatorTime -= Time.deltaTime;
+        if (motor != null) motor.transform.position = Map.lift.position;
+        float t = Mathf.Clamp01(1 - ElevatorTime / ElevatorWait);
+        Map.lift.position = liftHome + Vector3.up * 13.5f * (1 - t);
+        if (ElevatorTime > 0) return;
+        if (!Boarding)
+        {
+            Boarding = true;
+            Director.Say("ASANSÖR GELDİ. KAFESE GİRİN!");
+            Sfx.Play("door", Map.lift.position, 1, 60);
+            if (motor != null) motor.volume = 0.3f;
+        }
+        int inside = 0, need = 0;
+        foreach (var s in Survivor.All)
+        {
+            if (!s.Alive) continue;
+            Vector3 d = s.Position - Map.lift.position;
+            bool on = Mathf.Abs(d.x) < 1.5f && Mathf.Abs(d.z) < 1.5f && d.y > -0.5f && d.y < 2;
+            if (s.life == Life.Up) need++;
+            if (on && s.life == Life.Up) inside++;
+        }
+        bool me = Player.Alive && Vector3.Distance(Player.Position, Map.lift.position) < 2.1f;
+        board = inside > 0 && (inside >= need || me) ? board + Time.deltaTime : 0;
+        if (board > (inside >= need ? 1.5f : 9f)) End(GameState.Won, "win");
+    }
+}
