@@ -47,12 +47,14 @@ public class Sfx : MonoBehaviour
         for (int i = 0; i < Size; i++)
         {
             var g = new GameObject("ses" + i);
+            g.SetActive(false);
             g.transform.SetParent(transform, false);
             var a = g.AddComponent<AudioSource>();
             a.playOnAwake = false;
             a.dopplerLevel = 0;
             a.rolloffMode = AudioRolloffMode.Logarithmic;
             pool[i] = new Voice { src = a, low = g.AddComponent<AudioLowPassFilter>() };
+            g.SetActive(true);
         }
         music = gameObject.AddComponent<AudioSource>();
         music.loop = true;

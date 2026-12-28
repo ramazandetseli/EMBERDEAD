@@ -15,6 +15,8 @@ public class AudioRules : AssetPostprocessor
         if (p == null || p.intValue >= 56) return;
         p.intValue = 56;
         o.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(all[0]);
+        AssetDatabase.SaveAssets();
     }
 
     void OnPreprocessTexture()
