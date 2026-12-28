@@ -51,8 +51,8 @@ public class Fx : MonoBehaviour
             var l = tracers[i] = new GameObject("tracer").AddComponent<LineRenderer>();
             l.transform.SetParent(transform, false);
             l.sharedMaterial = lm;
-            l.startWidth = 0.008f;
-            l.endWidth = 0.02f;
+            l.startWidth = 0.002f;
+            l.endWidth = 0.008f;
             l.positionCount = 2;
             l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             l.enabled = false;
@@ -178,10 +178,13 @@ public class Fx : MonoBehaviour
     {
         int i = I.tracer = (I.tracer + 1) % I.tracers.Length;
         Vector3 d = b - a;
-        I.tracers[i].SetPosition(0, a + d * Random.Range(0.05f, 0.35f));
-        I.tracers[i].SetPosition(1, b);
+        float m = d.magnitude;
+        if (m < 5) return;
+        float from = Random.Range(2, Mathf.Min(m - 2.5f, 26));
+        I.tracers[i].SetPosition(0, a + d * (from / m));
+        I.tracers[i].SetPosition(1, a + d * (Mathf.Min(m, from + Random.Range(1.6f, 3.4f)) / m));
         I.tracers[i].enabled = true;
-        I.tracerLife[i] = 0.035f;
+        I.tracerLife[i] = 0.022f;
     }
 
     static Color Red(float k) => new Color(0.2f * k, 0.012f * k, 0.012f * k, 1);
@@ -220,6 +223,19 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < 3; i++) Emit(I.mist, at, dir * Random.Range(0.4f, 1.7f) + Random.insideUnitSphere * 0.35f, Random.Range(0.22f, 0.5f) * k, Random.Range(0.28f, 0.55f), new Color(0.2f, 0.014f, 0.014f, 0.5f));
         if (Physics.Raycast(at, dir + Vector3.down * 0.22f, out var h, 3.6f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_splat", Random.Range(0.35f, 0.7f) * k * Mathf.Lerp(1.3f, 0.7f, h.distance / 3.6f));
         if (Cam && (at - PlayerView.Cam.transform.position).sqrMagnitude < 4.4f) Hud.Splash(k);
+    }
+
+    public static void Slash(Vector3 at, Vector3 dir, float dmg)
+    {
+        int n = (int)Mathf.Clamp(dmg * 0.28f, 10, 34);
+        for (int i = 0; i < n; i++)
+        {
+            float k = i / (float)n;
+            Vector3 v = Cone(dir + Vector3.up * 0.25f, 0.22f) * Mathf.Lerp(1.4f, 6.4f, k);
+            Emit(I.drop, at + dir * (0.18f * k), v, Random.Range(0.012f, 0.036f), Random.Range(0.45f, 0.9f), Red(Random.Range(0.8f, 1.6f)));
+            if (i % 5 == 0) Land(at, v, Random.Range(0.12f, 0.34f));
+        }
+        Emit(I.spray, at + dir * 0.12f, dir * 2.2f, 0.42f, 0.14f, Red(1.4f));
     }
 
     static bool Cam => PlayerView.Cam != null;

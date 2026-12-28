@@ -21,30 +21,68 @@ public class WeaponDef
     public string model, title, audio;
     public int mag, pellets = 1, reserve;
     public float damage, interval, reload, spread, range = 90;
-    public bool auto, perShell, dot;
+    public bool auto, perShell, dot, blade, two, stab;
+    public string hit;
+    public int targets;
+    public float reach, arc, roll, heavyTime, heavyHit, heavyArc, heavyRoll, armor, sever, tire;
     public Vector3 gripR, gripL, muzzle, view, port;
     public float loud = 1, noise, bloom, aimSpread, up, side, bias, settle, settleDelay, draw, raise, aimTime, aimMove, weight, aimFov, sightY, sightZ;
     public Cue[] cues;
 
+    static WeaponDef Edge(string model, string title, string hit) => new WeaponDef
+    {
+        blade = true, model = model, title = title, audio = "blade", hit = hit, mag = 1, reserve = 1, cues = new Cue[0], muzzle = new Vector3(0, 0, 0.4f),
+        settle = 8, settleDelay = 0.05f, raise = 0.14f, aimTime = 0.2f, aimMove = 1, aimFov = 54, aimSpread = 1, spread = 1, reload = 1
+    };
+
+    static WeaponDef Tune(WeaponDef d, System.Action<WeaponDef> f) { f(d); return d; }
+
+    public static readonly WeaponDef Bicak = Tune(Edge("bicak", "BIÇAK", "blade_hit"), d =>
+    {
+        d.damage = 46; d.interval = 0.46f; d.reach = 1.7f; d.arc = 38; d.roll = 52; d.targets = 1; d.stab = true;
+        d.heavyTime = 0.8f; d.heavyHit = 2; d.heavyArc = 24; d.armor = 0.1f; d.sever = 0.1f; d.tire = 0.025f; d.weight = 0.15f; d.draw = 0.34f;
+        d.gripR = new Vector3(0, 0, -0.012f); d.view = new Vector3(0.17f, -0.2f, 0.4f);
+    });
+    public static readonly WeaponDef Pala = Tune(Edge("pala", "PALA", "blade_hit"), d =>
+    {
+        d.damage = 74; d.interval = 0.6f; d.reach = 2; d.arc = 55; d.roll = 62; d.targets = 3;
+        d.heavyTime = 0.98f; d.heavyHit = 1.8f; d.heavyArc = 30; d.heavyRoll = -10; d.armor = 0.3f; d.sever = 0.45f; d.tire = 0.05f; d.weight = 0.45f; d.draw = 0.45f;
+        d.gripR = new Vector3(0, 0, -0.012f); d.view = new Vector3(0.19f, -0.24f, 0.4f);
+    });
+    public static readonly WeaponDef Katana = Tune(Edge("katana", "KATANA", "blade_hit"), d =>
+    {
+        d.damage = 96; d.interval = 0.64f; d.reach = 2.3f; d.arc = 68; d.roll = 70; d.targets = 4; d.two = true;
+        d.heavyTime = 1.02f; d.heavyHit = 1.7f; d.heavyArc = 60; d.heavyRoll = -38; d.armor = 0.35f; d.sever = 0.8f; d.tire = 0.06f; d.weight = 0.5f; d.draw = 0.6f;
+        d.gripR = new Vector3(0, 0, 0.035f); d.gripL = new Vector3(0, 0, -0.105f); d.view = new Vector3(0.13f, -0.24f, 0.38f);
+    });
+    public static readonly WeaponDef Balta = Tune(Edge("balta", "YANGIN BALTASI", "axe_hit"), d =>
+    {
+        d.damage = 125; d.interval = 0.95f; d.reach = 2.15f; d.arc = 46; d.roll = 56; d.targets = 2; d.two = true;
+        d.heavyTime = 1.3f; d.heavyHit = 1.9f; d.heavyArc = 28; d.heavyRoll = -6; d.armor = 1; d.sever = 0.6f; d.tire = 0.09f; d.weight = 1; d.draw = 0.7f;
+        d.gripR = new Vector3(0, -0.004f, 0.04f); d.gripL = new Vector3(0, -0.012f, -0.2f); d.view = new Vector3(0.14f, -0.27f, 0.36f);
+    });
+
+    public static WeaponDef Named(string n) => n == "pala" ? Pala : n == "katana" ? Katana : n == "balta" ? Balta : n == "bicak" ? Bicak : null;
+
     public static readonly WeaponDef Pistol = new WeaponDef
     {
-        model = "pistol", title = "TABANCA", audio = "pistol", mag = 15, damage = 30, interval = 0.15f, reload = 1.7f, spread = 0.95f,
-        gripR = new Vector3(0, -0.055f, -0.045f), gripL = new Vector3(-0.02f, -0.07f, -0.02f), muzzle = new Vector3(0, 0.02f, 0.16f), view = new Vector3(0.075f, -0.125f, 0.36f), port = new Vector3(0.012f, 0.035f, 0.04f),
-        loud = 0.88f, noise = 42, bloom = 0.4f, aimSpread = 0.4f, up = 1.55f, side = 0.5f, bias = 0.15f, settle = 9, settleDelay = 0.07f, draw = 0.34f, raise = 0.16f, aimTime = 0.16f, aimMove = 0.82f, weight = 0.35f, aimFov = 53, sightY = 0.046f, sightZ = 0.38f,
+        model = "pistol", title = "TABANCA", audio = "pistol", mag = 15, damage = 30, interval = 0.17f, reload = 1.95f, spread = 0.95f,
+        gripR = new Vector3(0, -0.055f, -0.045f), gripL = new Vector3(-0.02f, -0.07f, -0.02f), muzzle = new Vector3(0, 0.02f, 0.16f), view = new Vector3(0.085f, -0.135f, 0.42f), port = new Vector3(0.012f, 0.035f, 0.04f),
+        loud = 0.88f, noise = 42, bloom = 0.4f, aimSpread = 0.4f, up = 1.55f, side = 0.5f, bias = 0.15f, settle = 9, settleDelay = 0.07f, draw = 0.45f, raise = 0.2f, aimTime = 0.22f, aimMove = 0.82f, weight = 0.35f, aimFov = 47, sightY = 0.046f, sightZ = 0.46f,
         cues = new[] { new Cue(0.16f, "pistol_mag_out"), new Cue(0.4f, "pouch_pistol", 0.5f), new Cue(0.64f, "pistol_mag_in", 0.85f), new Cue(0.85f, "pistol_bolt_release", 0.85f, true) }
     };
     public static readonly WeaponDef Shotgun = new WeaponDef
     {
-        model = "shotgun", title = "POMPALI", audio = "shotgun", mag = 8, pellets = 10, reserve = 80, damage = 21, interval = 0.86f, reload = 0.56f, spread = 3.1f, range = 45, perShell = true,
-        gripR = new Vector3(0, -0.045f, -0.13f), gripL = new Vector3(0, -0.02f, 0.31f), muzzle = new Vector3(0, 0.028f, 0.78f), view = new Vector3(0.095f, -0.125f, 0.25f), port = new Vector3(0.02f, 0.015f, 0.08f),
-        loud = 1, noise = 60, bloom = 0.35f, aimSpread = 0.84f, up = 6.2f, side = 1.5f, bias = 0.3f, settle = 5.2f, settleDelay = 0.12f, draw = 0.55f, raise = 0.27f, aimTime = 0.27f, aimMove = 0.68f, weight = 1, aimFov = 54, sightY = 0.054f, sightZ = 0.24f,
+        model = "shotgun", title = "POMPALI", audio = "shotgun", mag = 8, pellets = 10, reserve = 80, damage = 21, interval = 0.95f, reload = 0.64f, spread = 3.1f, range = 45, perShell = true,
+        gripR = new Vector3(0, -0.045f, -0.13f), gripL = new Vector3(0, -0.02f, 0.31f), muzzle = new Vector3(0, 0.028f, 0.78f), view = new Vector3(0.105f, -0.14f, 0.31f), port = new Vector3(0.02f, 0.015f, 0.08f),
+        loud = 1, noise = 60, bloom = 0.35f, aimSpread = 0.84f, up = 6.2f, side = 1.5f, bias = 0.3f, settle = 5.2f, settleDelay = 0.12f, draw = 0.72f, raise = 0.33f, aimTime = 0.35f, aimMove = 0.68f, weight = 1, aimFov = 47, sightY = 0.054f, sightZ = 0.33f,
         cues = new[] { new Cue(0.5f, "shotgun_shell_in", 0.8f) }
     };
     public static readonly WeaponDef Rifle = new WeaponDef
     {
-        model = "rifle", title = "TÜFEK", audio = "rifle", mag = 40, reserve = 400, damage = 33, interval = 0.095f, reload = 2.25f, spread = 1.05f, auto = true, dot = true,
-        gripR = new Vector3(0, -0.07f, -0.075f), gripL = new Vector3(0, -0.012f, 0.22f), muzzle = new Vector3(0, 0.016f, 0.7f), view = new Vector3(0.095f, -0.135f, 0.24f), port = new Vector3(0.02f, 0.02f, 0.06f),
-        loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.5f, raise = 0.23f, aimTime = 0.22f, aimMove = 0.7f, weight = 0.8f, aimFov = 46, sightY = 0.08f, sightZ = 0.22f,
+        model = "rifle", title = "TÜFEK", audio = "rifle", mag = 40, reserve = 400, damage = 33, interval = 0.1f, reload = 2.55f, spread = 1.05f, auto = true, dot = true,
+        gripR = new Vector3(0, -0.07f, -0.075f), gripL = new Vector3(0, -0.012f, 0.22f), muzzle = new Vector3(0, 0.016f, 0.7f), view = new Vector3(0.105f, -0.15f, 0.3f), port = new Vector3(0.02f, 0.02f, 0.06f),
+        loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.66f, raise = 0.29f, aimTime = 0.3f, aimMove = 0.7f, weight = 0.8f, aimFov = 41, sightY = 0.08f, sightZ = 0.34f,
         cues = new[] { new Cue(0.13f, "rifle_mag_out"), new Cue(0.36f, "pouch_rifle", 0.5f), new Cue(0.62f, "rifle_mag_in", 0.85f), new Cue(0.83f, "rifle_bolt_release", 0.9f, true) }
     };
 }
@@ -56,6 +94,10 @@ public class Weapon
     public float ready, reloading, heat, pump, jolt;
     public bool quiet, dry;
     public readonly Recoil recoil = new Recoil();
+    public float swing = -1, stick, rest = 9;
+    public bool heavy, blocked;
+    public int combo;
+    public readonly System.Collections.Generic.List<Zombie> struck = new System.Collections.Generic.List<Zombie>();
     int cue;
     bool pumped;
 
@@ -72,7 +114,7 @@ public class Weapon
 
     public void StartReload(Survivor s)
     {
-        if (reloading > 0 || ready > 0.05f || ammo >= def.mag || (!Infinite && reserve <= 0)) return;
+        if (def.blade || reloading > 0 || ready > 0.05f || ammo >= def.mag || (!Infinite && reserve <= 0)) return;
         dry = ammo == 0;
         reloading = def.reload;
         cue = 0;

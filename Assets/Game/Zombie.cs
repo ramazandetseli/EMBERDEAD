@@ -34,7 +34,7 @@ public class Zombie : MonoBehaviour
     Light fire;
     AudioSource sizzle;
     Vector3 swing, swingV;
-    float flail, flailV, helm, legHp, leap = -1, leapCd, sincePool, burning, burnTick, thud = -9, corpseT;
+    float flail, flailV, helm, legHp, leap = -1, leapCd, burning, burnTick, thud = -9, corpseT;
     bool pooled, oneArm;
     Vector3 leapDir;
     float prone;
@@ -57,6 +57,8 @@ public class Zombie : MonoBehaviour
         return z;
     }
 
+    static float Height(string m) => m == "inf_suit" ? 0.93f : m == "inf_kosucu" ? 0.91f : m == "inf_zirhli" ? 0.94f : m == "inf_heavy" ? 1.03f : m == "sp_ciglik" ? 0.86f : m == "sp_kazici" ? 0.95f : 1;
+
     void Setup(bool now)
     {
         seed = Random.value * 100;
@@ -65,16 +67,17 @@ public class Zombie : MonoBehaviour
         if (own != null) { if (Bank.Has(own)) m = own; else kind = Kind.Common; }
         model = Bank.Make(m, transform);
         rig = new Rig(model.transform);
-        hp = maxHp = kind == Kind.Ciglik ? 420 : kind == Kind.Ciger ? 600 : kind == Kind.Kazici ? 4200 : kind == Kind.Zirhli ? 125 : kind == Kind.Kosucu ? 80 : kind == Kind.Kor ? 120 : kind == Kind.Surungen ? 75 : m == "inf_heavy" ? 130 : Random.Range(78f, 102f);
+        hp = maxHp = kind == Kind.Ciglik ? 420 : kind == Kind.Ciger ? 600 : kind == Kind.Kazici ? 4200 : kind == Kind.Zirhli ? 125 : kind == Kind.Kosucu ? 80 : kind == Kind.Kor ? 120 : kind == Kind.Surungen ? 75 : m == "inf_heavy" ? 130 : Random.Range(88f, 116f);
         legHp = maxHp * 0.6f;
-        damage = kind == Kind.Kazici ? 26 : kind == Kind.Ciger || kind == Kind.Zirhli ? 7 : kind == Kind.Ciglik || kind == Kind.Kor ? 6 : 4;
+        damage = kind == Kind.Kazici ? 28 : kind == Kind.Ciger || kind == Kind.Zirhli ? 13 : kind == Kind.Ciglik || kind == Kind.Kor ? 11 : 8.5f;
         reach = kind == Kind.Kazici ? 2.3f : 1.35f;
-        topSpeed = kind == Kind.Kazici ? 4.5f : kind == Kind.Ciger ? 2.7f : kind == Kind.Ciglik ? 3.4f : now ? Random.Range(4.5f, 6.1f) : Random.value < 0.28f ? Random.Range(2.3f, 3.4f) : Random.Range(4f, 6f);
-        if (kind == Kind.Kosucu) topSpeed = Random.Range(6.3f, 7f);
-        if (kind == Kind.Zirhli) topSpeed = Random.Range(3.3f, 3.9f);
-        if (kind == Kind.Kor) topSpeed = Random.Range(3.8f, 4.6f);
-        if (kind == Kind.Surungen) topSpeed = Random.Range(1.5f, 2.1f);
-        if (Basic) model.transform.localScale = Vector3.one * Random.Range(0.94f, 1.05f);
+        float r = Random.value;
+        topSpeed = kind == Kind.Kazici ? 3.9f : kind == Kind.Ciger ? 2.1f : kind == Kind.Ciglik ? 2.9f : now ? Random.Range(3.2f, 4.7f) : r < 0.24f ? Random.Range(1.1f, 1.8f) : r < 0.8f ? Random.Range(2.3f, 3.4f) : Random.Range(3.5f, 4.4f);
+        if (kind == Kind.Kosucu) topSpeed = Random.Range(5.2f, 5.8f);
+        if (kind == Kind.Zirhli) topSpeed = Random.Range(2.4f, 2.9f);
+        if (kind == Kind.Kor) topSpeed = Random.Range(2.7f, 3.3f);
+        if (kind == Kind.Surungen) topSpeed = Random.Range(1.1f, 1.6f);
+        model.transform.localScale = Vector3.one * (Height(m) * (Basic ? Random.Range(0.96f, 1.04f) : 1));
         rage = Random.Range(0.7f, 1.3f);
         voicePitch = (m == "inf_woman" ? 1.17f : m == "inf_heavy" || kind == Kind.Zirhli ? 0.86f : kind == Kind.Kor ? 0.8f : kind == Kind.Kosucu ? 1.1f : 1) * Random.Range(0.92f, 1.08f);
         spot = transform.position;
@@ -83,7 +86,7 @@ public class Zombie : MonoBehaviour
         agent = gameObject.AddComponent<NavMeshAgent>();
         agent.radius = kind == Kind.Kazici ? 0.6f : 0.3f;
         agent.height = kind == Kind.Kazici ? 2.4f : 1.8f;
-        agent.acceleration = 22;
+        agent.acceleration = kind == Kind.Kosucu ? 15 : 11;
         agent.angularSpeed = 0;
         agent.updateRotation = false;
         agent.stoppingDistance = reach * 0.6f;
@@ -192,8 +195,8 @@ public class Zombie : MonoBehaviour
     public void Stagger(Vector3 dir)
     {
         if (dead || kind == Kind.Kazici) return;
-        stagger = Basic ? 0.8f : 0.45f;
-        pushDir = dir * 3.9f;
+        stagger = Basic ? 1.1f : 0.6f;
+        pushDir = dir * 3.4f;
         attack = -1;
         snap = -14;
         swingV.x -= 420;
@@ -260,7 +263,7 @@ public class Zombie : MonoBehaviour
     void LoseLegs(Vector3 dir)
     {
         kind = Kind.Surungen;
-        topSpeed = Random.Range(1.3f, 1.9f);
+        topSpeed = Random.Range(1, 1.5f);
         stagger = 0.9f;
         pushDir = dir * 1.6f;
         attack = leap = -1;
@@ -291,7 +294,7 @@ public class Zombie : MonoBehaviour
         if (kind != Kind.Kor) burning = Mathf.Max(burning, time);
     }
 
-    public void Hurt(float dmg, Vector3 at, Vector3 dir, Survivor by, bool head)
+    public void Hurt(float dmg, Vector3 at, Vector3 dir, Survivor by, bool head, WeaponDef edge = null)
     {
         if (by != null && !by.isPlayer) dmg *= 0.85f;
         if (dead)
@@ -312,16 +315,17 @@ public class Zombie : MonoBehaviour
         {
             if (head && helm > 0)
             {
-                helm -= dmg;
+                helm -= dmg * (edge == null ? 1 : 0.6f + edge.armor);
                 armor = true;
-                dmg *= 0.08f;
+                dmg *= edge == null ? 0.08f : Mathf.Lerp(0.05f, 0.45f, edge.armor);
                 if (helm <= 0) { Drop(dir); Sfx.Play("ricochet", at, 0.9f, 50, 1, 2); }
             }
-            else if (!head && transform.InverseTransformPoint(at).y > 0.95f) { armor = true; dmg *= 0.42f; }
+            else if (!head && transform.InverseTransformPoint(at).y > 0.95f) { armor = edge == null || edge.armor < 0.9f; dmg *= edge == null ? 0.42f : Mathf.Lerp(0.3f, 1, edge.armor); }
         }
         hp -= dmg;
         Vector3 local = transform.InverseTransformDirection(dir), rel = transform.InverseTransformPoint(at);
         var part = head ? B.head : Struck(at);
+        if (edge != null && !head && hp <= 0 && helmet == null && (part == B.spine_03 || part == B.upperarm_l || part == B.upperarm_r) && rel.y > 1.2f && Random.value < edge.sever) part = B.head;
         if (by != null)
         {
             if (prey == null || Random.value < 0.35f) prey = by;
@@ -333,7 +337,12 @@ public class Zombie : MonoBehaviour
             else
             {
                 Fx.Blood(at, dir, head, dmg);
-                Sfx.Play(head ? "body_gore" : "hit_flesh", at, head ? 1 : 0.9f, 45, 1, mine ? 2 : 1);
+                if (edge != null)
+                {
+                    Fx.Slash(at, dir, dmg);
+                    Sfx.Play(edge.hit, at, 1, 26, 1, 2);
+                }
+                else Sfx.Play(head ? "body_gore" : "hit_flesh", at, head ? 1 : 0.9f, 45, 1, mine ? 2 : 1);
                 if (mine) Sfx.Play("body_flesh", at, 0.55f, 30, 0.85f, 1);
                 if (dmg > 24 && Random.value < 0.4f) Bleed(part, at, -dir + Vector3.up * 0.25f, Random.Range(0.5f, 1.3f), 0.4f);
             }
@@ -348,17 +357,17 @@ public class Zombie : MonoBehaviour
         }
         swingV = Vector3.ClampMagnitude(swingV, 820);
         flailV = Mathf.Min(flailV + 9 * push, 22);
-        if (hp <= 0) { Die(dir, at, dmg, part, by); return; }
+        if (hp <= 0) { Die(dir, at, dmg, part, by, edge); return; }
         Hunt(by, false);
         spot = by != null ? by.Position : spot;
         foreach (var z in All)
-            if (z != this && !z.dead && z.mind < Mind.Chase && Vector3.SqrMagnitude(z.transform.position - transform.position) < 49) z.Listen(transform.position, 4, 0.75f, null);
+            if (z != this && !z.dead && z.mind < Mind.Chase && Vector3.SqrMagnitude(z.transform.position - transform.position) < (edge != null ? 14 : 49)) z.Listen(transform.position, 4, 0.75f, null);
         float heavy = Basic ? armor ? 0.35f : 1 : kind == Kind.Kazici ? 0 : 0.4f;
         hitSum += dmg * heavy;
         if (head) snap = 18 * Mathf.Sign(local.z);
         if (Basic && kind != Kind.Surungen && Leg(part))
         {
-            legHp -= dmg;
+            legHp -= dmg * (edge != null ? 0.8f : 1);
             limp = Mathf.Min(0.75f, limp + 0.3f);
             if (legHp <= 0)
             {
@@ -368,7 +377,7 @@ public class Zombie : MonoBehaviour
                 return;
             }
         }
-        if (Basic && Arm(part) && hitSum > 60 && !oneArm && kind != Kind.Zirhli)
+        if (Basic && Arm(part) && hitSum > (edge != null ? 42 : 60) && !oneArm && kind != Kind.Zirhli)
         {
             oneArm = true;
             Chop(part == B.upperarm_l || part == B.lowerarm_l ? B.lowerarm_l : B.lowerarm_r, dir, 2);
@@ -378,26 +387,27 @@ public class Zombie : MonoBehaviour
             stagger = Mathf.Max(stagger, Leg(part) ? 0.36f : 0.12f);
             pushDir = dir * 1.7f * heavy;
             if (hitSum > 62) { stagger = Mathf.Max(stagger, 0.6f * heavy + 0.1f); pushDir = dir * 3.9f * heavy; attack = -1; }
+            if (edge != null) { stagger = Mathf.Max(stagger, 0.62f * heavy); attack = -1; }
         }
         if (Time.time - painT > 0.7f / rage) { painT = Time.time; Voice(Call("z_pain", "zs_attack", "zc_roam", "zk_roar"), 0.8f, 42, 2); }
     }
 
-    void Die(Vector3 dir, Vector3 at, float dmg, B part, Survivor by)
+    void Die(Vector3 dir, Vector3 at, float dmg, B part, Survivor by, WeaponDef edge)
     {
         dead = true;
         Vector3 carry = agent.enabled ? agent.velocity : Vector3.zero;
         agent.enabled = false;
         headZone.gameObject.SetActive(false);
-        bool blast = hitSum + dmg > 150;
+        bool blast = edge == null && hitSum + dmg > 150;
         Sfx.Stop(voiceId, 25);
         Sfx.End(sizzle);
         doll = new Ragdoll(rig, model.transform, Vector3.ClampMagnitude(carry, 5) * 0.8f);
-        float hitK = Mathf.Clamp(dmg / 30, 0.8f, 5);
+        float hitK = Mathf.Clamp(dmg / (edge != null ? 60 : 30), 0.8f, 5);
         doll.Push(at, (dir + Vector3.up * 0.12f) * (1.5f + hitK * 1.15f), Mathf.Clamp(hitK * 0.07f, 0.05f, 0.32f));
         if (blast) doll.Push(at, Vector3.up * 2.6f, 0.6f);
         if (Basic || kind == Kind.Ciglik)
         {
-            if (part == B.head && helmet == null && (dmg > 60 || Random.value < 0.6f)) Chop(B.head, dir, 4);
+            if (part == B.head && helmet == null && (edge != null ? Random.value < edge.sever * 1.4f : dmg > 60 || Random.value < 0.6f)) Chop(B.head, dir, edge != null ? 1 : 4);
             else if (Arm(part) && dmg > 30) Chop(part == B.upperarm_l || part == B.lowerarm_l ? B.lowerarm_l : B.lowerarm_r, dir, 2);
             else if (Leg(part) && dmg > 40) Chop(part == B.thigh_l || part == B.calf_l ? B.calf_l : B.calf_r, dir, 2);
         }
@@ -625,7 +635,7 @@ public class Zombie : MonoBehaviour
                 attack = 0;
                 hit = false;
                 both = Basic && !oneArm && Random.value < 0.25f;
-                attackLen = kind == Kind.Kazici ? 1.1f : Random.Range(0.66f, 0.9f) / Mathf.Lerp(0.9f, 1.1f, rage - 0.5f);
+                attackLen = kind == Kind.Kazici ? 1.35f : Random.Range(0.88f, 1.15f) / Mathf.Lerp(0.9f, 1.1f, rage - 0.5f);
                 leftHand = rig.Gone(B.lowerarm_l) ? false : rig.Gone(B.lowerarm_r) || !leftHand;
                 Voice(Call("z_attack", "zs_attack", "zc_wheeze", "zk_roar"), 0.9f, 40, 2);
             }
@@ -656,7 +666,7 @@ public class Zombie : MonoBehaviour
             if (!hit && Vector3.Distance(transform.position, prey.Position) < 1.25f)
             {
                 hit = true;
-                prey.Hurt(6, transform.position);
+                prey.Hurt(9, transform.position);
                 prey.Knock(leapDir.normalized * 5 + Vector3.up * 1.5f);
                 Sfx.Play("body_flesh", prey.Chest, 1, 30, 0.9f, 2);
                 Sfx.Play("shove", prey.Chest, 0.7f, 30, 1, 2);
@@ -720,12 +730,12 @@ public class Zombie : MonoBehaviour
                 prey.Hurt(damage * (both ? 1.4f : 1) * (prey.life == Life.Down ? 0.6f : 1), transform.position);
                 Sfx.Play("body_flesh", prey.Chest, 0.8f, 26, 1, 2);
                 if (kind == Kind.Kazici) { prey.Knock(to.normalized * 11 + Vector3.up * 4.5f); Sfx.Play("shove", prey.Chest, 1, 40, 0.8f, 2); }
-                attackCd = kind == Kind.Kazici ? 0.7f : Random.Range(0.2f, 0.5f) / rage;
+                attackCd = kind == Kind.Kazici ? 0.7f : Random.Range(0.35f, 0.7f) / rage;
             }
             else
             {
                 Sfx.Play("swing", HeadPoint, 0.8f, 22, kind == Kind.Kazici ? 0.7f : 0.92f, 1);
-                attackCd = kind == Kind.Kazici ? 1 : Random.Range(0.55f, 0.95f) / rage;
+                attackCd = kind == Kind.Kazici ? 1 : Random.Range(0.8f, 1.3f) / rage;
                 if (Basic && Random.value < 0.4f) stagger = 0.22f;
             }
         }
@@ -742,7 +752,7 @@ public class Zombie : MonoBehaviour
 
     void Roam(float dt, bool tick)
     {
-        agent.speed = mind == Mind.Investigate ? Mathf.Min(topSpeed, 2.4f + rage) * (1 - limp * 0.6f) : mind == Mind.Search ? Mathf.Min(topSpeed, 2.6f) : 0.55f + rage * 0.25f;
+        agent.speed = mind == Mind.Investigate ? Mathf.Min(topSpeed, 1.7f + 0.6f * rage) * (1 - limp * 0.6f) : mind == Mind.Search ? Mathf.Min(topSpeed, 2) : 0.55f + rage * 0.25f;
         if (mind == Mind.Alert)
         {
             agent.isStopped = true;
@@ -834,7 +844,7 @@ public class Zombie : MonoBehaviour
                 Face(chargeDir, dt, 12);
                 agent.isStopped = true;
                 Vector3 before = transform.position;
-                agent.Move(chargeDir * 10.5f * dt);
+                agent.Move(chargeDir * 9.2f * dt);
                 Director.Quake(transform.position, 0.35f);
                 if (d < 2.1f) { prey.Hurt(24, transform.position); prey.Knock(chargeDir * 15 + Vector3.up * 5.5f); charge = 0; Sfx.Play("shove", prey.Chest, 1, 50, 0.75f, 3); Sfx.Play("body_flesh", prey.Chest, 1, 40, 0.8f, 2); }
                 if (Vector3.Distance(before, transform.position) < 3f * dt) charge = 0;
@@ -846,7 +856,7 @@ public class Zombie : MonoBehaviour
                 casting -= dt;
                 agent.isStopped = true;
                 Face(to, dt, 6);
-                if (casting <= 0) { charge = 1.5f; to.y = 0; chargeDir = to.normalized; }
+                if (casting <= 0) { charge = 1.7f; to.y = 0; chargeDir = to.normalized; }
                 return true;
             }
             if (special <= 0 && attack < 0 && d > 6 && d < 18 && Layers.Clear(transform.position + Vector3.up, prey.Chest)) { casting = 0.9f; Voice("zk_roar", 1, 120, 3); return true; }

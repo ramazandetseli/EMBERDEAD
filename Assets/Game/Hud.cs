@@ -5,7 +5,7 @@ public class Hud : MonoBehaviour
     static float mark, markKill;
     public static float TorchTime;
     struct Spot { public float x, y, size, turn, life; }
-    static readonly Spot[] spots = new Spot[9];
+    static readonly Spot[] spots = new Spot[5];
     static int spot;
     readonly System.Collections.Generic.Dictionary<string, Texture2D> pics = new System.Collections.Generic.Dictionary<string, Texture2D>();
     readonly float[] shown = { 100, 100, 100, 100 };
@@ -19,11 +19,11 @@ public class Hud : MonoBehaviour
 
     public static void Splash(float k)
     {
-        int n = Mathf.Clamp(Mathf.RoundToInt(k * 1.6f), 1, 4);
+        int n = k > 1.5f ? 2 : Random.value < 0.4f + k * 0.2f ? 1 : 0;
         for (int i = 0; i < n; i++)
         {
-            float a = Random.Range(0, Mathf.PI * 2), d = Random.Range(0.55f, 1);
-            spots[spot = (spot + 1) % spots.Length] = new Spot { x = 0.5f + Mathf.Cos(a) * d * 0.52f, y = 0.5f + Mathf.Sin(a) * d * 0.52f, size = Random.Range(110, 260), turn = Random.Range(0, 360), life = 1 };
+            float a = Random.Range(0, Mathf.PI * 2), d = Random.Range(0.86f, 1.06f);
+            spots[spot = (spot + 1) % spots.Length] = new Spot { x = 0.5f + Mathf.Cos(a) * d * 0.52f, y = 0.5f + Mathf.Sin(a) * d * 0.52f, size = Random.Range(260, 440), turn = Random.Range(0, 360), life = 1 };
         }
     }
 
@@ -67,7 +67,7 @@ public class Hud : MonoBehaviour
         mark -= Time.deltaTime;
         markKill -= Time.deltaTime;
         TorchTime -= Time.deltaTime;
-        for (int i = 0; i < spots.Length; i++) spots[i].life -= Time.deltaTime / 2.6f;
+        for (int i = 0; i < spots.Length; i++) spots[i].life -= Time.deltaTime / 1.7f;
         foreach (var s in Survivor.All) shown[s.id] = Mathf.MoveTowards(shown[s.id], s.life == Life.Down ? s.down / 3 : s.Total, Time.deltaTime * 45);
     }
 
@@ -144,7 +144,7 @@ public class Hud : MonoBehaviour
             var m = GUI.matrix;
             Vector2 c = new Vector2(q.x * w, q.y * H + (1 - q.life) * 26);
             GUIUtility.RotateAroundPivot(q.turn, c * (Screen.height / H));
-            GUI.color = new Color(0.3f, 0.01f, 0.01f, Mathf.Clamp01(q.life * 1.6f) * 0.72f);
+            GUI.color = new Color(0.2f, 0.006f, 0.006f, Mathf.SmoothStep(0, 1, q.life * 1.3f) * 0.42f);
             GUI.DrawTexture(new Rect(c.x - q.size / 2, c.y - q.size / 2, q.size, q.size), t);
             GUI.matrix = m;
         }
@@ -171,7 +171,14 @@ public class Hud : MonoBehaviour
 
     void Cross(Survivor p)
     {
-        float x = w / 2, y = H / 2, fov = PlayerView.Cam != null ? PlayerView.Cam.fieldOfView : 62;
+        float x = w / 2, y = H / 2, fov = PlayerView.Cam != null ? PlayerView.Cam.fieldOfView : 55;
+        if (p.Active.def.blade)
+        {
+            float a = 0.6f * (1 - p.sprint);
+            Box(x - 2, y - 2, 4, 4, new Color(0.95f, 0.93f, 0.85f, a));
+            Marks(x, y);
+            return;
+        }
         float real = Mathf.Tan(Handling.Spread(p.Active.def, p.Stance) * Mathf.Deg2Rad) / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * H * 0.5f;
         gap = Mathf.Lerp(gap, 4 + real * 0.8f, 1 - Mathf.Exp(-22 * Time.deltaTime));
         float g = gap, show = (1 - p.aimT) * (1 - p.sprint);
@@ -185,6 +192,11 @@ public class Hud : MonoBehaviour
         Box(x + g, y - 1, 11, 2, c);
         Box(x - 1, y - g - 11, 2, 11, c);
         Box(x - 1, y + g, 2, 11, c);
+        Marks(x, y);
+    }
+
+    void Marks(float x, float y)
+    {
         if (mark > 0 || markKill > 0)
         {
             var h = markKill > 0 ? new Color(1, 0.25f, 0.12f) : markHead ? new Color(1, 0.75f, 0.3f) : Color.white;
@@ -209,19 +221,22 @@ public class Hud : MonoBehaviour
         Round(x, y, 292, 92, Ink, 12);
         Image(x + 14, y + 12, 118, 44, "i_" + a.def.model, new Color(1, 1, 1, 0.92f));
         Text(x + 14, y + 60, 160, 24, a.reloading > 0 ? "Dolduruluyor" : a.def.title + (a.quiet ? " · susturucu" : ""), tiny, a.reloading > 0 ? Amber : new Color(1, 1, 1, 0.6f));
+        if (a.def.blade) Text(x + 120, y + 22, 158, 34, a.def.stab ? "Sağ tık: sapla" : "Sağ tık: ağır", tinyRight, new Color(1, 1, 1, 0.5f));
         bool few = a.ammo <= a.def.mag / 4;
-        Text(x + 120, y + 8, 100, 54, a.ammo.ToString(), count, few ? new Color(1, 0.36f, 0.24f) : Color.white);
-        Text(x + 226, y + 20, 60, 34, a.Infinite ? "∞" : a.reserve.ToString(), small, new Color(1, 1, 1, 0.62f));
+        if (!a.def.blade) Text(x + 120, y + 8, 100, 54, a.ammo.ToString(), count, few ? new Color(1, 0.36f, 0.24f) : Color.white);
+        if (!a.def.blade) Text(x + 226, y + 20, 60, 34, a.Infinite ? "∞" : a.reserve.ToString(), small, new Color(1, 1, 1, 0.62f));
         if (a.reloading > 0 && !a.def.perShell) Bar(x + 14, y + 85, 264, 3, a.Progress, Amber);
         float ix = x + 292;
         ix = Item(ix, y - 46, "i_dynamite", "3", p.dynamite > 0);
         ix = Item(ix, y - 46, "i_medkit", "H", p.medkit);
-        if (p.primary != null)
+        for (int i = 2; i >= 0; i--)
         {
-            var o = a == p.pistol ? p.primary : p.pistol;
+            var o = i == 0 ? p.primary : i == 1 ? p.pistol : p.blade;
+            if (o == null || o == a) continue;
             Round(ix - 104, y - 46, 98, 38, new Color(Ink.r, Ink.g, Ink.b, 0.45f), 9);
             Image(ix - 98, y - 41, 64, 28, "i_" + o.def.model, new Color(1, 1, 1, 0.6f));
-            Text(ix - 32, y - 46, 24, 38, o == p.pistol ? "2" : "1", tiny, new Color(1, 1, 1, 0.5f));
+            Text(ix - 32, y - 46, 24, 38, i == 0 ? "1" : i == 1 ? "2" : "4", tiny, new Color(1, 1, 1, 0.5f));
+            ix -= 104;
         }
         if (TorchTime > 0)
         {
@@ -379,7 +394,7 @@ public class Hud : MonoBehaviour
         if (!Application.isEditor && Button(660, 720, 240, "ÇIKIŞ")) Application.Quit();
     }
 
-    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   3 dinamit   F fener (F basılı + tekerlek: ışık ayarı)";
+    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   1/2 silah   3 dinamit   4 kesici   F fener (F + tekerlek: ışık)";
 
     void Sliders(float x, float y)
     {
@@ -390,6 +405,9 @@ public class Hud : MonoBehaviour
             float q = GUI.HorizontalSlider(new Rect(x + 730, y + i * 36 + 11, 220, 20), Sfx.Levels[i], 0, 1);
             if (!Mathf.Approximately(q, Sfx.Levels[i])) { Sfx.Levels[i] = q; PlayerPrefs.SetFloat("bus" + i, q); }
         }
+        Text(x + 560, y + 144, 200, 34, "Görüş açısı", small, Color.white);
+        float v0 = GUI.HorizontalSlider(new Rect(x + 730, y + 155, 220, 20), Game.Fov, 45, 75);
+        if (!Mathf.Approximately(v0, Game.Fov)) { Game.Fov = v0; PlayerPrefs.SetFloat("fov", v0); }
         Text(x, y + 72, 260, 34, "Fener ışığı", small, Color.white);
         float f = GUI.HorizontalSlider(new Rect(x + 240, y + 83, 260, 20), Game.Torch, 0.05f, 1);
         Text(x, y + 108, 260, 34, "Kamera sallantısı", small, Color.white);

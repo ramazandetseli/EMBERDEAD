@@ -13,7 +13,7 @@ public static class Surface
         if (material.StartsWith("asphalt")) return "asphalt";
         if (material.StartsWith("planks") || material.StartsWith("floorwood") || material.StartsWith("bark") || material.StartsWith("siding") || material.StartsWith("shingle")) return "wood";
         if (material.StartsWith("tiles")) return "tile";
-        if (material.StartsWith("rust") || material.StartsWith("corrugated") || material.StartsWith("paintmetal") || material.StartsWith("hazard") || material.StartsWith("signs")) return "metal";
+        if (material.StartsWith("rust") || material.StartsWith("celik") || material.StartsWith("corrugated") || material.StartsWith("paintmetal") || material.StartsWith("hazard") || material.StartsWith("signs")) return "metal";
         if (material.StartsWith("canvas") || material.StartsWith("rubber")) return "carpet";
         if (material.StartsWith("glass") || material.StartsWith("lamp")) return "glass";
         return "concrete";
@@ -51,12 +51,12 @@ public static class Surface
 
 public static class Steps
 {
-    public static float Loudness(float speed, bool crouch) => crouch ? 0.8f : speed < 1.9f ? 2.5f : speed < 4.4f ? 7 : 14;
+    public static float Loudness(float speed, bool crouch) => crouch ? 0.8f : speed < 1.6f ? 2.5f : speed < 3.8f ? 7 : 14;
 
     public static void Foot(Vector3 at, float speed, bool crouch, bool mine, float weight)
     {
         string kind = Surface.Under(at);
-        float run = Mathf.InverseLerp(1.2f, 5.7f, speed);
+        float run = Mathf.InverseLerp(1, 4.8f, speed);
         float vol = (crouch ? 0.32f : Mathf.Lerp(0.52f, 1, run)) * (mine ? 0.8f : 0.85f);
         float range = crouch ? 7 : Mathf.Lerp(12, 34, run);
         float pitch = Mathf.Lerp(0.97f, 1.05f, run) / Mathf.Lerp(1, 1.45f, weight - 1);
@@ -65,7 +65,7 @@ public static class Steps
         if (kind == "dirt") Say("step_grass", at, vol * 0.45f, range * 0.7f, 0.95f, mine);
         if (!mine) return;
         Sfx.Play2D("step_cloth", Mathf.Lerp(0.08f, 0.34f, run));
-        if (speed > 3) Sfx.Play2D("step_gear", Mathf.Lerp(0.05f, 0.3f, run));
+        if (speed > 2.6f) Sfx.Play2D("step_gear", Mathf.Lerp(0.05f, 0.3f, run));
     }
 
     static void Say(string set, Vector3 at, float vol, float range, float pitch, bool mine)

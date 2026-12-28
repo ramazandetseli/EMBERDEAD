@@ -4,7 +4,7 @@ public class Ambience : MonoBehaviour
 {
     AudioSource wind, rain, roof, inside, drips;
     readonly AudioSource[] lamps = new AudioSource[3];
-    float gust = 6, creak = 9, dogs = 25, shutter = 14, breath, heart, moan = 12;
+    float gust = 6, creak = 9, dogs = 25, shutter = 14, breath, heart, moan = 12, wolf = 40, owl = 18;
     bool inhale = true;
 
     void Start()
@@ -37,6 +37,8 @@ public class Ambience : MonoBehaviour
         if ((creak -= dt) < 0) { creak = Random.Range(12f, 30f); Sfx.Play("amb_creak", Around(6, 20), 0.55f, 35); }
         if ((shutter -= dt) < 0) { shutter = Random.Range(20f, 45f); Sfx.Play(Random.value < 0.5f ? "amb_shutter" : "amb_canvas", Around(12, 26), 0.5f, 45); }
         if ((dogs -= dt) < 0) { dogs = Random.Range(50f, 110f); Sfx.Play("amb_dogs", Around(45, 70), 0.9f, 140); }
+        if ((wolf -= dt) < 0) { wolf = Random.Range(70f, 150f); Sfx.Play("amb_wolf", Around(50, 60), 0.85f, 900, Random.Range(0.92f, 1.04f)); }
+        if ((owl -= dt) < 0) { owl = Random.Range(28f, 70f); if (k < 0.5f) Sfx.Play("amb_owl", Around(25, 45), 0.6f, 260); }
         if (Game.State != GameState.Playing) return;
         if ((moan -= dt) < 0)
         {

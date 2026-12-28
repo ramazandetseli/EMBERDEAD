@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class Pilot : MonoBehaviour
 {
-    float shot, t;
-    int n, frames;
+    float shot, t, snap;
+    int n, frames, cuts;
     BotBrain brain;
     float goal = 40;
 
@@ -22,6 +22,8 @@ public class Pilot : MonoBehaviour
     {
         t += Time.unscaledDeltaTime;
         frames++;
+        if (Time.unscaledDeltaTime > 0.045f && t > 4) File.AppendAllText("Test/pilot.log", "  takılma " + (Time.unscaledDeltaTime * 1000).ToString("F0") + " ms @ " + t.ToString("F1") + "s kapı " + Game.LeftSafeRoom + " zombi " + Zombie.All.Count + "\n");
+        if (t > 8 && t < 13.4f && Game.Player != null && (snap -= Time.unscaledDeltaTime) <= 0 && cuts < 18) { snap = 0.12f; ScreenCapture.CaptureScreenshot("Test/kesici" + cuts++ + ".png"); }
         shot -= Time.unscaledDeltaTime;
         if (shot <= 0 && t > 3)
         {
@@ -47,6 +49,14 @@ public class Pilot : MonoBehaviour
         if (at > far - 26) foreach (var u in Usable.All) if (u is Generator && !Game.ElevatorCalled) { g = u.transform.position; if (Vector3.Distance(g, s.Position) < 4) { u.Use(s); break; } }
         if (Game.ElevatorCalled) g = Game.Map.cage + new Vector3(0, 0, Game.Boarding ? 0 : -5);
         p.brain.Drive(ref c, dt, p.t < 14 ? s.Position : g);
+        if (p.t > 7 && p.t < 13.4f && s.blade != null)
+        {
+            c.slot = s.Slot == 4 ? 0 : 4;
+            c.fire = p.t > 8 && p.t < 10.5f;
+            c.aim = p.t >= 10.5f;
+            c.pitch = 0;
+        }
+        else if (s.Slot == 4) c.slot = s.primary != null ? 1 : 2;
         return true;
     }
 }

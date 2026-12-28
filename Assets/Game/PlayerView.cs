@@ -8,6 +8,7 @@ public class PlayerView : MonoBehaviour
     public static Light Torch;
     public static Vector3 MuzzlePoint, PortPoint;
     static float kick, punch, side, dip, tilt;
+    Light fill;
     Transform hold, gun;
     Rig arms;
     WeaponDef shown;
@@ -26,7 +27,7 @@ public class PlayerView : MonoBehaviour
         g.AddComponent<Limiter>();
         Cam.nearClipPlane = 0.03f;
         Cam.farClipPlane = 260;
-        Cam.fieldOfView = 62;
+        Cam.fieldOfView = Game.Fov;
         Cam.clearFlags = CameraClearFlags.SolidColor;
         Cam.backgroundColor = new Color(0.012f, 0.016f, 0.024f);
         var d = Cam.GetUniversalAdditionalCameraData();
@@ -44,6 +45,13 @@ public class PlayerView : MonoBehaviour
         Torch.shadows = LightShadows.Soft;
         Torch.shadowNearPlane = 0.7f;
         Torch.enabled = false;
+        fill = new GameObject("dolgu").AddComponent<Light>();
+        fill.transform.SetParent(g.transform, false);
+        fill.transform.localPosition = new Vector3(-0.22f, 0.3f, 0.2f);
+        fill.type = LightType.Point;
+        fill.range = 1.3f;
+        fill.color = new Color(1, 0.95f, 0.88f);
+        fill.intensity = 0;
         Pose(Game.Map.outside + new Vector3(1.5f, 1.7f, -14), Quaternion.Euler(-3, 3, 0));
     }
 
@@ -85,20 +93,23 @@ public class PlayerView : MonoBehaviour
         eyeY = s.Airborne ? height : Mathf.Lerp(eyeY, height, 1 - Mathf.Exp(-dt * 16));
         float shake = Director.Shake * Director.Shake;
         var n = new Vector3(Mathf.PerlinNoise(t * 24, 1) - 0.5f, Mathf.PerlinNoise(t * 24, 7) - 0.5f, Mathf.PerlinNoise(t * 24, 13) - 0.5f) * shake;
+        var blade = s.Active;
+        float lash = blade.swing >= 0 ? Mathf.Sin(Mathf.InverseLerp(0.22f, 0.85f, blade.swing) * Mathf.PI) * Game.Bob * 2 * (blade.heavy ? 1.5f : 1) : 0, turn = blade.def.blade ? Mathf.Sin(Blade.Roll(blade) * Mathf.Deg2Rad) : 0;
         roll = Mathf.Lerp(roll, s.life == Life.Down ? 13 : -s.cmd.move.x * 1.1f, dt * 6);
         float hurt = s.Total < 35 && s.life == Life.Up ? (1 - s.Total / 35) * Mathf.Sin(t * 1.3f) : 0;
         Vector3 eye = new Vector3(s.Eye.x, eyeY, s.Eye.z) + Vector3.up * (down * 0.0105f * view - Mathf.Sin(Mathf.Min(dip, 1) * Mathf.PI * 0.5f) * 0.11f) + Quaternion.Euler(0, s.yaw, 0) * Vector3.right * (-sideways * 0.008f * view);
-        Pose(eye + n * 0.25f, Quaternion.Euler(s.pitch + punch * 5 + n.x * 9, s.yaw + punch * side * 3 + n.y * 9, roll + n.z * 14 + punch * side * 5 + tilt * 0.35f - sideways * 0.16f * view + hurt * 1.6f));
-        float fov = Mathf.Lerp(62 - (s.crouching ? 4 : 0) + s.sprint * 4, s.Active.def.aimFov, aim);
-        Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 14));
-        GameInput.zoom = Mathf.Lerp(1, Mathf.Tan(s.Active.def.aimFov * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(31 * Mathf.Deg2Rad), aim);
+        Pose(eye + n * 0.25f, Quaternion.Euler(s.pitch + punch * 5 + n.x * 9 + lash * 1.1f * (1 - Mathf.Abs(turn)), s.yaw + punch * side * 3 + n.y * 9 + lash * turn * 1.5f, roll - lash * turn * 1.3f + n.z * 14 + punch * side * 5 + tilt * 0.35f - sideways * 0.16f * view + hurt * 1.6f));
+        float fov = Mathf.Lerp(Game.Fov - (s.crouching ? 3 : 0) + s.sprint * 3, Mathf.Min(Game.Fov, s.Active.def.aimFov), aim);
+        Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 9));
+        GameInput.zoom = Mathf.Lerp(1, Mathf.Tan(s.Active.def.aimFov * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(Game.Fov * 0.5f * Mathf.Deg2Rad), aim);
         Torch.enabled = s.lightOn && Game.State != GameState.Lost;
         float ahead = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hit, 6, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.distance : 6;
         wall = Mathf.Lerp(wall, Mathf.Lerp(0.22f, 1, ahead / 6), 1 - Mathf.Exp(-dt * 7));
         Torch.intensity = (1 + 19 * Game.Torch * Game.Torch) * wall;
         Torch.range = Mathf.Lerp(16, 32, Game.Torch);
-        Torch.transform.localPosition = new Vector3(0.16f, -0.1f, 0.1f);
-        Torch.transform.localRotation = Quaternion.Euler(-sway.y * 0.6f, sway.x * 0.6f, 0);
+        Torch.transform.localPosition = new Vector3(-0.13f, 0.19f, Mathf.Min(0.28f, Mathf.Max(0, ahead - 0.2f)));
+        fill.intensity = Torch.enabled ? 0.05f + 0.16f * Game.Torch : 0.02f;
+        Torch.transform.localRotation = Quaternion.Euler(-sway.y * 0.6f + 1.2f, sway.x * 0.6f + 0.6f, 0);
         Hold(s, dt, sp, t, aim, down, sideways);
     }
 
@@ -148,7 +159,7 @@ public class PlayerView : MonoBehaviour
         float down = Mathf.Max(swap * swap, lowered);
         float rl = 0;
         if (w.reloading > 0) rl = shown.perShell ? 0.75f : Mathf.Clamp01(Mathf.Min((shown.reload - w.reloading) * 5, w.reloading * 5));
-        float push = s.shoveTime > 0 ? Mathf.Sin(s.shoveTime / 0.32f * Mathf.PI) : 0;
+        float push = s.shoveTime > 0 ? Mathf.Sin(s.shoveTime / Survivor.Push * Mathf.PI) : 0;
         runBlend = Mathf.SmoothStep(0, 1, s.sprint);
         float hip = 1 - aim, move = sp * Mathf.Lerp(1, 0.12f, aim), breath = (1 + (1 - s.stamina) * 2.5f) * Mathf.Lerp(1, 0.2f, aim), jolt = w.jolt * w.jolt;
         Vector3 at = Vector3.Lerp(shown.view, new Vector3(0, -shown.sightY, shown.sightZ), aim);
@@ -160,6 +171,14 @@ public class PlayerView : MonoBehaviour
         at += new Vector3(-0.03f * rl - push * 0.07f, -0.05f * rl - down * 0.34f + kick * 0.0015f * hip, -0.02f * rl);
         if (s.crouching) at += new Vector3(-0.02f, 0.012f, 0) * hip;
         Quaternion g = Quaternion.Euler(-kick * Mathf.Lerp(1.35f, 0.3f, aim) + rl * -13 + down * 42 + sway.y * 0.7f + runBlend * (shown == WeaponDef.Pistol ? 16 : 7) + beat * move * 0.5f - jolt * 3.5f, -sway.x * 0.8f + rl * -9 - push * 32 - runBlend * (shown == WeaponDef.Pistol ? 14 : 36) + tilt * 0.5f * hip, rl * 17 + sway.x * 0.9f * hip + push * 20 + runBlend * 14 - sideways * move * 1.1f + tilt * hip + jolt * 3);
+        if (shown.blade)
+        {
+            float bob = move * (0.4f + Game.Bob * 1.2f);
+            at = shown.view + new Vector3(-sideways * 0.014f * bob - sway.x * 0.004f, beat * 0.01f * bob + sway.y * 0.004f + Mathf.Sin(t * 1.4f) * 0.003f * breath - down * 0.4f - 0.03f * Mathf.Min(dip, 1), push * 0.12f);
+            at += new Vector3(0.03f, -0.07f, -0.02f) * runBlend;
+            g = Quaternion.Euler(-56 + down * 40 + sway.y + beat * bob * 0.8f, -24 - sway.x * 0.9f, 6 - sideways * bob * 1.4f + runBlend * 22);
+            if (w.swing >= 0) Slash(w, ref at, ref g);
+        }
         Vector3 neck = arms.Bind(B.neck_01);
         Vector3 off = -neck + new Vector3(0, -0.055f, 0.0f);
         hold.localPosition = off;
@@ -171,6 +190,7 @@ public class PlayerView : MonoBehaviour
 
         arms.Begin(Vector3.zero, Quaternion.identity);
         bool pis = shown == WeaponDef.Pistol;
+        if (shown.blade) { BladeArms(at - off, g, push, runBlend, dip, down); return; }
         if (!pis) arms.Turn(B.clavicle_l, Quaternion.Euler(0, 42, 0));
         arms.Spine();
         Vector3 origin = at - off;
@@ -184,6 +204,45 @@ public class PlayerView : MonoBehaviour
         lg.z -= Survivor.Pump(w);
         if (push > 0) lg += new Vector3(-0.08f, 0.02f, 0.1f) * push;
         arms.Grip(true, origin + g * lg, g * (pis ? new Vector3(0.3f, 0.12f, 0.9f) : new Vector3(0.38f, 0.16f, 0.9f)), g * (pis ? new Vector3(0.1f, 1, 0.1f) : new Vector3(-0.85f, 0.4f, 0.2f)), new Vector3(-0.75f, -1, 0), 1);
+        arms.Apply();
+        bool vis = lowered < 0.95f;
+        if (gun.gameObject.activeSelf != vis) gun.gameObject.SetActive(vis);
+        if (hold.gameObject.activeSelf != vis) hold.gameObject.SetActive(vis);
+    }
+
+    static void Slash(Weapon w, ref Vector3 at, ref Quaternion g)
+    {
+        var d = w.def;
+        float k = w.swing, ready = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, 0.28f, k)), cut = Mathf.InverseLerp(0.29f, 0.6f, k), back = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.64f, 1, k));
+        cut = cut * (1.55f - 0.55f * cut);
+        if (d.stab && w.heavy)
+        {
+            Vector3 cock = new Vector3(0.2f, -0.15f, 0.24f), end = new Vector3(0.1f, -0.16f, 0.58f);
+            Vector3 p = Vector3.Lerp(Vector3.Lerp(at, cock, ready), end, cut);
+            Quaternion q = Quaternion.Slerp(Quaternion.Slerp(g, Quaternion.Euler(-34, -22, 60), ready), Quaternion.Euler(-19, -26, 74), cut);
+            at = Vector3.Lerp(p, at, back);
+            g = Quaternion.Slerp(q, g, back);
+            return;
+        }
+        float roll = Blade.Roll(w), hand = Mathf.Lerp(-64, 34, cut), tip = Mathf.Lerp(-112, 66, cut), lift = Mathf.Abs(roll) > 20 ? 40 * Mathf.Sign(roll) : -16;
+        Quaternion plane = Quaternion.Euler(0, 0, roll);
+        Vector3 pivot = new Vector3(0.05f, -0.25f, 0.12f);
+        Vector3 to = pivot + plane * Quaternion.Euler(hand, 0, 0) * Vector3.forward * (d.two ? 0.36f : 0.42f);
+        Quaternion turn = plane * Quaternion.Euler(tip, 0, 0) * Quaternion.Euler(0, lift, 0);
+        at = Vector3.Lerp(Vector3.Lerp(at, to, ready), at, back);
+        g = Quaternion.Slerp(Quaternion.Slerp(g, turn, ready), g, back);
+    }
+
+    void BladeArms(Vector3 origin, Quaternion g, float push, float run, float dip, float down)
+    {
+        Vector3 along = g * new Vector3(0, -1, 0.3f), thumb = g * new Vector3(0, 0.3f, 1);
+        arms.Grip(false, origin + g * shown.gripR, along, thumb, new Vector3(0.7f, -1, -0.1f), 1);
+        if (shown.two) arms.Grip(true, origin + g * shown.gripL, along, thumb, new Vector3(-0.75f, -1, 0), 1);
+        else
+        {
+            Vector3 guard = origin - gun.localPosition + new Vector3(-0.19f + push * 0.08f, -0.3f - down * 0.3f - 0.04f * run, 0.34f + push * 0.24f);
+            arms.Grip(true, guard, new Vector3(0.35f, 0.35f, 0.85f), new Vector3(0.45f, 0.9f, -0.2f), new Vector3(-0.8f, -1, 0), 1);
+        }
         arms.Apply();
         bool vis = lowered < 0.95f;
         if (gun.gameObject.activeSelf != vis) gun.gameObject.SetActive(vis);

@@ -8,7 +8,7 @@ public static class Senses
 
     public static float Error(float distance, float clarity) => Mathf.Lerp(distance * 0.3f, 0.5f, clarity * clarity);
 
-    public static float Sight(bool torch, bool crouch, float speed) => (torch ? 24 : 13) * (crouch ? 0.65f : 1) * (speed > 4.4f ? 1.2f : speed < 0.3f ? 0.85f : 1);
+    public static float Sight(bool torch, bool crouch, float speed) => (torch ? 24 : 13) * (crouch ? 0.65f : 1) * (speed > 3.8f ? 1.2f : speed < 0.3f ? 0.85f : 1);
 
     public static bool Room(Vector3 p) => Physics.Raycast(p + Vector3.up * 0.5f, Vector3.up, 9, Layers.WorldMask, QueryTriggerInteraction.Ignore);
 

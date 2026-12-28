@@ -6,6 +6,8 @@ public class Pickup : Usable
 
     public override string Prompt(Survivor s)
     {
+        var d = WeaponDef.Named(kind);
+        if (d != null) return s.blade != null && s.blade.def == d ? null : kind == "balta" ? "Yangın baltasını al" : kind == "katana" ? "Katanayı al" : "Palayı al";
         switch (kind)
         {
             case "shotgun": return s.primary != null && s.primary.def == WeaponDef.Shotgun ? null : "Pompalıyı al";
@@ -19,11 +21,19 @@ public class Pickup : Usable
     public override void Use(Survivor s)
     {
         if (Prompt(s) == null) return;
+        var d = WeaponDef.Named(kind);
+        if (d != null)
+        {
+            s.blade = new Weapon(d);
+            s.useBlade = true;
+            s.Equip();
+            return;
+        }
         Sfx.Own(s, kind == "ammo" || kind == "medkit" ? "gear_up" : "pickup", 0.7f, 16);
         switch (kind)
         {
-            case "shotgun": s.primary = new Weapon(WeaponDef.Shotgun); s.usePistol = false; s.Equip(); return;
-            case "rifle": s.primary = new Weapon(WeaponDef.Rifle); s.usePistol = false; s.Equip(); return;
+            case "shotgun": s.primary = new Weapon(WeaponDef.Shotgun); s.usePistol = s.useBlade = false; s.Equip(); return;
+            case "rifle": s.primary = new Weapon(WeaponDef.Rifle); s.usePistol = s.useBlade = false; s.Equip(); return;
             case "ammo": s.primary.reserve = s.primary.def.reserve; return;
             case "medkit": s.medkit = true; break;
             default: s.dynamite++; break;
@@ -37,7 +47,7 @@ public class Pickup : Usable
         foreach (var s in Survivor.All)
         {
             if (s.isPlayer || s.life != Life.Up || Vector3.Distance(s.Position, transform.position) > 5) continue;
-            if (kind == "dynamite" || Prompt(s) == null) continue;
+            if (kind == "dynamite" || WeaponDef.Named(kind) != null || Prompt(s) == null) continue;
             if ((kind == "shotgun" || kind == "rifle") && s.primary != null) continue;
             if (kind == "rifle" && s.id % 2 == 1) continue;
             if (kind == "shotgun" && s.id % 2 == 0) continue;

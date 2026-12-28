@@ -13,7 +13,7 @@ Sonuç `KurulumRaporu.txt` dosyasına yazılır. Baştan kurmak için menüde EM
 
 ## Tuşlar
 
-WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1/2 silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, F basılıyken fare tekerleği fener ışığı, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
+WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1 ana silah, 2 tabanca, 4 kesici alet (bıçak her zaman yanında; elindeyken sol tık savurma, sağ tık ağır vuruş), Q sıradaki silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, F basılıyken fare tekerleği fener ışığı, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
 
 ## Kod
 
@@ -23,6 +23,8 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 - `Ragdoll.cs`: ölen zombinin fizikle düşmesi
 - `Director.cs`: sürü ve gerilim yönetimi
 - `Weapon.cs`: silah değerleri, şarjör adımları, ateş
+- `Blade.cs`: bıçak, pala, katana, balta savurma ve isabet
+- `Mood.cs`: renk, karanlık, şimşek ve gök gürültüsü
 - `Handling.cs`: harekete göre saçılma, tepme, nişan salınımı
 - `Senses.cs`: silah sesi, adım ve görüşün zombilere ulaşması
 - `Sfx.cs`: ses havuzu, mesafe, engel, yankı, iç/dış mekân

@@ -8,9 +8,9 @@ public struct Stance
 
 public static class Handling
 {
-    public const float Sneak = 1.5f, Crouch = 1.9f, Jog = 3.9f, Sprint = 5.9f;
+    public const float Sneak = 1.3f, Crouch = 1.5f, Jog = 3.1f, Sprint = 5f;
 
-    public static float Move(float speed) => speed < 0.25f ? 1 : 1 + 0.42f * Mathf.Min(speed, Jog) + Mathf.Max(0, speed - Jog) * 1.7f;
+    public static float Move(float speed) => speed < 0.25f ? 1 : 1 + 0.52f * Mathf.Min(speed, Jog) + Mathf.Max(0, speed - Jog) * 1.9f;
 
     public static float Spread(WeaponDef d, Stance s)
     {

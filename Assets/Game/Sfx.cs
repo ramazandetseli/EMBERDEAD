@@ -35,6 +35,7 @@ public class Sfx : MonoBehaviour
     AudioSource music, ui;
     float duck, probe, rollSince = 9, quietFor = 9, slapT;
     string rolling;
+    float valley;
     float farRoll;
     static readonly Vector3[] walls = new Vector3[8];
     static readonly float[] reach = new float[8];
@@ -113,7 +114,7 @@ public class Sfx : MonoBehaviour
         Voice old = null;
         foreach (var v in I.pool)
             if (!v.Free && v.set == set) { same++; if (old == null || v.start < old.start) old = v; }
-        int cap = tail ? 3 : priority >= 3 ? 8 : 5;
+        int cap = tail ? set.EndsWith("_far") ? 7 : 3 : priority >= 3 ? 8 : 5;
         if (same >= cap && old != null && !old.loop) { if (tail) old.fade = set.EndsWith("_roll") ? 1.1f : 3; else if (priority < 2) return 0; }
         var clip = I.Pick(set);
         if (clip == null) return 0;
@@ -304,17 +305,30 @@ public class Sfx : MonoBehaviour
             if (a < 0 || reach[i] < reach[a]) { b = a; a = i; }
             else if (b < 0 || reach[i] < reach[b]) b = i;
         }
-        if (a >= 0) Emit(g + "_mid", walls[a], true, 0.55f, 260, 0.97f, 1, 2 * reach[a] / 343, null, Bus.Effect, true, 0.2f);
-        if (b >= 0) Emit(g + "_far", walls[b], true, 0.7f, 300, 1, 1, 2 * reach[b] / 343 + 0.03f, null, Bus.Effect, true, 0.2f);
+        if (a >= 0) Emit(g + "_mid", walls[a], true, 0.85f, 300, 0.97f, 1, 2 * reach[a] / 343 + 0.03f, null, Bus.Effect, true, 0.2f);
+        if (b >= 0) Emit(g + "_far", walls[b], true, 0.95f, 340, 1, 1, 2 * reach[b] / 343 + 0.09f, null, Bus.Effect, true, 0.2f);
+    }
+
+    void Valley(string g)
+    {
+        if (Room == Space3.Small || valley > 0) return;
+        valley = 0.5f;
+        float a = Random.Range(0, Mathf.PI * 2);
+        for (int i = 0; i < 3; i++)
+        {
+            a += 2.1f + Random.Range(-0.4f, 0.4f);
+            Vector3 p = Ear + new Vector3(Mathf.Cos(a) * 46, 24, Mathf.Sin(a) * 46);
+            Emit(g + "_far", p, true, (Room == Space3.Open ? 1 : 0.8f) * Mathf.Pow(0.68f, i), 900, 0.97f - i * 0.035f, 2, 0.42f + i * 0.47f, null, Bus.Effect, true, 0.05f);
+        }
     }
 
     void Roll(float k)
     {
         rollSince = 0;
         foreach (var v in pool) if (!v.Free && v.tail && !v.world && v.set.EndsWith("_roll") && v.fade <= 0) v.fade = 0.9f;
-        float vol = Room == Space3.Open ? 1 : Room == Space3.Walls ? 0.85f : 0.3f;
-        int id = Emit(rolling + "_roll", Vector3.zero, false, vol * k, 1, 1, 3, 0.04f, null, Bus.Effect, true, 0.06f);
-        foreach (var v in pool) if (v.id == id) { v.muffle = Room == Space3.Small ? 1500 : 22000; }
+        float vol = Room == Space3.Open ? 1 : Room == Space3.Walls ? 0.95f : 0.5f;
+        int id = Emit(rolling + "_roll", Vector3.zero, false, vol * k, 1, 1, 3, 0.07f, null, Bus.Effect, true, 0.06f);
+        foreach (var v in pool) if (v.id == id) { v.muffle = Room == Space3.Small ? 1900 : 22000; }
     }
 
     public static void Music(string n)
@@ -354,9 +368,11 @@ public class Sfx : MonoBehaviour
         quietFor += dt;
         slapT -= dt;
         farRoll -= dt;
+        valley -= dt;
         if (rolling != null && quietFor > 0.13f)
         {
             if (rollSince > 0.2f) Roll(1);
+            Valley(rolling);
             rolling = null;
         }
         if (probe <= 0) { probe = 0.2f; Probe(); }

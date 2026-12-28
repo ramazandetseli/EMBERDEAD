@@ -6,11 +6,11 @@ using UnityEngine.Rendering.Universal;
 public class FogFeature : ScriptableRendererFeature
 {
     public Shader shader;
-    [Range(0, 0.1f)] public float density = 0.021f;
-    [Range(0, 0.2f)] public float groundDensity = 0.055f;
-    public float groundHeight = 1.6f;
-    public Color ambient = new Color(0.020f, 0.027f, 0.040f);
-    [Range(0, 8)] public float lightScatter = 1.5f;
+    [Range(0, 0.1f)] public float haze = 0.011f;
+    [Range(0, 0.2f)] public float mist = 0.042f;
+    public float mistHeight = 1.25f;
+    public Color murk = new Color(0.0075f, 0.0092f, 0.0125f);
+    [Range(0, 8)] public float glow = 0.95f;
     [Range(8, 64)] public int steps = 28;
     Material mat;
     FogPass pass;
@@ -25,11 +25,11 @@ public class FogFeature : ScriptableRendererFeature
         var t = data.cameraData.cameraType;
         if (shader == null || (t != CameraType.Game && t != CameraType.SceneView)) return;
         if (mat == null) mat = CoreUtils.CreateEngineMaterial(shader);
-        mat.SetFloat("_Density", density);
-        mat.SetFloat("_GroundDensity", groundDensity);
-        mat.SetFloat("_GroundHeight", groundHeight);
-        mat.SetColor("_Ambient", ambient);
-        mat.SetFloat("_Scatter", lightScatter);
+        mat.SetFloat("_Density", haze);
+        mat.SetFloat("_GroundDensity", mist);
+        mat.SetFloat("_GroundHeight", mistHeight);
+        mat.SetColor("_Ambient", murk);
+        mat.SetFloat("_Scatter", glow);
         mat.SetInt("_Steps", steps);
         pass.mat = mat;
         pass.ConfigureInput(ScriptableRenderPassInput.Depth);

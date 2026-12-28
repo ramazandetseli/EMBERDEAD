@@ -64,6 +64,7 @@ public static class GameInput
             if (k.digit1Key.wasPressedThisFrame) c.slot = 1;
             if (k.digit2Key.wasPressedThisFrame) c.slot = 2;
             if (k.digit3Key.wasPressedThisFrame) c.slot = 3;
+            if (k.digit4Key.wasPressedThisFrame) c.slot = 4;
         }
         if (m != null)
         {
@@ -126,6 +127,7 @@ public static class GameInput
         if (Input.GetKeyDown(KeyCode.Alpha1)) c.slot = 1;
         if (Input.GetKeyDown(KeyCode.Alpha2)) c.slot = 2;
         if (Input.GetKeyDown(KeyCode.Alpha3)) c.slot = 3;
+        if (Input.GetKeyDown(KeyCode.Alpha4)) c.slot = 4;
 #endif
         c.pitch = Mathf.Clamp(c.pitch, -85, 85);
         if (c.move.sqrMagnitude > 1) c.move.Normalize();

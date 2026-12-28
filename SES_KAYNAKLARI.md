@@ -1,6 +1,6 @@
 # Ses kaynakları ve lisanslar
 
-`Assets/Resources/Ses` içinde 641 dosya var. 637 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Üç müzik parçası (`Muzik/`) bu proje için üretildi.
+`Assets/Resources/Ses` içinde 672 dosya var. 668 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Üç müzik parçası (`Muzik/`) bu proje için üretildi.
 
 Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kayıtları, onları CC0 olarak dağıtan GitHub depolarından aldım. Lisans bilgisi bu depoların kaynak listelerine dayanıyor. Steam'e çıkmadan önce aşağıdaki bağlantıları açıp lisansın hâlâ CC0 göründüğünü kontrol etmek iyi olur.
 
@@ -211,6 +211,10 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 - [80 CC0 creature SFX 2](https://opengameart.org/content/80-cc0-creture-sfx-2) ve [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx), rubberduck: zk_roar
 - [Sound Effects Pack](https://opengameart.org/content/sound-effects-pack), Owlish Media: zs_scream
 - [RPG Audio](https://kenney.nl/assets/rpg-audio), Kenney: door_open, door_close
+- [RPG Audio](https://kenney.nl/assets/rpg-audio), Kenney: Kesici/ (kılıç çekme, dilimleme, balta)
+- [Rain + Long Thunder](https://opengameart.org/content/rain-long-thunder), WuxiaScrub: amb_thunder_1, amb_thunder_3
+- [100 CC0 SFX 2](https://opengameart.org/content/100-cc0-sfx-2), rubberduck: amb_thunder_2, amb_thunder_4
+- [378334](https://freesound.org/s/378334/) Kingcornz ve [380156](https://freesound.org/s/380156/) taure: amb_wolf; [415153](https://freesound.org/s/415153/) howebzar, [398734](https://freesound.org/s/398734/) Anthousai, [72718](https://freesound.org/s/72718/) nigelcoop: amb_owl
 - [453995](https://freesound.org/s/453995/) kyles: loop_generator; [450808](https://freesound.org/s/450808/) kyles ve [322021](https://freesound.org/s/322021/) Burningmonkey: loop_elevator
 
 ## Dosya listesi
@@ -361,6 +365,15 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 | `Silah/rifle_roll_*.ogg` (4) | JedBorseth/shooter: weapons rifle far+mid, vadi yankisi katmani |
 | `Silah/pistol_roll_*.ogg` (4) | JedBorseth/shooter: weapons pistol far+mid, vadi yankisi katmani |
 | `Silah/shotgun_roll_*.ogg` (4) | JedBorseth/shooter: weapons shotgun far+mid, vadi yankisi katmani |
+| `Kesici/blade_swing_*.ogg` (4) | JedBorseth/shooter: foley/knife_swing + bendyline/molen: weapon/slash (Kenney) |
+| `Kesici/heavy_swing_*.ogg` (4) | JedBorseth/shooter: foley/knife_swing, agirlastirilmis |
+| `Kesici/blade_hit_*.ogg` (4) | JedBorseth/shooter: foley/knife_hit + ChrisWu132/game-sfx: rpg-audio/knifeSlice (Kenney) + brandonMccoy/ZombiePlague: street/flesh |
+| `Kesici/axe_hit_*.ogg` (4) | bendyline/molen: weapon/chop (Kenney) + JedBorseth/shooter: foley/knife_hit + brandonMccoy/ZombiePlague: street/flesh |
+| `Kesici/draw_blade_*.ogg` (3) | ChrisWu132/game-sfx: rpg-audio/drawKnife*.mp3 (Kenney) |
+| `Kesici/holster_blade_*.ogg` (3) | ChrisWu132/game-sfx: rpg-audio/drawKnife*.mp3 (Kenney), pes |
+| `Ortam/amb_thunder_*.ogg` (4) | ChrisWu132/game-sfx: opengameart/thunder-*.mp3; bendyline/molen: audio/ambience/thunder.mp3 |
+| `Ortam/amb_wolf_*.ogg` (2) | ChrisWu132/game-sfx: freesound/wolf_howl-*.mp3 |
+| `Ortam/amb_owl_*.ogg` (3) | ChrisWu132/game-sfx: freesound/owl-*.mp3 |
 
 ## Yapılan işlemler
 

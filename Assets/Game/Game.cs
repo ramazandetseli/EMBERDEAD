@@ -15,7 +15,7 @@ public class Game : MonoBehaviour
     public static float ElevatorTime, Clock;
     public static readonly int[] Kills = new int[4];
     public static int Chosen;
-    public static float Torch = 0.5f, Bob = 0.5f;
+    public static float Torch = 0.5f, Bob = 0.5f, Fov = 55;
     const float ElevatorWait = 110;
     Director director;
     NavMeshData nav;
@@ -41,17 +41,23 @@ public class Game : MonoBehaviour
         Repair();
         Torch = PlayerPrefs.GetFloat("torch", 0.5f);
         Bob = PlayerPrefs.GetFloat("bob", 0.5f);
+        Fov = PlayerPrefs.GetFloat("fov", 55);
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Survivor);
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Item);
         gameObject.AddComponent<Sfx>();
         for (int i = 0; i < 4; i++) Sfx.Levels[i] = PlayerPrefs.GetFloat("bus" + i, i == 3 ? 0.8f : 1);
         GameInput.shoveOnRight = PlayerPrefs.GetInt("shoveRight", 0) == 1;
         gameObject.AddComponent<Fx>();
+        Rack("balta", 17.43f, 0.515f, 4.75f, 0);
+        Rack("pala", -18, 1.185f, 37.6f, 12);
+        Rack("katana", 9.8f, 0.815f, 56.8f, 38);
+        Rack("balta", 70, 5.765f, 221, -30);
         gameObject.AddComponent<Instancer>().Build(Map);
         gameObject.AddComponent<LightRig>().Build(Map);
         director = gameObject.AddComponent<Director>();
         gameObject.AddComponent<PlayerView>();
         gameObject.AddComponent<Ambience>();
+        gameObject.AddComponent<Mood>();
         gameObject.AddComponent<Hud>();
         liftHome = Map.lift.position;
         Map.lift.position = liftHome + Vector3.up * 13.5f;
@@ -77,6 +83,15 @@ public class Game : MonoBehaviour
                 else if (n == "fuelbarrel") Need<FuelBarrel>(g);
                 else if (n == "generator") Need<Generator>(g);
             }
+    }
+
+    static void Rack(string kind, float x, float y, float z, float yaw)
+    {
+        if (!Bank.Has(kind)) return;
+        var g = Bank.Make(kind, null);
+        g.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0, yaw, 90));
+        Layers.Set(g, Layers.Item);
+        g.AddComponent<Pickup>().kind = kind;
     }
 
     static void Need<T>(GameObject g) where T : Component

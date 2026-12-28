@@ -135,8 +135,8 @@ public class Rig
     public void Legs(float speed, Vector3 dir, float crouch, float dt, float limp)
     {
         float run = Mathf.Clamp01((speed - 1.6f) / 3f);
-        float stride = Mathf.Lerp(0.78f, 1.25f, run) * scale;
-        float duty = Mathf.Lerp(0.6f, 0.36f, run);
+        float stride = Mathf.Lerp(0.78f, 1.3f, Mathf.Sqrt(run)) * scale;
+        float duty = Mathf.Lerp(0.6f, 0.39f, run);
         if (speed > 0.15f) phase = Mathf.Repeat(phase + dt * speed * duty / stride, 1);
         float amt = Mathf.Clamp01(speed / 0.7f);
         for (int s = 0; s < 2; s++)

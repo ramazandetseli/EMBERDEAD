@@ -1,7 +1,7 @@
 import numpy as np,json
 from prims import *
 from texlib import fbm
-SC=dict(gore=.16,asphalt=4,concrete=3,brick=2,siding_white=1.6,siding_green=1.6,planks=1.4,floorwood=1.6,shingle=2.5,corrugated=1.6,rust=2,paintmetal=2.5,gravel=2.5,leaves=2.5,grassground=3,bark=1.2,rock=3,tiles=3.6,plaster=3,glassdark=2,glasslit=2.4,coal=1.6,canvas=1,hazard=1,white=2,rubber=1,lampwarm=1,lampred=1,lampcold=1,signs=1,pinebranch=1,grassblade=1)
+SC=dict(celik=.4,gore=.16,asphalt=4,concrete=3,brick=2,siding_white=1.6,siding_green=1.6,planks=1.4,floorwood=1.6,shingle=2.5,corrugated=1.6,rust=2,paintmetal=2.5,gravel=2.5,leaves=2.5,grassground=3,bark=1.2,rock=3,tiles=3.6,plaster=3,glassdark=2,glasslit=2.4,coal=1.6,canvas=1,hazard=1,white=2,rubber=1,lampwarm=1,lampred=1,lampcold=1,signs=1,pinebranch=1,grassblade=1)
 SG=json.load(open('/home/claude/src/signs.json'));MODELS={}
 def ry(a): c,s=np.cos(a),np.sin(a);return np.array([[c,0,s],[0,1,0],[-s,0,c]])
 def rx(a): c,s=np.cos(a),np.sin(a);return np.array([[1,0,0],[0,c,-s],[0,s,c]])
@@ -461,3 +461,33 @@ def gib_b(): return meat(2,(.035,.06,.03))
 def gib_c(): return meat(3,(.028,.024,.05))
 @model
 def stump(): return meat(5,(.062,.045,.062))
+def blade(prof,th,edge,mat='celik'):
+    # prof: (z,ust y,alt y) kesit listesi; alt taraf keskin
+    b=B();V=[];F=[]
+    for z,u,l in prof: m=u+(l-u)*edge;V+=[(-th/2,u,z),(th/2,u,z),(th/2,m,z),(0,l,z),(-th/2,m,z)]
+    n=len(prof)
+    for i in range(n-1):
+        for k in range(5): a=i*5+k;c=i*5+(k+1)%5;F.append([a,a+5,c+5,c])
+    F.append([0,1,2,3]);F.append([0,3,4,4]);e=(n-1)*5;F.append([e+3,e+2,e+1,e]);F.append([e+4,e+3,e,e]);b.add(np.array(V,float),np.array(F),mat);return b
+def grip(b,z0,z1,r,mat,n=9,sx=.72):
+    for i in range(n):
+        z=z0+(z1-z0)*(i+.5)/n;V,F=lathe([(.001,(z1-z0)/n*1.02),(r*.92,(z1-z0)/n*1.02),(r,(z1-z0)/n*.5),(r*.92,0),(.001,0)],12,'z');V=V*[sx,1.15,1];b.add(V,F,mat,t=(0,0,z))
+@model
+def katana():
+    t=np.linspace(0,1,15);b=blade([(.1+.7*q,.013+.05*q*q,(-.017+.05*q*q) if q<.94 else (.055+(.013+.05-.055)*0-.02*(1-(q-.94)/.06))) for q in t],.0065,.72);grip(b,-.17,.085,.0155,'rubber',11);V,F=lathe([(.001,.007),(.036,.007),(.038,.0035),(.036,0),(.001,0)],22,'z');b.add(V,F,'paintmetal_#2b2d2f',t=(0,0,.088));b.box((0,0,-.172),(.024,.036,.018),'paintmetal_#2b2d2f',.004);return b
+@model
+def pala():
+    b=blade([(.06,.016,-.02),(.12,.018,-.024),(.25,.02,-.032),(.38,.022,-.044),(.46,.02,-.05),(.505,.008,-.044),(.53,-.012,-.03)],.004,.7);grip(b,-.085,.06,.017,'rubber',6);b.box((0,-.004,-.086),(.022,.05,.022),'rubber',.006);return b
+@model
+def balta():
+    b=B();P=[(0,0,-.3),(0,-.012,-.18),(0,-.004,0),(0,.004,.25),(0,0,.5)];V,F=tube(P,.0165,10);b.add(V*[.8,1.25,1],F,'paintmetal_#a8761a');V,F=tube([(0,.0,-.302),(0,-.0121,-.18),(0,-.0095,-.1)],.0176,10);b.add(V*[.84,1.25,1],F,'rubber');h=blade([(-.052,.03,-.02),(-.04,.03,-.06),(-.046,.03,-.115),(.05,.03,-.115),(.044,.03,-.06),(.05,.03,-.02)],.03,.5) if 0 else None
+    V=[];F=[];S=[(.03,.017,.034),(-.03,.016,.032),(-.075,.010,.044),(-.102,.0056,.0535)]
+    for y,x,z in S: V+=[(-x,y,-z),(x,y,-z),(x,y,z),(-x,y,z)]
+    for i in range(3):
+        for k in range(4): a=i*4+k;c=i*4+(k+1)%4;F.append([a,c,c+4,a+4])
+    F.append([3,2,1,0]);F.append([12,13,14,15]);V=np.array(V)+[0,0,.45];b.add(V[:],np.array(F),'paintmetal_#7a1a16');V2=[];F2=[]
+    y0,y1=-.1,-.146
+    V2=np.array([(-.0058,y0,-.054),(.0058,y0,-.054),(.0058,y0,.054),(-.0058,y0,.054),(0,y1,-.068),(0,y1,.068)])+[0,0,.45];b.add(V2,np.array([[0,1,4,4],[2,3,5,5],[1,2,5,4],[3,0,4,5],[0,3,2,1]]),'celik');b.box((0,.06,.45),(.02,.07,.03),'paintmetal_#7a1a16',.004);return b
+@model
+def bicak():
+    b=blade([(.055,.014,-.014),(.1,.014,-.016),(.15,.012,-.017),(.185,.004,-.014),(.21,-.008,-.0105)],.0042,.6);grip(b,-.07,.045,.0145,'rubber',7);b.box((0,0,.05),(.014,.055,.01),'paintmetal_#2b2d2f',.003);b.box((0,0,-.071),(.022,.032,.014),'paintmetal_#2b2d2f',.004);return b
