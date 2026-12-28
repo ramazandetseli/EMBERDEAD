@@ -36,22 +36,13 @@ public class Director : MonoBehaviour
         if (Game.Player != null) Shake = Mathf.Max(Shake, power * Mathf.Clamp01(1 - Vector3.Distance(at, Game.Player.Position) / 22));
     }
 
-    public static void Noise(Vector3 at, float radius)
-    {
-        for (int i = 0; i < Zombie.All.Count; i++)
-        {
-            var z = Zombie.All[i];
-            if (z.awake) continue;
-            float d = Vector3.Distance(z.transform.position, at);
-            if (d < radius * 0.45f || (d < radius && Random.value < 0.12f)) z.Wake(false);
-        }
-    }
+    public static void Noise(Vector3 at, float loud, Survivor by) => Senses.Noise(at, loud, by);
 
     public static void Horde(int n, string text)
     {
         if (I == null) return;
         for (int i = 0; i < n; i++) I.queue.Enqueue(Kind.Common);
-        Sfx.Play2D("horde", 0.8f);
+        Sfx.Play2D("horde", 0.85f);
         if (text != null) Say(text);
     }
 
@@ -132,8 +123,8 @@ public class Director : MonoBehaviour
             {
                 var k = queue.Dequeue();
                 var z = Zombie.Spawn(k, p, Random.Range(0, 360), k != Kind.Ciglik);
-                if (k == Kind.Ciglik) z.Wake(false);
-                if (k == Kind.Kazici) { Say("KAZICI GELİYOR!"); Sfx.Play2D("kazici1", 0.9f); Sfx.Music("tank_music"); }
+                if (k == Kind.Ciglik) { z.hunter = true; z.Hunt(null, false); }
+                if (k == Kind.Kazici) { Say("KAZICI GELİYOR!"); Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
             }
         }
     }

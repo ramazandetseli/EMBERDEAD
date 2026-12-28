@@ -7,3 +7,5 @@
 *.jpg binary
 *.wav binary
 *.ttf binary
+*.ogg binary
+*.bytes binary

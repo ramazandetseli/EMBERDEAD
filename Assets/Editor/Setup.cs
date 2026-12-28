@@ -561,11 +561,10 @@ public static class Setup
         var game = new GameObject("Oyun");
         var bank = game.AddComponent<Bank>();
         bank.prefabs = People.Concat(People.Take(4).Select(n => n + "_fp")).Concat(new[] { "pistol", "shotgun", "rifle", "dynamite" }).Select(n => Load<GameObject>(Fabs + n + ".prefab")).ToArray();
-        bank.clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio" }).Select(g => Load<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
         bank.materials = AssetDatabase.FindAssets("fx_ t:Material", new[] { "Assets/Art/Materials" }).Select(g => Load<Material>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
         bank.font = Load<Font>("Assets/Art/Font/Poppins-Medium.ttf");
         game.AddComponent<Game>();
-        Log("  nesne " + d.props.Length + ", ışık " + ls.Count + ", eşya " + d.items.Length + ", kopya " + batches.Sum(b => b.places.Length) + ", ses " + bank.clips.Length);
+        Log("  nesne " + d.props.Length + ", ışık " + ls.Count + ", eşya " + d.items.Length + ", kopya " + batches.Sum(b => b.places.Length) + ", ses " + AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Resources/Ses" }).Length);
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
     }

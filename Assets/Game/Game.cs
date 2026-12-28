@@ -40,11 +40,14 @@ public class Game : MonoBehaviour
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Survivor);
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Item);
         gameObject.AddComponent<Sfx>();
+        for (int i = 0; i < 4; i++) Sfx.Levels[i] = PlayerPrefs.GetFloat("bus" + i, i == 3 ? 0.8f : 1);
+        GameInput.shoveOnRight = PlayerPrefs.GetInt("shoveRight", 0) == 1;
         gameObject.AddComponent<Fx>();
         gameObject.AddComponent<Instancer>().Build(Map);
         gameObject.AddComponent<LightRig>().Build(Map);
         director = gameObject.AddComponent<Director>();
         gameObject.AddComponent<PlayerView>();
+        gameObject.AddComponent<Ambience>();
         gameObject.AddComponent<Hud>();
         liftHome = Map.lift.position;
         Map.lift.position = liftHome + Vector3.up * 13.5f;
@@ -98,7 +101,7 @@ public class Game : MonoBehaviour
         ElevatorCalled = true;
         Director.Say("Asansör geliyor. Dayanın!");
         Director.Finale();
-        I.motor = Sfx.Loop("elevator", Map.lift.position, 0.9f, 45);
+        I.motor = Sfx.Loop("loop_elevator", Map.lift.position, 0.9f, 55, Bus.Effect);
     }
 
     public static void Pause(bool on)
@@ -155,8 +158,8 @@ public class Game : MonoBehaviour
         {
             Boarding = true;
             Director.Say("ASANSÖR GELDİ. KAFESE GİRİN!");
-            Sfx.Play("door", Map.lift.position, 1, 60);
-            if (motor != null) motor.volume = 0.3f;
+            Sfx.Play("door_open", Map.lift.position, 1, 60, 0.85f, 3);
+            Sfx.LoopLevel(motor, 0.3f);
         }
         int inside = 0, need = 0;
         foreach (var s in Survivor.All)

@@ -6,7 +6,7 @@ public class Hud : MonoBehaviour
     static bool markHead;
     GUIStyle label, big, small, button, center;
     Texture2D white, vignette, grad;
-    float w;
+    float w, gap = 12;
     const float H = 1080;
 
     public static void HitMark(bool kill, bool head) { mark = 0.16f; markHead = head; if (kill) markKill = 0.28f; }
@@ -118,8 +118,16 @@ public class Hud : MonoBehaviour
 
     void Cross(Survivor p)
     {
-        float x = w / 2, y = H / 2, g = 9 + p.Active.recoil * 7 + (p.moving ? 8 : 0) + p.Active.def.spread * 2;
-        var c = new Color(0.95f, 0.93f, 0.85f, 0.85f);
+        float x = w / 2, y = H / 2, fov = PlayerView.Cam != null ? PlayerView.Cam.fieldOfView : 62;
+        float real = Mathf.Tan(Handling.Spread(p.Active.def, p.Stance) * Mathf.Deg2Rad) / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * H * 0.5f;
+        gap = Mathf.Lerp(gap, 4 + real * 0.8f, 1 - Mathf.Exp(-22 * Time.deltaTime));
+        float g = gap, show = (1 - p.aimT) * (1 - p.sprint);
+        if (p.aimT > 0.8f && p.Active.def.dot)
+        {
+            Box(x - 3, y - 3, 6, 6, new Color(1, 0.12f, 0.08f, 0.35f));
+            Box(x - 1.5f, y - 1.5f, 3, 3, new Color(1, 0.25f, 0.18f, 1));
+        }
+        var c = new Color(0.95f, 0.93f, 0.85f, 0.85f * show);
         Box(x - g - 11, y - 1, 11, 2, c);
         Box(x + g, y - 1, 11, 2, c);
         Box(x - 1, y - g - 11, 2, 11, c);
@@ -148,7 +156,8 @@ public class Hud : MonoBehaviour
         var right = new GUIStyle(big) { fontSize = 72, alignment = TextAnchor.MiddleRight };
         Text(x, 918, 190, 80, a.ammo.ToString(), right, a.ammo <= a.def.mag / 4 ? new Color(1, 0.35f, 0.2f) : Color.white);
         Text(x + 205, 936, 160, 50, a.Infinite ? "/ ∞" : "/ " + a.reserve, new GUIStyle(label) { fontSize = 34 }, new Color(0.8f, 0.78f, 0.72f));
-        Text(x + 60, 988, 330, 32, a.reloading > 0 ? "DOLDURULUYOR" : a.def.title, small, new Color(1, 0.72f, 0.4f));
+        Text(x + 60, 988, 330, 32, a.reloading > 0 ? "DOLDURULUYOR" : a.def.title + (a.quiet ? "  (susturuculu)" : ""), small, new Color(1, 0.72f, 0.4f));
+        if (p.stamina < 0.98f) Box(x + 60, 1026, 280 * p.stamina, 4, p.stamina < 0.25f ? new Color(1, 0.35f, 0.2f, 0.9f) : new Color(0.9f, 0.88f, 0.8f, 0.6f));
         float iy = 860;
         Item(w - 200, iy, "Çanta", "H", p.medkit);
         Item(w - 370, iy, "Dinamit", "3", p.dynamite > 0);
@@ -225,7 +234,7 @@ public class Hud : MonoBehaviour
         GUI.DrawTexture(r, grad);
         GUI.color = Color.white;
         bool hit = GUI.Button(new Rect(x + 18, y, a, 54), s, button);
-        if (hit) Sfx.Play2D("ui", 0.6f);
+        if (hit) Sfx.Ui("ui_click");
         return hit;
     }
 
@@ -248,16 +257,26 @@ public class Hud : MonoBehaviour
             Box(r.x, r.y, 5, r.height, Survivor.Tints[i]);
             Text(r.x + 24, r.y, 200, 62, Survivor.Names[i], new GUIStyle(label) { fontSize = 30 }, Color.white);
             Text(r.x + 160, r.y, 340, 62, job[i], small, new Color(0.85f, 0.82f, 0.76f));
-            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { Game.Chosen = i; Sfx.Play2D("ui", 0.6f); }
+            if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { Game.Chosen = i; Sfx.Ui("ui_click"); }
         }
         if (Button(116, 720, 420, "OYNA")) Game.Begin();
-        Sliders(116, 800);
-        Text(116, 960, 1100, 60, "WASD hareket   Fare nişan   Sağ tık itme   R doldur   E kullan   H iyileş   3 dinamit   F fener   Shift yavaş   Ctrl eğil", small, new Color(0.75f, 0.73f, 0.68f));
+        Sliders(116, 786);
+        Text(116, 972, 1500, 30, Keys, small, new Color(0.75f, 0.73f, 0.68f));
         if (!Application.isEditor && Button(116, 1010, 200, "ÇIKIŞ")) Application.Quit();
     }
 
+    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   3 dinamit   F fener";
+
     void Sliders(float x, float y)
     {
+        string[] n = { "Efektler", "Zombi sesleri", "Ortam", "Müzik" };
+        for (int i = 0; i < 4; i++)
+        {
+            Text(x + 560, y + i * 36, 200, 34, n[i], small, Color.white);
+            float q = GUI.HorizontalSlider(new Rect(x + 730, y + i * 36 + 11, 220, 20), Sfx.Levels[i], 0, 1);
+            if (!Mathf.Approximately(q, Sfx.Levels[i])) { Sfx.Levels[i] = q; PlayerPrefs.SetFloat("bus" + i, q); }
+        }
+        if (Button(x - 6, y + 84, 520, GameInput.shoveOnRight ? "Sağ tık: itme" : "Sağ tık: nişan")) { GameInput.shoveOnRight = !GameInput.shoveOnRight; PlayerPrefs.SetInt("shoveRight", GameInput.shoveOnRight ? 1 : 0); }
         Text(x, y, 260, 34, "Fare hassasiyeti", small, Color.white);
         float s = GUI.HorizontalSlider(new Rect(x + 240, y + 11, 260, 20), GameInput.sensitivity, 0.02f, 0.3f);
         Text(x, y + 42, 260, 34, "Ses", small, Color.white);

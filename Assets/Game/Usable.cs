@@ -56,7 +56,8 @@ public class SafeDoor : Usable
     public override void Use(Survivor s)
     {
         open = !open;
-        Sfx.Play("door", Point, 0.9f, 40);
+        Sfx.Play(open ? "door_open" : "door_close", Point, 0.95f, 45, 1, 2);
+        Director.Noise(Point, 12, s);
         if (open) Game.LeaveSafeRoom();
     }
 
@@ -87,11 +88,11 @@ public class Pickup : Usable
     public override void Use(Survivor s)
     {
         if (Prompt(s) == null) return;
-        Sfx.Play("pickup", transform.position, 0.8f);
+        Sfx.Own(s, kind == "ammo" || kind == "medkit" ? "gear_up" : "pickup", 0.7f, 16);
         switch (kind)
         {
-            case "shotgun": s.primary = new Weapon(WeaponDef.Shotgun); s.usePistol = false; return;
-            case "rifle": s.primary = new Weapon(WeaponDef.Rifle); s.usePistol = false; return;
+            case "shotgun": s.primary = new Weapon(WeaponDef.Shotgun); s.usePistol = false; s.Equip(); return;
+            case "rifle": s.primary = new Weapon(WeaponDef.Rifle); s.usePistol = false; s.Equip(); return;
             case "ammo": s.primary.reserve = s.primary.def.reserve; return;
             case "medkit": s.medkit = true; break;
             default: s.dynamite++; break;
@@ -133,6 +134,6 @@ public class Generator : Usable
     {
         if (Game.ElevatorCalled) return;
         Game.CallElevator();
-        Sfx.Loop("generator", transform.position, 0.7f, 30);
+        Sfx.Loop("loop_generator", transform.position, 0.8f, 42, Bus.Effect);
     }
 }

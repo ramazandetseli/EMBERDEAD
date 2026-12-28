@@ -28,7 +28,7 @@ public class Pilot : MonoBehaviour
             shot = 6;
             ScreenCapture.CaptureScreenshot("Test/kare" + n++ + ".png");
             var p = Game.Player;
-            File.AppendAllText("Test/pilot.log", t.ToString("F0") + "s fps " + (frames / 6f).ToString("F0") + " durum " + Game.State + " yer " + (p != null ? p.Position.ToString("F1") + " can " + p.Total.ToString("F0") : "-") + " zombi " + Zombie.All.Count + " asansör " + Game.ElevatorTime.ToString("F0") + "\n");
+            File.AppendAllText("Test/pilot.log", t.ToString("F0") + "s fps " + (frames / 6f).ToString("F0") + " durum " + Game.State + " yer " + (p != null ? p.Position.ToString("F1") + " can " + p.Total.ToString("F0") : "-") + " zombi " + Zombie.All.Count + " asansör " + Game.ElevatorTime.ToString("F0") + " ses " + Sfx.Active() + " eksik " + string.Join(",", Sfx.Missing) + "\n");
             frames = 0;
         }
         if (t > 5 && Game.State == GameState.Menu) { Game.Begin(); brain = new BotBrain(Game.Player); }
@@ -40,7 +40,7 @@ public class Pilot : MonoBehaviour
         if (p == null || p.brain == null) return false;
         float far = Director.Length(Game.Map.path);
         if (!Game.LeftSafeRoom && p.t > 14) foreach (var u in Usable.All) if (u is SafeDoor) { u.Use(s); break; }
-        if (p.t < 14) foreach (var u in Usable.All.ToArray()) if (u is Pickup && u.Prompt(s) != null && Vector3.Distance(u.transform.position, s.Position) < 9) { u.Use(s); break; }
+        if (p.t < 14) foreach (var u in Usable.All.ToArray()) if (u is Pickup k && (k.kind != "shotgun" && k.kind != "rifle" || s.primary == null) && u.Prompt(s) != null && Vector3.Distance(u.transform.position, s.Position) < 9) { u.Use(s); break; }
         float at = Director.Progress(s.Position) * far;
         if (p.t > 16) p.goal = Mathf.Max(p.goal, at + 8);
         Vector3 g = Director.Along(Game.Map.path, Mathf.Min(p.goal, far - 1));

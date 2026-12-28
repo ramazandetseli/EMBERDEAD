@@ -7,6 +7,8 @@ public class Dynamite : MonoBehaviour
     Survivor owner;
     float t = 5.2f, beep;
     Light lamp;
+    AudioSource fuse;
+    float bounced;
 
     public static void Throw(Vector3 at, Vector3 v, Survivor by)
     {
@@ -29,10 +31,22 @@ public class Dynamite : MonoBehaviour
         d.lamp.transform.localPosition = Vector3.up * 0.3f;
         d.lamp.range = 5;
         d.lamp.color = new Color(1, 0.35f, 0.1f);
+        d.fuse = Sfx.Loop("loop_fuse", at, 0.7f, 22, Bus.Effect, g.transform);
         live.Add(d);
     }
 
-    void OnDestroy() => live.Remove(this);
+    void OnDestroy()
+    {
+        live.Remove(this);
+        Sfx.End(fuse);
+    }
+
+    void OnCollisionEnter(Collision c)
+    {
+        if (Time.time - bounced < 0.12f || c.relativeVelocity.magnitude < 1.2f) return;
+        bounced = Time.time;
+        Sfx.Play("bounce", transform.position, Mathf.Clamp01(c.relativeVelocity.magnitude / 9) * 0.8f, 24);
+    }
 
     public static Vector3? Lure(Vector3 from)
     {
@@ -45,7 +59,7 @@ public class Dynamite : MonoBehaviour
         t -= Time.deltaTime;
         beep -= Time.deltaTime;
         lamp.intensity = Mathf.MoveTowards(lamp.intensity, 0.6f, Time.deltaTime * 20);
-        if (beep <= 0) { beep = Mathf.Lerp(0.09f, 0.6f, t / 5); lamp.intensity = 4; Sfx.Play("beep", transform.position, 0.6f, 40); Fx.Spark(transform.position + transform.up * 0.3f); }
+        if (beep <= 0) { beep = Mathf.Lerp(0.09f, 0.6f, t / 5); lamp.intensity = 4; Sfx.Play("ui_charge_beep", transform.position, 0.6f, 40, 1, 2); Fx.Spark(transform.position + transform.up * 0.3f); }
         if (t > 0) return;
         Blast.Make(transform.position, 7.5f, 420, owner);
         Destroy(gameObject);
@@ -57,9 +71,13 @@ public static class Blast
     public static void Make(Vector3 at, float radius, float dmg, Survivor by)
     {
         Fx.Explosion(at);
-        Sfx.Play("explosion", at, 1, 140);
+        bool room = Senses.Room(at);
+        float far = Game.Player != null ? Vector3.Distance(at, Game.Player.Position) : 0;
+        Vector3 up = at + Vector3.up * 1.5f;
+        if (far < 60) Sfx.Play(room ? "blast_room" : "blast_near", up, 1, 300, 1, 3, far / 343);
+        if (far > 25) Sfx.Play("amb_explosion_far", up, 1, 500, 1, 3, far / 343);
         Director.Quake(at, 1);
-        Director.Noise(at, 60);
+        Director.Noise(at, 85, null);
         for (int i = Zombie.All.Count - 1; i >= 0; i--)
         {
             var z = Zombie.All[i];

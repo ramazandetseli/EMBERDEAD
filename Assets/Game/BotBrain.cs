@@ -28,7 +28,7 @@ public class BotBrain
     public void Think(ref Cmd c, float dt)
     {
         c.move = Vector2.zero;
-        c.fire = c.fireDown = c.reload = c.shove = c.jump = c.use = c.useDown = c.heal = c.light = c.next = c.crouch = c.walk = false;
+        c.fire = c.fireDown = c.reload = c.shove = c.jump = c.use = c.useDown = c.heal = c.light = c.next = c.crouch = c.walk = c.sprint = c.aim = c.mute = false;
         c.slot = 0;
         think -= dt;
         if (think <= 0) { think = 0.22f; Retarget(); }
@@ -56,7 +56,7 @@ public class BotBrain
             {
                 if (threat > 4 || me.reviving > 1) { c.use = true; LookAt(ref c, mate.Chest, dt, 8); return; }
             }
-            else Walk(ref c, dt, 1.2f);
+            else { Walk(ref c, dt, 1.2f); c.sprint = threat > 5 && best > 5; }
         }
         else if (order != null)
         {
@@ -76,7 +76,9 @@ public class BotBrain
             if (far > 45) { Teleport(player); return; }
             if (Vector3.Distance(spot, goal) > 1.5f && far > 3.6f) goal = spot;
             Walk(ref c, dt, far > 5 ? 0.8f : 1.6f);
-            if (far < 6) c.walk = !player.moving;
+            bool quiet = target == null && !Director.Danger;
+            if (far < 9 && quiet) { c.crouch = player.crouching; c.walk = player.cmd.walk || !player.moving; }
+            if (far > 8.5f || (player.sprinting && far > 4)) c.sprint = target == null;
         }
         else
         {
@@ -94,10 +96,13 @@ public class BotBrain
             LookAt(ref c, p, dt, 9);
             react -= dt;
             float err = Vector3.Angle(me.AimDir, p - me.Eye);
+            c.aim = d > 5 && !c.shove;
+            bool hold = !target.awake && d > 3.5f && player != null && player != me && Time.time - player.lastShot > 6 && Time.time - me.lastHurt > 4;
+            if (hold) return;
             if (react < 0 && err < Mathf.Lerp(9, 2.6f, d / 25) && !Friendly(p))
             {
                 c.fire = true;
-                c.fireDown = Time.time % 0.24f < 0.12f;
+                c.fireDown = Time.time % 0.3f < 0.12f;
             }
         }
         else

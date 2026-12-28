@@ -13,7 +13,7 @@ Sonuç `KurulumRaporu.txt` dosyasına yazılır. Baştan kurmak için menüde EM
 
 ## Tuşlar
 
-WASD hareket, fare nişan, sol tık ateş, sağ tık itme, R doldur, E kullan ve kaldır, H iyileş, 1/2 silah, 3 dinamit, F fener, Shift yavaş, Ctrl eğil, Esc durdur. Oyun kolu da çalışır.
+WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1/2 silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
 
 ## Kod
 
@@ -21,7 +21,13 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık itme, R doldur, E kullan ve
 - `BotBrain.cs`: bot arkadaşlar
 - `Zombie.cs`: sıradan enfekteler ve üç özel tür (Çığlık, Kömür Ciğer, Kazıcı)
 - `Director.cs`: sürü ve gerilim yönetimi
-- `Weapon.cs`: silah değerleri ve isabet
+- `Weapon.cs`: silah değerleri, şarjör adımları, ateş
+- `Handling.cs`: harekete göre saçılma, tepme, nişan salınımı
+- `Senses.cs`: silah sesi, adım ve görüşün zombilere ulaşması
+- `Sfx.cs`: ses havuzu, mesafe, engel, yankı, iç/dış mekân
+- `Surface.cs`: basılan ve vurulan yüzeyi bulma, adım sesleri
+- `Ambience.cs`: yağmur, rüzgâr, uzak sesler, nefes, kalp atışı
+- `Editor/AudioRules.cs`: ses dosyalarının içe aktarma ayarı
 - `Rig.cs`: yürüyüş, nişan ve düşme animasyonları
 - `PlayerView.cs`: kamera ve birinci şahıs kolları
 - `FogFeature.cs`, `Shaders/VolFog.shader`: hacimsel sis
@@ -36,4 +42,5 @@ Modellerin `.blend` dosyaları ve üretim betikleri `BlenderKaynak` klasöründe
 
 - İnsan gövdeleri, kıyafetler, saçlar ve ten dokuları: MakeHuman sistem varlıkları. MakeHuman bunları 2020'den beri CC0 olarak yayınlıyor. Kullandığım 2016 tarihli kopyanın içindeki etiketlerde eski lisans (AGPL3) yazıyor.
 - Yazı tipi: Poppins, SIL Open Font License 1.1
-- Geri kalan modeller, dokular ve sesler bu proje için üretildi.
+- Sesler: gerçek kayıtlar, CC0. Tam liste `SES_KAYNAKLARI.md` dosyasında. Üç müzik parçası bu proje için üretildi.
+- Geri kalan modeller ve dokular bu proje için üretildi.

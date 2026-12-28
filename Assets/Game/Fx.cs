@@ -138,8 +138,9 @@ public class Fx : MonoBehaviour
         p.Emit(e, 1);
     }
 
-    public static void Muzzle(Vector3 at, Vector3 dir, bool mine)
+    public static void Muzzle(Vector3 at, Vector3 dir, bool mine, bool quiet)
     {
+        if (quiet) { for (int i = 0; i < 3; i++) Emit(I.smoke, at + dir * 0.15f, dir * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 0.2f, 0.25f, 0.6f, new Color(0.5f, 0.5f, 0.52f, 0.1f)); return; }
         I.muzzle.transform.position = at + dir * 0.2f;
         I.muzzle.intensity = mine ? 7 : 5;
         Emit(I.flash, at + dir * 0.05f, Vector3.zero, Random.Range(0.13f, 0.24f), 0.045f, new Color(1, 0.8f, 0.5f));
@@ -165,10 +166,31 @@ public class Fx : MonoBehaviour
         if (Physics.Raycast(at, dir + Vector3.down * 0.5f, out var h, 3.2f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_splat", Random.Range(0.3f, 0.95f));
     }
 
-    public static void Impact(Vector3 at, Vector3 n, Collider c)
+    static float casing;
+
+    public static void Casing(Vector3 at, Vector3 right, Vector3 feet, bool shell)
     {
+        Vector3 v = right * Random.Range(1.4f, 2.4f) + Vector3.up * Random.Range(1.2f, 2.1f) + Random.insideUnitSphere * 0.3f;
+        Emit(I.chips, at, v, shell ? 0.022f : 0.013f, 0.8f, shell ? new Color(0.55f, 0.08f, 0.05f) : new Color(0.85f, 0.6f, 0.22f));
+        if (Mathf.Abs(Time.time - casing) < 0.07f) return;
+        casing = Time.time;
+        string kind = Surface.Under(feet);
+        float soft = kind == "grass" || kind == "dirt" || kind == "carpet" || kind == "water" ? 0.25f : 1;
+        Sfx.Play("casing", feet + right * 0.9f, 0.42f * soft, 11, shell ? 0.68f : 1, 0, Random.Range(0.42f, 0.6f));
+    }
+
+    public static void Impact(RaycastHit hit, Vector3 dir, string kind, bool sound)
+    {
+        Vector3 at = hit.point, n = hit.normal;
+        bool hard = kind == "metal" || kind == "concrete" || kind == "asphalt" || kind == "tile" || kind == "gravel";
+        if (sound)
+        {
+            Sfx.Play(Surface.Hit(kind), at, 0.75f, 48, 1, 1);
+            float graze = 1 - Mathf.Abs(Vector3.Dot(dir, n));
+            if (hard && Random.value < (kind == "metal" ? 0.3f : 0.12f) + graze * 0.3f) Sfx.Play("ricochet", at, 0.65f, 60, 1, 1, 0.02f);
+        }
         for (int i = 0; i < 5; i++) Emit(I.chips, at, n * Random.Range(1, 3.5f) + Random.insideUnitSphere * 1.4f, Random.Range(0.012f, 0.035f), 0.6f, new Color(0.3f, 0.29f, 0.27f));
-        for (int i = 0; i < 3; i++) Emit(I.spark, at, n * Random.Range(2, 6) + Random.insideUnitSphere * 2.5f, 0.012f, Random.Range(0.12f, 0.3f), new Color(4, 2, 0.7f));
+        for (int i = 0; hard && i < 3; i++) Emit(I.spark, at, n * Random.Range(2, 6) + Random.insideUnitSphere * 2.5f, 0.012f, Random.Range(0.12f, 0.3f), new Color(4, 2, 0.7f));
         Emit(I.smoke, at, n * 0.6f, 0.45f, 0.7f, new Color(0.45f, 0.43f, 0.4f, 0.22f));
         if (Physics.Raycast(at + n * 0.1f, -n, out var h, 0.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_hole", Random.Range(0.06f, 0.1f));
     }

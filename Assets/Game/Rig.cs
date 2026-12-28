@@ -111,7 +111,7 @@ public class Rig
     public void Legs(float speed, Vector3 dir, float crouch, float dt, float limp)
     {
         float run = Mathf.Clamp01((speed - 1.6f) / 3f);
-        float stride = Mathf.Lerp(0.62f, 1.25f, run) * scale;
+        float stride = Mathf.Lerp(0.78f, 1.25f, run) * scale;
         float duty = Mathf.Lerp(0.6f, 0.36f, run);
         if (speed > 0.15f) phase = Mathf.Repeat(phase + dt * speed * duty / stride, 1);
         float amt = Mathf.Clamp01(speed / 0.7f);
@@ -140,7 +140,7 @@ public class Rig
             Vector3 f = bindPos[(int)fo];
             f.x *= 0.72f;
             Vector3 stand = f + new Vector3(0, 0, left ? 0.09f : -0.09f) * scale;
-            Vector3 step = f + dir * (fwd * stride) + Vector3.up * (up * scale);
+            Vector3 step = f + dir * ((fwd - 0.14f * run) * stride) + Vector3.up * (up * scale);
             Vector3 target = Vector3.Lerp(stand, step, amt);
             float outw = (left ? -8 : 8);
             Limb(th, ca, fo, target, Vector3.forward + Vector3.right * (left ? -0.12f : 0.12f));
@@ -151,6 +151,6 @@ public class Rig
     public float Bob(float speed)
     {
         float run = Mathf.Clamp01((speed - 1.6f) / 3f), amt = Mathf.Clamp01(speed / 0.7f);
-        return (Mathf.Cos(phase * Mathf.PI * 4 + 0.6f) * Mathf.Lerp(0.018f, 0.045f, run) - Mathf.Lerp(0.02f, 0.07f, run)) * amt * scale;
+        return (Mathf.Cos(phase * Mathf.PI * 4 + 0.6f) * Mathf.Lerp(0.018f, 0.045f, run) - Mathf.Lerp(0.02f, 0.115f, run)) * amt * scale;
     }
 }

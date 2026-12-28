@@ -7,13 +7,14 @@ public struct Cmd
 {
     public Vector2 move;
     public float yaw, pitch;
-    public bool fire, fireDown, reload, shove, jump, crouch, walk, use, useDown, heal, light, next;
+    public bool fire, fireDown, reload, shove, jump, crouch, walk, use, useDown, heal, light, next, sprint, aim, mute;
     public int slot;
 }
 
 public static class GameInput
 {
-    public static float sensitivity = 0.09f;
+    public static float sensitivity = 0.09f, zoom = 1;
+    public static bool shoveOnRight;
 
     public static bool Escape
     {
@@ -34,14 +35,18 @@ public static class GameInput
 #if ENABLE_INPUT_SYSTEM
         var k = Keyboard.current; var m = Mouse.current; var g = Gamepad.current;
         c.move = Vector2.zero;
-        c.fire = c.fireDown = c.reload = c.shove = c.jump = c.crouch = c.walk = c.use = c.useDown = c.heal = c.light = c.next = false;
+        c.fire = c.fireDown = c.reload = c.shove = c.jump = c.crouch = c.walk = c.use = c.useDown = c.heal = c.light = c.next = c.sprint = c.aim = c.mute = false;
+        float sens = sensitivity * zoom;
         if (k != null)
         {
             c.move = new Vector2((k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0), (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0));
             c.reload = k.rKey.wasPressedThisFrame;
             c.jump = k.spaceKey.wasPressedThisFrame;
             c.crouch = k.leftCtrlKey.isPressed || k.cKey.isPressed;
-            c.walk = k.leftShiftKey.isPressed;
+            c.sprint = k.leftShiftKey.isPressed;
+            c.walk = k.leftAltKey.isPressed;
+            c.mute = k.tKey.wasPressedThisFrame;
+            c.shove = k.vKey.wasPressedThisFrame;
             c.use = k.eKey.isPressed;
             c.useDown = k.eKey.wasPressedThisFrame;
             c.heal = k.hKey.isPressed;
@@ -53,23 +58,29 @@ public static class GameInput
         }
         if (m != null)
         {
-            var d = m.delta.ReadValue() * sensitivity;
+            var d = m.delta.ReadValue() * sens;
             c.yaw += d.x;
             c.pitch -= d.y;
             c.fire = m.leftButton.isPressed;
             c.fireDown = m.leftButton.wasPressedThisFrame;
-            c.shove = m.rightButton.wasPressedThisFrame;
+            var push = shoveOnRight ? m.rightButton : m.middleButton;
+            var look = shoveOnRight ? m.middleButton : m.rightButton;
+            c.shove |= push.wasPressedThisFrame;
+            c.aim = look.isPressed;
             if (Mathf.Abs(m.scroll.ReadValue().y) > 0.01f) c.next = true;
         }
         if (g != null)
         {
             var l = g.leftStick.ReadValue(); var r = g.rightStick.ReadValue();
             if (l.sqrMagnitude > 0.03f) c.move = l;
-            c.yaw += r.x * Mathf.Abs(r.x) * 210 * Time.deltaTime;
-            c.pitch -= r.y * Mathf.Abs(r.y) * 140 * Time.deltaTime;
+            c.yaw += r.x * Mathf.Abs(r.x) * 210 * zoom * Time.deltaTime;
+            c.pitch -= r.y * Mathf.Abs(r.y) * 140 * zoom * Time.deltaTime;
             c.fire |= g.rightTrigger.isPressed;
             c.fireDown |= g.rightTrigger.wasPressedThisFrame;
-            c.shove |= g.leftTrigger.wasPressedThisFrame;
+            c.aim |= g.leftTrigger.isPressed;
+            c.shove |= g.leftShoulder.wasPressedThisFrame;
+            c.sprint |= g.leftStickButton.isPressed;
+            c.mute |= g.dpad.right.wasPressedThisFrame;
             c.reload |= g.buttonWest.wasPressedThisFrame;
             c.jump |= g.buttonSouth.wasPressedThisFrame;
             c.crouch |= g.buttonEast.isPressed;
@@ -81,15 +92,18 @@ public static class GameInput
         }
 #else
         c.move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-        c.yaw += Input.GetAxisRaw("Mouse X") * sensitivity * 20;
-        c.pitch -= Input.GetAxisRaw("Mouse Y") * sensitivity * 20;
+        c.yaw += Input.GetAxisRaw("Mouse X") * sensitivity * zoom * 20;
+        c.pitch -= Input.GetAxisRaw("Mouse Y") * sensitivity * zoom * 20;
         c.fire = Input.GetMouseButton(0);
         c.fireDown = Input.GetMouseButtonDown(0);
-        c.shove = Input.GetMouseButtonDown(1);
+        c.shove = Input.GetMouseButtonDown(shoveOnRight ? 1 : 2) || Input.GetKeyDown(KeyCode.V);
+        c.aim = Input.GetMouseButton(shoveOnRight ? 2 : 1);
+        c.mute = Input.GetKeyDown(KeyCode.T);
         c.reload = Input.GetKeyDown(KeyCode.R);
         c.jump = Input.GetKeyDown(KeyCode.Space);
         c.crouch = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.C);
-        c.walk = Input.GetKey(KeyCode.LeftShift);
+        c.sprint = Input.GetKey(KeyCode.LeftShift);
+        c.walk = Input.GetKey(KeyCode.LeftAlt);
         c.use = Input.GetKey(KeyCode.E);
         c.useDown = Input.GetKeyDown(KeyCode.E);
         c.heal = Input.GetKey(KeyCode.H);
