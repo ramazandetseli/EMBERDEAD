@@ -35,14 +35,14 @@ public class WeaponDef
     };
     public static readonly WeaponDef Shotgun = new WeaponDef
     {
-        model = "shotgun", title = "POMPALI", audio = "shotgun", mag = 8, pellets = 10, reserve = 64, damage = 21, interval = 0.86f, reload = 0.56f, spread = 3.1f, range = 45, perShell = true,
+        model = "shotgun", title = "POMPALI", audio = "shotgun", mag = 8, pellets = 10, reserve = 80, damage = 21, interval = 0.86f, reload = 0.56f, spread = 3.1f, range = 45, perShell = true,
         gripR = new Vector3(0, -0.045f, -0.13f), gripL = new Vector3(0, -0.02f, 0.31f), muzzle = new Vector3(0, 0.028f, 0.78f), view = new Vector3(0.095f, -0.125f, 0.25f), port = new Vector3(0.02f, 0.015f, 0.08f),
         loud = 1, noise = 60, bloom = 0.35f, aimSpread = 0.84f, up = 6.2f, side = 1.5f, bias = 0.3f, settle = 5.2f, settleDelay = 0.12f, draw = 0.55f, raise = 0.27f, aimTime = 0.27f, aimMove = 0.68f, weight = 1, aimFov = 54, sightY = 0.054f, sightZ = 0.24f,
         cues = new[] { new Cue(0.5f, "shotgun_shell_in", 0.8f) }
     };
     public static readonly WeaponDef Rifle = new WeaponDef
     {
-        model = "rifle", title = "TÜFEK", audio = "rifle", mag = 40, reserve = 320, damage = 33, interval = 0.095f, reload = 2.25f, spread = 1.05f, auto = true, dot = true,
+        model = "rifle", title = "TÜFEK", audio = "rifle", mag = 40, reserve = 400, damage = 33, interval = 0.095f, reload = 2.25f, spread = 1.05f, auto = true, dot = true,
         gripR = new Vector3(0, -0.07f, -0.075f), gripL = new Vector3(0, -0.012f, 0.22f), muzzle = new Vector3(0, 0.016f, 0.7f), view = new Vector3(0.095f, -0.135f, 0.24f), port = new Vector3(0.02f, 0.02f, 0.06f),
         loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.5f, raise = 0.23f, aimTime = 0.22f, aimMove = 0.7f, weight = 0.8f, aimFov = 46, sightY = 0.08f, sightZ = 0.22f,
         cues = new[] { new Cue(0.13f, "rifle_mag_out"), new Cue(0.36f, "pouch_rifle", 0.5f), new Cue(0.62f, "rifle_mag_in", 0.85f), new Cue(0.83f, "rifle_bolt_release", 0.9f, true) }
@@ -122,7 +122,7 @@ public class Weapon
         if (def.perShell)
         {
             ammo++;
-            reserve--;
+            if (s.isPlayer) reserve--;
             if (ammo < def.mag && reserve > 0) { reloading = def.reload; return; }
             if (dry) { pumped = true; pump = 0.46f; ready = 0.46f; }
             else ready = 0.2f;
@@ -131,7 +131,7 @@ public class Weapon
         {
             int n = Infinite ? def.mag - ammo : Mathf.Min(def.mag - ammo, reserve);
             ammo += n;
-            if (!Infinite) reserve -= n;
+            if (!Infinite && s.isPlayer) reserve -= n;
         }
     }
 

@@ -15,6 +15,7 @@ public class Game : MonoBehaviour
     public static float ElevatorTime, Clock;
     public static readonly int[] Kills = new int[4];
     public static int Chosen;
+    public static float Torch = 0.5f, Bob = 0.5f;
     const float ElevatorWait = 110;
     Director director;
     NavMeshData nav;
@@ -37,6 +38,9 @@ public class Game : MonoBehaviour
         GameInput.sensitivity = PlayerPrefs.GetFloat("sens", 0.09f);
         AudioListener.volume = PlayerPrefs.GetFloat("volume", 0.8f);
         Map = FindAnyObjectByType<MapInfo>();
+        Repair();
+        Torch = PlayerPrefs.GetFloat("torch", 0.5f);
+        Bob = PlayerPrefs.GetFloat("bob", 0.5f);
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Survivor);
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Item);
         gameObject.AddComponent<Sfx>();
@@ -54,6 +58,30 @@ public class Game : MonoBehaviour
         BuildNav();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    static void Repair()
+    {
+        foreach (Transform group in Map.transform)
+            foreach (Transform t in group)
+            {
+                var g = t.gameObject;
+                string n = t.name.Split(' ')[0];
+                if (n == "shotgun" || n == "rifle" || n == "medkit" || n == "dynamite" || n == "ammobox")
+                {
+                    var p = g.GetComponent<Pickup>();
+                    if (p == null) p = g.AddComponent<Pickup>();
+                    if (string.IsNullOrEmpty(p.kind)) p.kind = n == "ammobox" ? "ammo" : n;
+                }
+                else if (n == "safedoor") Need<SafeDoor>(g);
+                else if (n == "fuelbarrel") Need<FuelBarrel>(g);
+                else if (n == "generator") Need<Generator>(g);
+            }
+    }
+
+    static void Need<T>(GameObject g) where T : Component
+    {
+        if (g.GetComponent<T>() == null) g.AddComponent<T>();
     }
 
     void OnDestroy() => navInstance.Remove();
@@ -93,6 +121,13 @@ public class Game : MonoBehaviour
     {
         if (LeftSafeRoom) return;
         LeftSafeRoom = true;
+        foreach (var s in Survivor.All)
+        {
+            if (s.isPlayer || s.primary != null) continue;
+            s.primary = new Weapon(s.id % 2 == 0 ? WeaponDef.Rifle : WeaponDef.Shotgun);
+            s.usePistol = false;
+            s.Equip();
+        }
         Director.Say("Madendeki asansöre ulaşın");
     }
 

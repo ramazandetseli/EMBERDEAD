@@ -16,8 +16,10 @@ public class Bank : MonoBehaviour
     void Awake()
     {
         I = this;
+        foreach (var p in Resources.LoadAll<GameObject>("Fab")) made[p.name] = p;
         foreach (var p in prefabs) if (p != null) made[p.name] = p;
         Load();
+        foreach (var m in Resources.LoadAll<Material>("Mat")) mats[m.name] = m;
         foreach (var m in materials) if (m != null) mats[m.name] = m;
     }
 
@@ -48,6 +50,8 @@ public class Bank : MonoBehaviour
     public static Font Font => I.font;
     public static AudioClip[] Set(string n) => sounds.TryGetValue(n, out var c) ? c : null;
     public static Material Mat(string n) => I.mats.TryGetValue(n, out var m) ? m : null;
+
+    public static bool Has(string n) => I.made.ContainsKey(n);
 
     public static GameObject Make(string n, Transform parent)
     {

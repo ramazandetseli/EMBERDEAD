@@ -33,7 +33,8 @@ public class Survivor : MonoBehaviour
     Transform gun;
     string gunName;
     Vector3 velocity, planar;
-    float eyeHeight = 1.62f, lastPhase, downBlend, deadTime, noSprint, tiredT, airT, fall, landT, trigger, painT = -9;
+    float eyeHeight = 1.62f, lastPhase, downBlend, deadTime, noSprint, tiredT, airT, fall, landT, trigger, swayT, painT = -9;
+    Vector2 drift;
     int painId;
     public static System.Action<Survivor, bool> OnStep;
     Light torch;
@@ -91,10 +92,10 @@ public class Survivor : MonoBehaviour
             torch = new GameObject("torch").AddComponent<Light>();
             torch.transform.SetParent(transform, false);
             torch.type = LightType.Spot;
-            torch.range = 16;
+            torch.range = 14;
             torch.spotAngle = 52;
             torch.innerSpotAngle = 14;
-            torch.intensity = 9;
+            torch.intensity = 3.6f;
             torch.color = new Color(1, 0.94f, 0.82f);
         }
         All.Add(this);
@@ -129,7 +130,8 @@ public class Survivor : MonoBehaviour
         Vector2 keep = w.recoil.Tick(w.def, dt);
         cmd.pitch = c.pitch -= keep.x;
         cmd.yaw = c.yaw += keep.y;
-        Vector2 drift = isPlayer ? Handling.Sway(Time.time, Stance) : Vector2.zero;
+        swayT += dt * Handling.SwayRate(Stance);
+        drift = Vector2.Lerp(drift, isPlayer ? Handling.Sway(swayT, Stance) * (1 - sprint) : Vector2.zero, 1 - Mathf.Exp(-8 * dt));
         yaw = c.yaw + w.recoil.view.y + drift.y;
         pitch = Mathf.Clamp(c.pitch - w.recoil.view.x + drift.x, -85, 85);
         hurtFlash = Mathf.MoveTowards(hurtFlash, 0, dt * 1.8f);
@@ -364,7 +366,7 @@ public class Survivor : MonoBehaviour
     public void Hurt(float dmg, Vector3 from)
     {
         if (life == Life.Dead || Game.State != GameState.Playing) return;
-        if (!isPlayer) dmg *= 0.6f;
+        dmg *= isPlayer ? 0.85f : 0.55f;
         lastHurt = Time.time;
         hurtFlash = Mathf.Min(1, hurtFlash + 0.25f + dmg * 0.02f);
         hurtFrom = from;

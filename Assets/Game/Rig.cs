@@ -14,6 +14,7 @@ public class Rig
     public Transform root;
     public float hip;
     public float scale;
+    readonly int[] cut = new int[N];
 
     public Rig(Transform root)
     {
@@ -28,8 +29,31 @@ public class Rig
             bindPos[i] = root.InverseTransformPoint(bones[i].position);
             bindRot[i] = inv * bones[i].rotation;
         }
+        for (int i = 0; i < N; i++) cut[i] = -1;
         hip = bindPos[0].y;
         scale = hip / 0.99f;
+    }
+
+    public bool Gone(B b) => cut[(int)b] >= 0;
+
+    public void Sever(B b)
+    {
+        int r = (int)b;
+        for (int i = r; i < N; i++)
+        {
+            int q = i;
+            while (q > r) q = Parent[q];
+            if (q != r || cut[i] >= 0) continue;
+            cut[i] = r;
+            if (bones[i] != null) bones[i].localScale = Vector3.one * (i == r ? 0.002f : 1);
+        }
+    }
+
+    public void Follow(B parent, B b, Quaternion delta)
+    {
+        int i = (int)b, q = (int)parent;
+        acc[i] = acc[q] * delta;
+        if (Parent[i] == q && i >= (int)B.ball_l && (b == B.ball_l || b == B.ball_r)) pos[i] = pos[q] + acc[q] * (bindPos[i] - bindPos[q]);
     }
 
     public Vector3 Bind(B b) => bindPos[(int)b];
@@ -103,7 +127,7 @@ public class Rig
         var r = root.rotation;
         for (int i = 0; i < N; i++)
             if (bones[i] != null)
-                bones[i].SetPositionAndRotation(root.TransformPoint(pos[i]), r * (acc[i] * bindRot[i]));
+                bones[i].SetPositionAndRotation(root.TransformPoint(pos[cut[i] >= 0 ? cut[i] : i]), r * (acc[i] * bindRot[i]));
     }
 
     public float phase;

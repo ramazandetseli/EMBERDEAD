@@ -25,11 +25,12 @@ public static class Handling
 
     public static float Kick(Stance s) => (s.crouch ? 0.76f : 1) * Mathf.Lerp(1, 0.82f, s.aim) * (1 + Mathf.Clamp01(s.speed / Jog) * 0.35f) * (s.air ? 1.5f : 1) * (s.down ? 1.25f : 1);
 
+    public static float SwayRate(Stance s) => 1 + (1 - s.stamina) * 0.9f;
+
     public static Vector2 Sway(float t, Stance s)
     {
-        float a = Mathf.Lerp(0.34f, 0.13f, s.aim) * (s.crouch ? 0.6f : 1) * (1 + (1 - s.stamina) * 2.6f + s.unsteady * 1.5f + Mathf.Clamp01(s.speed / Jog) * 0.8f);
-        float rate = 1 + (1 - s.stamina) * 0.9f;
-        return new Vector2(Mathf.Sin(t * 1.55f * rate) * 0.8f + Mathf.Sin(t * 0.61f) * 0.4f, Mathf.Sin(t * 0.83f * rate + 1) + Mathf.Sin(t * 0.37f) * 0.5f) * a;
+        float a = Mathf.Lerp(0.34f, 0.13f, s.aim) * (s.crouch ? 0.6f : 1) * (1 + (1 - s.stamina) * 2.6f + s.unsteady * 1.5f );
+        return new Vector2(Mathf.Sin(t * 1.55f) * 0.8f + Mathf.Sin(t * 0.61f) * 0.4f, Mathf.Sin(t * 0.83f + 1) + Mathf.Sin(t * 0.37f) * 0.5f) * a;
     }
 }
 

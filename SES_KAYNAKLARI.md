@@ -1,6 +1,6 @@
 # Ses kaynakları ve lisanslar
 
-`Assets/Resources/Ses` içinde 629 dosya var. 625 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Üç müzik parçası (`Muzik/`) bu proje için üretildi.
+`Assets/Resources/Ses` içinde 641 dosya var. 637 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Üç müzik parçası (`Muzik/`) bu proje için üretildi.
 
 Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kayıtları, onları CC0 olarak dağıtan GitHub depolarından aldım. Lisans bilgisi bu depoların kaynak listelerine dayanıyor. Steam'e çıkmadan önce aşağıdaki bağlantıları açıp lisansın hâlâ CC0 göründüğünü kontrol etmek iyi olur.
 
@@ -358,6 +358,9 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 | `Muzik/win.ogg` | EMBERDEAD icin uretildi (muzik) |
 | `Muzik/lose.ogg` | EMBERDEAD icin uretildi (muzik) |
 | `Muzik/tank_music.ogg` | EMBERDEAD icin uretildi (muzik) |
+| `Silah/rifle_roll_*.ogg` (4) | JedBorseth/shooter: weapons rifle far+mid, vadi yankisi katmani |
+| `Silah/pistol_roll_*.ogg` (4) | JedBorseth/shooter: weapons pistol far+mid, vadi yankisi katmani |
+| `Silah/shotgun_roll_*.ogg` (4) | JedBorseth/shooter: weapons shotgun far+mid, vadi yankisi katmani |
 
 ## Yapılan işlemler
 

@@ -15,8 +15,11 @@ public static class Setup
 {
     const string Art = "Assets/Art/", Mats = "Assets/Art/Materials/", Fabs = "Assets/Prefabs/", ScenePath = "Assets/Scenes/HarlowCreek.unity", Cfg = "Assets/Settings/";
     static readonly StringBuilder log = new StringBuilder();
-    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c" };
+    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c", "helmet", "gib_a", "gib_b", "gib_c", "stump" };
     static readonly string[] People = { "wade", "nora", "eli", "june", "inf_miner", "inf_plaid", "inf_heavy", "inf_woman", "inf_suit", "sp_kazici", "sp_ciglik", "sp_ciger" };
+    const string LiveFabs = "Assets/Resources/Fab/", LiveMats = "Assets/Resources/Mat/";
+    static readonly string[] NewPeople = { "inf_kosucu", "inf_zirhli", "inf_kor" }, NewProps = { "helmet", "gib_a", "gib_b", "gib_c", "stump" }, NewFx = { "fx_drop", "fx_spray", "fx_pool" };
+    static bool fresh;
 
     [Serializable] class MapData { public string name, state; public string[] statics; public PropData[] props; public LightData[] lights; public ItemData[] items; public V[] start, path; public InstData[] instances; }
     [Serializable] class PropData { public string m; public float[] p; public float yaw, s; }
@@ -29,9 +32,60 @@ public static class Setup
 
     static void Check()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(ScenePath)) return;
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        bool scene = File.Exists(ScenePath), grown = NewPeople.Concat(NewProps).All(n => File.Exists(LiveFabs + n + ".prefab")) && NewFx.All(n => File.Exists(LiveMats + n + ".mat"));
+        if (scene && grown) return;
         if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += Check; return; }
-        Build();
+        if (scene) Grow();
+        else Build();
+    }
+
+    [MenuItem("EMBERDEAD/Yeni modelleri ekle (sahneye dokunmaz)")]
+    public static void Grow()
+    {
+        log.Clear();
+        fresh = true;
+        try
+        {
+            Log("Yeni içerik ekleniyor");
+            foreach (var d in new[] { Mats, LiveFabs, LiveMats }) Directory.CreateDirectory(d);
+            AssetDatabase.Refresh();
+            Step("Dokular", Textures);
+            Step("Malzemeler", Additions);
+            Step("Modeller", Models);
+            Step("Prefablar", Prefabs);
+            Log("TAMAM");
+        }
+        catch (Exception e)
+        {
+            Log("HATA " + e);
+            Debug.LogException(e);
+        }
+        finally { fresh = false; EditorUtility.ClearProgressBar(); }
+    }
+
+    static bool Live(string n) => NewPeople.Contains(n) || NewProps.Contains(n);
+
+    static void Additions()
+    {
+        foreach (var n in NewPeople) Lit(n, n, Color.white, false, n == "inf_kor" ? 9 : 6);
+        if (Tex("inf_kosucu_hair_A") != null) Lit("inf_kosucu_hair", "inf_kosucu_hair", Color.white, true, 0);
+        Lit("gore", "gore", Color.white, false, 0);
+        foreach (var n in NewFx)
+        {
+            bool pool = n == "fx_pool";
+            var m = Asset(n, pool ? "Universal Render Pipeline/Lit" : "Universal Render Pipeline/Particles/Unlit", LiveMats);
+            m.SetTexture("_BaseMap", Tex(n));
+            m.SetColor("_BaseColor", Color.white);
+            if (pool)
+            {
+                m.SetFloat("_Smoothness", 0.94f);
+                m.SetTexture("_BumpMap", Tex("fx_pool_N"));
+                m.EnableKeyword("_NORMALMAP");
+            }
+            Blend(m, false);
+            if (pool) m.renderQueue = (int)RenderQueue.Transparent - 110;
+        }
     }
 
     static void Log(string s)
@@ -48,12 +102,13 @@ public static class Setup
         try
         {
             Log("Unity " + Application.unityVersion);
-            foreach (var d in new[] { Mats, Fabs, "Assets/Scenes/", Cfg }) Directory.CreateDirectory(d);
+            foreach (var d in new[] { Mats, Fabs, LiveFabs, LiveMats, "Assets/Scenes/", Cfg }) Directory.CreateDirectory(d);
             AssetDatabase.Refresh();
             Step("Ayarlar", Project);
             Step("Dokular", Textures);
             Step("Grafik", Pipeline);
             Step("Malzemeler", Materials);
+            Step("Yeni malzemeler", Additions);
             Step("Modeller", Models);
             Step("Prefablar", Prefabs);
             Step("Sahne", Scene);
@@ -200,9 +255,9 @@ public static class Setup
         return null;
     }
 
-    static Material Asset(string n, string shader)
+    static Material Asset(string n, string shader, string folder = Mats)
     {
-        var p = Mats + n + ".mat";
+        var p = folder + n + ".mat";
         var m = Load<Material>(p);
         var sh = Shader.Find(shader);
         if (sh == null) throw new Exception("Shader yok: " + shader);
@@ -365,6 +420,7 @@ public static class Setup
         foreach (var p in FbxFiles())
         {
             var n = Path.GetFileNameWithoutExtension(p);
+            if (fresh && !Live(n)) continue;
             var src = Load<GameObject>(p);
             if (src == null) { Log("  okunamadı: " + p); continue; }
             bool person = p.Contains("/Characters/");
@@ -391,7 +447,7 @@ public static class Setup
             {
                 foreach (var f in g.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;
             }
-            PrefabUtility.SaveAsPrefabAsset(top, Fabs + n + ".prefab");
+            PrefabUtility.SaveAsPrefabAsset(top, (Live(n) ? LiveFabs : Fabs) + n + ".prefab");
             Object.DestroyImmediate(top);
         }
     }

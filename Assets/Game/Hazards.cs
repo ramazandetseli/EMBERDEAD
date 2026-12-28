@@ -82,7 +82,7 @@ public static class Blast
         {
             var z = Zombie.All[i];
             float d = Vector3.Distance(z.transform.position, at);
-            if (d < radius && Layers.Clear(at + Vector3.up * 0.4f, z.AimPoint)) z.Hurt(dmg * (1 - d / radius * 0.6f), z.AimPoint, (z.transform.position - at).normalized, by, false);
+            if (d < radius && Layers.Clear(at + Vector3.up * 0.4f, z.AimPoint)) { z.Ignite(3); z.Hurt(dmg * (1 - d / radius * 0.6f), z.AimPoint, (z.transform.position - at).normalized, by, false); }
         }
         foreach (var s in Survivor.All.ToArray())
         {
@@ -91,32 +91,6 @@ public static class Blast
         }
         foreach (var b in FuelBarrel.All.ToArray())
             if (Vector3.Distance(b.transform.position, at) < radius * 0.6f) b.Hurt(100);
-    }
-}
-
-public class FuelBarrel : MonoBehaviour
-{
-    public static readonly List<FuelBarrel> All = new List<FuelBarrel>();
-    float hp = 45, fuse = -1;
-
-    void OnEnable() => All.Add(this);
-    void OnDisable() => All.Remove(this);
-
-    public void Hurt(float d)
-    {
-        hp -= d;
-        if (hp <= 0 && fuse < 0) fuse = 0.18f;
-    }
-
-    void Update()
-    {
-        if (fuse < 0) return;
-        fuse -= Time.deltaTime;
-        if (fuse > 0) return;
-        var at = transform.position + Vector3.up * 0.4f;
-        gameObject.SetActive(false);
-        Blast.Make(at, 6.5f, 300, null);
-        Destroy(gameObject);
     }
 }
 

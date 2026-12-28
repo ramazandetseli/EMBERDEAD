@@ -3,17 +3,51 @@ using UnityEngine;
 public class Hud : MonoBehaviour
 {
     static float mark, markKill;
+    public static float TorchTime;
+    struct Spot { public float x, y, size, turn, life; }
+    static readonly Spot[] spots = new Spot[9];
+    static int spot;
+    readonly System.Collections.Generic.Dictionary<string, Texture2D> pics = new System.Collections.Generic.Dictionary<string, Texture2D>();
+    readonly float[] shown = { 100, 100, 100, 100 };
     static bool markHead;
-    GUIStyle label, big, small, button, center;
+    GUIStyle label, big, small, button, center, tiny, tinyRight, smallRight, middle, count;
     Texture2D white, vignette, grad;
     float w, gap = 12;
     const float H = 1080;
 
     public static void HitMark(bool kill, bool head) { mark = 0.16f; markHead = head; if (kill) markKill = 0.28f; }
 
+    public static void Splash(float k)
+    {
+        int n = Mathf.Clamp(Mathf.RoundToInt(k * 1.6f), 1, 4);
+        for (int i = 0; i < n; i++)
+        {
+            float a = Random.Range(0, Mathf.PI * 2), d = Random.Range(0.55f, 1);
+            spots[spot = (spot + 1) % spots.Length] = new Spot { x = 0.5f + Mathf.Cos(a) * d * 0.52f, y = 0.5f + Mathf.Sin(a) * d * 0.52f, size = Random.Range(110, 260), turn = Random.Range(0, 360), life = 1 };
+        }
+    }
+
+    Texture2D Pic(string n)
+    {
+        if (!pics.TryGetValue(n, out var t)) pics[n] = t = Resources.Load<Texture2D>("Ui/" + n);
+        return t;
+    }
+
+    void Image(float x, float y, float a, float b, string n, Color c)
+    {
+        var t = Pic(n);
+        if (t == null) return;
+        GUI.color = c;
+        GUI.DrawTexture(new Rect(x, y, a, b), t, ScaleMode.ScaleToFit, true);
+        GUI.color = Color.white;
+    }
+
+    void Round(float x, float y, float a, float b, Color c, float radius, float border = 0) => GUI.DrawTexture(new Rect(x, y, a, b), white, ScaleMode.StretchToFill, true, 0, c, border, radius);
+
     void Awake()
     {
-        mark = markKill = 0;
+        mark = markKill = TorchTime = 0;
+        for (int i = 0; i < spots.Length; i++) spots[i].life = 0;
         white = Texture2D.whiteTexture;
         vignette = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         for (int y = 0; y < 128; y++)
@@ -32,6 +66,9 @@ public class Hud : MonoBehaviour
     {
         mark -= Time.deltaTime;
         markKill -= Time.deltaTime;
+        TorchTime -= Time.deltaTime;
+        for (int i = 0; i < spots.Length; i++) spots[i].life -= Time.deltaTime / 2.6f;
+        foreach (var s in Survivor.All) shown[s.id] = Mathf.MoveTowards(shown[s.id], s.life == Life.Down ? s.down / 3 : s.Total, Time.deltaTime * 45);
     }
 
     void Styles()
@@ -42,6 +79,11 @@ public class Hud : MonoBehaviour
         center = new GUIStyle(label) { alignment = TextAnchor.MiddleCenter };
         big = new GUIStyle(label) { fontSize = 104 };
         small = new GUIStyle(label) { fontSize = 19 };
+        tiny = new GUIStyle(label) { fontSize = 15 };
+        tinyRight = new GUIStyle(tiny) { alignment = TextAnchor.MiddleRight };
+        smallRight = new GUIStyle(small) { alignment = TextAnchor.MiddleRight };
+        middle = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
+        count = new GUIStyle(label) { fontSize = 46, alignment = TextAnchor.MiddleRight };
         button = new GUIStyle(label) { fontSize = 32 };
         button.hover.textColor = new Color(1, 0.55f, 0.2f);
         button.hover.background = null;
@@ -95,6 +137,17 @@ public class Hud : MonoBehaviour
     {
         float low = p.Alive ? Mathf.Clamp01((35 - p.Total) / 35) * (0.35f + 0.12f * Mathf.Sin(Time.time * 5)) : 0.5f;
         if (p.life == Life.Down) low = 0.6f;
+        foreach (var q in spots)
+        {
+            var t = Pic("splash");
+            if (q.life <= 0 || t == null) continue;
+            var m = GUI.matrix;
+            Vector2 c = new Vector2(q.x * w, q.y * H + (1 - q.life) * 26);
+            GUIUtility.RotateAroundPivot(q.turn, c * (Screen.height / H));
+            GUI.color = new Color(0.3f, 0.01f, 0.01f, Mathf.Clamp01(q.life * 1.6f) * 0.72f);
+            GUI.DrawTexture(new Rect(c.x - q.size / 2, c.y - q.size / 2, q.size, q.size), t);
+            GUI.matrix = m;
+        }
         GUI.color = new Color(0.45f, 0.02f, 0.01f, Mathf.Clamp01(low + p.hurtFlash * 0.7f));
         GUI.DrawTexture(new Rect(0, 0, w, H), vignette);
         if (p.dust > 0)
@@ -146,61 +199,125 @@ public class Hud : MonoBehaviour
         }
     }
 
+    static readonly Color Ink = new Color(0.03f, 0.035f, 0.045f, 0.62f), Soft = new Color(0.86f, 0.84f, 0.78f), Amber = new Color(1, 0.66f, 0.3f);
+    const float Edge = 34, Base = H - 34;
+
     void Ammo(Survivor p)
     {
         var a = p.Active;
-        float x = w - 400;
-        GUI.color = new Color(0, 0, 0, 0.5f);
-        GUI.DrawTexture(new Rect(w, 915, -430, 112), grad);
-        GUI.color = Color.white;
-        var right = new GUIStyle(big) { fontSize = 72, alignment = TextAnchor.MiddleRight };
-        Text(x, 918, 190, 80, a.ammo.ToString(), right, a.ammo <= a.def.mag / 4 ? new Color(1, 0.35f, 0.2f) : Color.white);
-        Text(x + 205, 936, 160, 50, a.Infinite ? "/ ∞" : "/ " + a.reserve, new GUIStyle(label) { fontSize = 34 }, new Color(0.8f, 0.78f, 0.72f));
-        Text(x + 60, 988, 330, 32, a.reloading > 0 ? "DOLDURULUYOR" : a.def.title + (a.quiet ? "  (susturuculu)" : ""), small, new Color(1, 0.72f, 0.4f));
-        if (p.stamina < 0.98f) Box(x + 60, 1026, 280 * p.stamina, 4, p.stamina < 0.25f ? new Color(1, 0.35f, 0.2f, 0.9f) : new Color(0.9f, 0.88f, 0.8f, 0.6f));
-        float iy = 860;
-        Item(w - 200, iy, "Çanta", "H", p.medkit);
-        Item(w - 370, iy, "Dinamit", "3", p.dynamite > 0);
+        float x = w - Edge - 292, y = Base - 92;
+        Round(x, y, 292, 92, Ink, 12);
+        Image(x + 14, y + 12, 118, 44, "i_" + a.def.model, new Color(1, 1, 1, 0.92f));
+        Text(x + 14, y + 60, 160, 24, a.reloading > 0 ? "Dolduruluyor" : a.def.title + (a.quiet ? " · susturucu" : ""), tiny, a.reloading > 0 ? Amber : new Color(1, 1, 1, 0.6f));
+        bool few = a.ammo <= a.def.mag / 4;
+        Text(x + 120, y + 8, 100, 54, a.ammo.ToString(), count, few ? new Color(1, 0.36f, 0.24f) : Color.white);
+        Text(x + 226, y + 20, 60, 34, a.Infinite ? "∞" : a.reserve.ToString(), small, new Color(1, 1, 1, 0.62f));
+        if (a.reloading > 0 && !a.def.perShell) Bar(x + 14, y + 85, 264, 3, a.Progress, Amber);
+        float ix = x + 292;
+        ix = Item(ix, y - 46, "i_dynamite", "3", p.dynamite > 0);
+        ix = Item(ix, y - 46, "i_medkit", "H", p.medkit);
+        if (p.primary != null)
+        {
+            var o = a == p.pistol ? p.primary : p.pistol;
+            Round(ix - 104, y - 46, 98, 38, new Color(Ink.r, Ink.g, Ink.b, 0.45f), 9);
+            Image(ix - 98, y - 41, 64, 28, "i_" + o.def.model, new Color(1, 1, 1, 0.6f));
+            Text(ix - 32, y - 46, 24, 38, o == p.pistol ? "2" : "1", tiny, new Color(1, 1, 1, 0.5f));
+        }
+        if (TorchTime > 0)
+        {
+            float k = Mathf.Clamp01(TorchTime * 2);
+            Round(w / 2 - 110, H - 190, 220, 40, new Color(Ink.r, Ink.g, Ink.b, 0.62f * k), 10);
+            Text(w / 2 - 98, H - 190, 60, 40, "Fener", tiny, new Color(1, 1, 1, 0.8f * k));
+            Bar(w / 2 - 40, H - 173, 136, 6, Game.Torch, new Color(1, 0.93f, 0.75f, k));
+        }
     }
 
-    void Item(float x, float y, string n, string key, bool has)
+    float Item(float right, float y, string pic, string key, bool has)
     {
-        Box(x, y, 150, 38, new Color(0, 0, 0, has ? 0.55f : 0.25f));
-        Box(x, y, 4, 38, has ? new Color(1, 0.55f, 0.2f) : new Color(1, 1, 1, 0.12f));
-        Text(x + 14, y, 100, 38, n, small, new Color(1, 1, 1, has ? 1 : 0.3f));
-        Text(x + 118, y, 30, 38, key, small, new Color(1, 0.75f, 0.45f, has ? 1 : 0.25f));
+        Round(right - 66, y, 60, 38, new Color(Ink.r, Ink.g, Ink.b, has ? 0.62f : 0.28f), 9);
+        Image(right - 61, y + 5, 28, 28, pic, new Color(1, 1, 1, has ? 0.95f : 0.18f));
+        Text(right - 28, y, 20, 38, key, tiny, has ? Amber : new Color(1, 1, 1, 0.2f));
+        return right - 66;
     }
+
+    void Bar(float x, float y, float a, float b, float t, Color c)
+    {
+        Round(x, y, a, b, new Color(1, 1, 1, 0.13f * c.a), b / 2);
+        if (t > 0.01f) Round(x, y, Mathf.Max(b, a * Mathf.Clamp01(t)), b, c, b / 2);
+    }
+
+    static Color Health(float t) => t > 0.4f ? new Color(0.45f, 0.78f, 0.42f) : t > 0.25f ? new Color(0.95f, 0.7f, 0.22f) : new Color(0.93f, 0.26f, 0.16f);
 
     void Team(Survivor p)
     {
-        float y = 985;
-        Row(48, y - 24, 330, p, true);
-        float x = 420;
+        float y = Base - 62;
+        Row(p, Edge, y, 212, 62, true);
+        y -= 8;
         foreach (var s in Survivor.All)
         {
             if (s == p) continue;
-            Row(x, y, 210, s, false);
-            x += 240;
+            y -= 38;
+            Row(s, Edge, y, 158, 34, false);
+            y -= 4;
             if (!s.Alive || PlayerView.Cam == null) continue;
             Vector3 v = PlayerView.Cam.WorldToScreenPoint(s.Position + Vector3.up * (s.life == Life.Up ? 2 : 0.9f));
             if (v.z < 1 || (v.z < 18 && s.life == Life.Up)) continue;
             float q = Screen.height / H;
             bool help = s.life == Life.Down;
-            Text(v.x / q - 100, (Screen.height - v.y) / q - 40, 200, 30, help ? "YARDIM: " + s.Name : s.Name, new GUIStyle(small) { alignment = TextAnchor.MiddleCenter }, help ? new Color(1, 0.3f, 0.15f) : new Color(s.Tint.r, s.Tint.g, s.Tint.b, 0.7f));
+            Text(v.x / q - 100, (Screen.height - v.y) / q - 40, 200, 30, help ? "YARDIM: " + s.Name : s.Name, middle, help ? new Color(1, 0.3f, 0.15f) : new Color(s.Tint.r, s.Tint.g, s.Tint.b, 0.7f));
         }
     }
 
-    void Row(float x, float y, float width, Survivor s, bool main)
+    void Row(Survivor s, float x, float y, float a, float b, bool main)
     {
-        float h = main ? 22 : 12;
-        Text(x, y - 32, width, 30, s.Name, main ? label : small, s.Tint);
-        Text(x, y - 32, width, 30, s.life == Life.Dead ? "ÖLÜ" : s.life == Life.Down ? "YERDE" : Mathf.CeilToInt(s.Total).ToString(), new GUIStyle(main ? label : small) { alignment = TextAnchor.MiddleRight }, Color.white);
-        Box(x - 2, y - 2, width + 4, h + 4, new Color(0, 0, 0, 0.6f));
-        if (s.life == Life.Down) { Box(x, y, width * s.down / 300, h, new Color(0.75f, 0.1f, 0.05f)); if (s.revived > 0) Box(x, y, width * s.revived, h, Color.white); return; }
-        float t = s.Total / 100;
-        Color c = t > 0.4f ? new Color(0.36f, 0.72f, 0.32f) : t > 0.25f ? new Color(0.9f, 0.68f, 0.15f) : new Color(0.85f, 0.16f, 0.08f);
-        Box(x, y, width * t, h, new Color(c.r, c.g, c.b, 0.42f));
-        Box(x, y, width * s.hp / 100, h, c);
+        bool dead = s.life == Life.Dead, down = s.life == Life.Down;
+        float t = Mathf.Clamp01(shown[s.id] / 100), real = down ? Mathf.Clamp01(s.down / 300) : s.Total / 100, ph = b - 8;
+        Round(x, y, a, b, down ? new Color(0.35f, 0.04f, 0.03f, 0.72f) : Ink, main ? 12 : 9);
+        Round(x + 4, y + 4, ph, ph, new Color(s.Tint.r * 0.35f, s.Tint.g * 0.35f, s.Tint.b * 0.35f, 0.8f), main ? 9 : 6);
+        Image(x + 4, y + 4, ph, ph, "p_" + Survivor.Models[s.id], dead ? new Color(0.3f, 0.3f, 0.3f, 0.7f) : Color.white);
+        float lx = x + b + 6, lw = a - b - 16;
+        string num = dead ? "öldü" : down ? "yerde" : Mathf.CeilToInt(s.Total).ToString();
+        Text(lx, y + (main ? 7 : 3), lw, main ? 24 : 16, s.Name, main ? small : tiny, dead ? new Color(1, 1, 1, 0.35f) : new Color(1, 1, 1, main ? 0.95f : 0.8f));
+        Text(lx, y + (main ? 7 : 3), lw, main ? 24 : 16, num, main ? smallRight : tinyRight, dead ? new Color(1, 1, 1, 0.35f) : down ? new Color(1, 0.6f, 0.5f) : Health(real));
+        float by = y + (main ? 38 : 22), bh = main ? 8 : 5;
+        Round(lx, by, lw, bh, new Color(1, 1, 1, 0.12f), bh / 2);
+        if (dead) return;
+        if (t > real + 0.01f) Round(lx, by, lw * t, bh, new Color(1, 1, 1, 0.55f), bh / 2);
+        Color c = down ? new Color(0.93f, 0.26f, 0.16f) : Health(real);
+        if (real > 0.02f) Round(lx, by, Mathf.Max(bh, lw * real), bh, new Color(c.r, c.g, c.b, down ? 1 : 0.45f), bh / 2);
+        if (!down && s.hp > 2) Round(lx, by, Mathf.Max(bh, lw * s.hp / 100), bh, c, bh / 2);
+        if (down && s.revived > 0) Round(lx, by, lw * Mathf.Clamp01(s.revived), bh, Color.white, bh / 2);
+        if (main) Bar(lx, y + 51, lw, 3, s.stamina, s.stamina < 0.25f ? Amber : new Color(0.75f, 0.85f, 1, 0.75f));
+        else if (s.medkit) Image(x + a - 16, y + b - 10, 9, 9, "i_medkit", new Color(1, 1, 1, 0));
+    }
+
+    void Ask(string key, string text, string pic)
+    {
+        float tw = middle.CalcSize(new GUIContent(text)).x, a = tw + 70 + (pic != null ? 56 : 0), x = w / 2 - a / 2, y = 646;
+        Round(x, y, a, 48, Ink, 12);
+        Round(x + 9, y + 9, 30, 30, new Color(1, 1, 1, 0.92f), 7);
+        GUI.color = new Color(0.08f, 0.08f, 0.1f);
+        GUI.Label(new Rect(x + 9, y + 9, 30, 30), key, middle);
+        GUI.color = Color.white;
+        if (pic != null) Image(x + 48, y + 9, 48, 30, pic, Color.white);
+        Text(x + (pic != null ? 104 : 48), y, tw + 12, 48, text, small, Soft);
+    }
+
+    void Markers(Survivor p, Usable looked)
+    {
+        if (PlayerView.Cam == null) return;
+        float q = Screen.height / H;
+        foreach (var u in Usable.All)
+        {
+            if (u == looked || !(u is Pickup k)) continue;
+            float d = Vector3.Distance(u.Point, p.Eye);
+            if (d > 7 || u.Prompt(p) == null) continue;
+            Vector3 v = PlayerView.Cam.WorldToScreenPoint(u.Point + Vector3.up * 0.18f);
+            if (v.z < 0.3f || !Layers.Clear(p.Eye, u.Point + Vector3.up * 0.1f)) continue;
+            float f = Mathf.Clamp01((7 - d) / 2.5f), x = v.x / q, y = (Screen.height - v.y) / q;
+            Round(x - 22, y - 34, 44, 30, new Color(Ink.r, Ink.g, Ink.b, 0.55f * f), 8);
+            Image(x - 18, y - 31, 36, 24, "i_" + (k.kind == "ammo" ? "ammo" : k.kind), new Color(1, 1, 1, 0.9f * f));
+        }
     }
 
     void Prompts(Survivor p)
@@ -214,17 +331,14 @@ public class Hud : MonoBehaviour
         if (p.healing > 0) { Text(0, 640, w, 40, "Yaraların sarılıyor", center, Color.white); Bar(p.healing / 3.6f); return; }
         if (p.reviving > 0) { Text(0, 640, w, 40, "Arkadaşını kaldırıyorsun", center, Color.white); Bar(p.reviving / 4); return; }
         foreach (var s in Survivor.All)
-            if (s != p && s.life == Life.Down && Vector3.Distance(s.Position, p.Position) < 1.9f) { Text(0, 640, w, 40, "[E] basılı tut: " + s.Name + " adlı arkadaşını kaldır", center, Color.white); return; }
+            if (s != p && s.life == Life.Down && Vector3.Distance(s.Position, p.Position) < 1.9f) { Ask("E", "Basılı tut, " + s.Name + " adlı arkadaşını kaldır", null); return; }
         var u = Usable.Looked(p);
-        if (u != null) Text(0, 640, w, 40, "[E]  " + u.Prompt(p), center, Color.white);
-        else if (p.medkit && p.Total < 40 && !Director.Danger) Text(0, 640, w, 40, "[H] basılı tut: iyileş", center, new Color(1, 1, 1, 0.7f));
+        Markers(p, u);
+        if (u != null) Ask("E", u.Prompt(p), u is Pickup k ? "i_" + k.kind : null);
+        else if (p.medkit && p.Total < 40 && !Director.Danger) Ask("H", "Basılı tut, iyileş", "i_medkit");
     }
 
-    void Bar(float t)
-    {
-        Box(w / 2 - 162, 690, 324, 14, new Color(0, 0, 0, 0.6f));
-        Box(w / 2 - 160, 692, 320 * Mathf.Clamp01(t), 10, new Color(1, 0.62f, 0.25f));
-    }
+    void Bar(float t) => Bar(w / 2 - 130, 692, 260, 8, t, Amber);
 
     bool Button(float x, float y, float a, string s)
     {
@@ -260,12 +374,12 @@ public class Hud : MonoBehaviour
             if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { Game.Chosen = i; Sfx.Ui("ui_click"); }
         }
         if (Button(116, 720, 420, "OYNA")) Game.Begin();
-        Sliders(116, 786);
-        Text(116, 972, 1500, 30, Keys, small, new Color(0.75f, 0.73f, 0.68f));
-        if (!Application.isEditor && Button(116, 1010, 200, "ÇIKIŞ")) Application.Quit();
+        Sliders(116, 784);
+        Text(116, 1012, 1600, 30, Keys, small, new Color(0.75f, 0.73f, 0.68f));
+        if (!Application.isEditor && Button(660, 720, 240, "ÇIKIŞ")) Application.Quit();
     }
 
-    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   3 dinamit   F fener";
+    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   3 dinamit   F fener (F basılı + tekerlek: ışık ayarı)";
 
     void Sliders(float x, float y)
     {
@@ -276,11 +390,17 @@ public class Hud : MonoBehaviour
             float q = GUI.HorizontalSlider(new Rect(x + 730, y + i * 36 + 11, 220, 20), Sfx.Levels[i], 0, 1);
             if (!Mathf.Approximately(q, Sfx.Levels[i])) { Sfx.Levels[i] = q; PlayerPrefs.SetFloat("bus" + i, q); }
         }
-        if (Button(x - 6, y + 84, 520, GameInput.shoveOnRight ? "Sağ tık: itme" : "Sağ tık: nişan")) { GameInput.shoveOnRight = !GameInput.shoveOnRight; PlayerPrefs.SetInt("shoveRight", GameInput.shoveOnRight ? 1 : 0); }
+        Text(x, y + 72, 260, 34, "Fener ışığı", small, Color.white);
+        float f = GUI.HorizontalSlider(new Rect(x + 240, y + 83, 260, 20), Game.Torch, 0.05f, 1);
+        Text(x, y + 108, 260, 34, "Kamera sallantısı", small, Color.white);
+        float b = GUI.HorizontalSlider(new Rect(x + 240, y + 119, 260, 20), Game.Bob, 0, 1);
+        if (!Mathf.Approximately(f, Game.Torch)) { Game.Torch = f; PlayerPrefs.SetFloat("torch", f); }
+        if (!Mathf.Approximately(b, Game.Bob)) { Game.Bob = b; PlayerPrefs.SetFloat("bob", b); }
+        if (Button(x - 6, y + 152, 520, GameInput.shoveOnRight ? "Sağ tık: itme" : "Sağ tık: nişan")) { GameInput.shoveOnRight = !GameInput.shoveOnRight; PlayerPrefs.SetInt("shoveRight", GameInput.shoveOnRight ? 1 : 0); }
         Text(x, y, 260, 34, "Fare hassasiyeti", small, Color.white);
         float s = GUI.HorizontalSlider(new Rect(x + 240, y + 11, 260, 20), GameInput.sensitivity, 0.02f, 0.3f);
-        Text(x, y + 42, 260, 34, "Ses", small, Color.white);
-        float v = GUI.HorizontalSlider(new Rect(x + 240, y + 53, 260, 20), AudioListener.volume, 0, 1);
+        Text(x, y + 36, 260, 34, "Ses", small, Color.white);
+        float v = GUI.HorizontalSlider(new Rect(x + 240, y + 47, 260, 20), AudioListener.volume, 0, 1);
         if (!Mathf.Approximately(s, GameInput.sensitivity)) { GameInput.sensitivity = s; PlayerPrefs.SetFloat("sens", s); }
         if (!Mathf.Approximately(v, AudioListener.volume)) { AudioListener.volume = v; PlayerPrefs.SetFloat("volume", v); }
     }

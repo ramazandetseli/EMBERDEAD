@@ -1,7 +1,7 @@
 import numpy as np,json
 from prims import *
 from texlib import fbm
-SC=dict(asphalt=4,concrete=3,brick=2,siding_white=1.6,siding_green=1.6,planks=1.4,floorwood=1.6,shingle=2.5,corrugated=1.6,rust=2,paintmetal=2.5,gravel=2.5,leaves=2.5,grassground=3,bark=1.2,rock=3,tiles=3.6,plaster=3,glassdark=2,glasslit=2.4,coal=1.6,canvas=1,hazard=1,white=2,rubber=1,lampwarm=1,lampred=1,lampcold=1,signs=1,pinebranch=1,grassblade=1)
+SC=dict(gore=.16,asphalt=4,concrete=3,brick=2,siding_white=1.6,siding_green=1.6,planks=1.4,floorwood=1.6,shingle=2.5,corrugated=1.6,rust=2,paintmetal=2.5,gravel=2.5,leaves=2.5,grassground=3,bark=1.2,rock=3,tiles=3.6,plaster=3,glassdark=2,glasslit=2.4,coal=1.6,canvas=1,hazard=1,white=2,rubber=1,lampwarm=1,lampred=1,lampcold=1,signs=1,pinebranch=1,grassblade=1)
 SG=json.load(open('/home/claude/src/signs.json'));MODELS={}
 def ry(a): c,s=np.cos(a),np.sin(a);return np.array([[c,0,s],[0,1,0],[-s,0,c]])
 def rx(a): c,s=np.cos(a),np.sin(a);return np.array([[1,0,0],[0,c,-s],[0,s,c]])
@@ -437,3 +437,27 @@ def ammobox():
 @model
 def shelltable():
     b=B();b.box((0,.82,0),(2,.06,.8),'planks',.01);[b.box((x,.4,z),(.07,.8,.07),'planks') for x in(-.9,.9) for z in(-.3,.3)];return b
+@model
+def helmet():
+    b=B();K='paintmetal_#2b2d2f';V,F=lathe([(max(1e-3,.128*np.cos(t)),.15*np.sin(t)) for t in np.linspace(np.pi/2,-.12,9)]+[(.133,-.022),(.133,-.034),(.122,-.034),(.118,.0)],22);V=V*[1,1,1.18];b.add(V,F,K,t=(0,.045,.0))
+    b.box((0,.0,-.105),(.2,.11,.05),K,.02);[b.box((x*.122,-.01,-.01),(.022,.1,.12),K,.01) for x in(-1,1)]
+    t=np.linspace(-1.05,1.05,9);P=[];
+    for y,r in((.075,.158),(-.075,.165)): P+=[(r*np.sin(a),y,r*np.cos(a)*1.02) for a in t]
+    P=np.array(P);n=len(t);F=np.array([[i,i+1,n+i+1,n+i] for i in range(n-1)]);F=np.vstack([F,F[:,::-1]]);b.add(P,F,'glassdark',t=(0,.02,.0));b.box((0,.098,.155),(.2,.02,.02),K,.006);return b
+def meat(seed,s):
+    r=np.random.default_rng(seed);b=B();m=9;V=[];F=[]
+    for i in range(m+1):
+        for k in range(12):
+            a,t=k/12*2*np.pi,i/m*np.pi;d=np.array([np.sin(t)*np.cos(a),np.cos(t),np.sin(t)*np.sin(a)]);V.append(d)
+    V=np.array(V);w=r.normal(size=(7,3))*3.2;ph=r.uniform(0,6,7);q=1+.17*sum(np.sin(V@w[j]+ph[j]) for j in range(7))/1.6;V=V*q[:,None]*np.array(s)
+    for i in range(m):
+        for k in range(12): F.append([i*12+k,(i*12+(k+1)%12),(i+1)*12+(k+1)%12,(i+1)*12+k])
+    b.add(V,np.array(F)[:,::-1],'gore');return b
+@model
+def gib_a(): return meat(1,(.05,.035,.04))
+@model
+def gib_b(): return meat(2,(.035,.06,.03))
+@model
+def gib_c(): return meat(3,(.028,.024,.05))
+@model
+def stump(): return meat(5,(.062,.045,.062))

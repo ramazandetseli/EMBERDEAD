@@ -15,6 +15,14 @@ public static class GameInput
 {
     public static float sensitivity = 0.09f, zoom = 1;
     public static bool shoveOnRight;
+    static bool dimmed;
+
+    public static void Dim(float by)
+    {
+        Game.Torch = Mathf.Clamp(Game.Torch + by, 0.05f, 1);
+        PlayerPrefs.SetFloat("torch", Game.Torch);
+        Hud.TorchTime = 1.6f;
+    }
 
     public static bool Escape
     {
@@ -50,7 +58,8 @@ public static class GameInput
             c.use = k.eKey.isPressed;
             c.useDown = k.eKey.wasPressedThisFrame;
             c.heal = k.hKey.isPressed;
-            c.light = k.fKey.wasPressedThisFrame;
+            if (k.fKey.wasPressedThisFrame) dimmed = false;
+            c.light = k.fKey.wasReleasedThisFrame && !dimmed;
             c.next = k.qKey.wasPressedThisFrame;
             if (k.digit1Key.wasPressedThisFrame) c.slot = 1;
             if (k.digit2Key.wasPressedThisFrame) c.slot = 2;
@@ -67,7 +76,12 @@ public static class GameInput
             var look = shoveOnRight ? m.middleButton : m.rightButton;
             c.shove |= push.wasPressedThisFrame;
             c.aim = look.isPressed;
-            if (Mathf.Abs(m.scroll.ReadValue().y) > 0.01f) c.next = true;
+            float wheel = m.scroll.ReadValue().y;
+            if (Mathf.Abs(wheel) > 0.01f)
+            {
+                if (k != null && k.fKey.isPressed) { dimmed = true; Dim(Mathf.Sign(wheel) * 0.1f); }
+                else c.next = true;
+            }
         }
         if (g != null)
         {

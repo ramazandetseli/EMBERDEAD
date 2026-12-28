@@ -141,7 +141,7 @@ public class BotBrain
             if (z.dead) continue;
             float d = Vector3.Distance(z.transform.position, me.Position);
             if (!z.awake && d > 9) continue;
-            if (z.kind != Kind.Common) d *= 0.6f;
+            if (!z.Basic) d *= 0.6f;
             if (z.prey == me) d *= 0.6f;
             if (d < best && Layers.Clear(me.Eye, z.AimPoint)) { best = d; found = z; }
         }

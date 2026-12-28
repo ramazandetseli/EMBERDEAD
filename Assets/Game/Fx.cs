@@ -3,10 +3,17 @@ using UnityEngine;
 public class Fx : MonoBehaviour
 {
     static Fx I;
-    ParticleSystem blood, mist, spark, smoke, fire, dust, chips, ember, ash, rain, flash;
+    ParticleSystem blood, mist, spark, smoke, fire, dust, chips, ember, ash, rain, flash, drop, spray;
     readonly LineRenderer[] tracers = new LineRenderer[24];
     readonly float[] tracerLife = new float[24];
-    readonly Transform[] marks = new Transform[90];
+    readonly Transform[] marks = new Transform[240];
+    readonly Transform[] gibs = new Transform[36];
+    readonly Vector3[] gibV = new Vector3[36], gibW = new Vector3[36];
+    readonly float[] gibT = new float[36], poolT = new float[20], poolS = new float[20];
+    readonly Transform[] pools = new Transform[20];
+    readonly System.Collections.Generic.List<Fall> falls = new System.Collections.Generic.List<Fall>();
+    struct Fall { public float t, size; public RaycastHit hit; }
+    int gib, pool;
     MeshRenderer[] markR;
     Light muzzle, blast;
     int tracer, mark;
@@ -22,6 +29,8 @@ public class Fx : MonoBehaviour
         dust = Make("dust", "fx_dust", 400, -0.005f, 0);
         chips = Make("chips", "fx_chip", 500, 1.5f, 0);
         ember = Make("ember", "fx_spark", 500, -0.06f, 0);
+        drop = Make("drop", Bank.Mat("fx_drop") != null ? "fx_drop" : "fx_blood", 1600, 1, 0.028f);
+        spray = Make("spray", Bank.Mat("fx_spray") != null ? "fx_spray" : "fx_mist", 160, 0.3f, 0);
         flash = Make("flash", "fx_flash", 40, 0, 0);
         ash = Make("ash", "fx_ash", 700, 0.012f, 0);
         rain = Make("rain", "fx_rain", 1400, 0, 0.045f);
@@ -61,6 +70,24 @@ public class Fx : MonoBehaviour
             markR[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             markR[i].enabled = false;
             marks[i] = g.transform;
+        }
+        for (int i = 0; i < pools.Length; i++)
+        {
+            var g = new GameObject("pool");
+            g.transform.SetParent(transform, false);
+            g.AddComponent<MeshFilter>().sharedMesh = quad;
+            var r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Bank.Mat("fx_pool") ?? Bank.Mat("fx_splat");
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            g.SetActive(false);
+            pools[i] = g.transform;
+        }
+        string[] meat = { "gib_a", "gib_b", "gib_c" };
+        for (int i = 0; i < gibs.Length; i++)
+        {
+            if (!Bank.Has(meat[i % 3])) break;
+            gibs[i] = Bank.Make(meat[i % 3], transform).transform;
+            gibs[i].gameObject.SetActive(false);
         }
         muzzle = Lamp(new Color(1, 0.72f, 0.36f), 11);
         blast = Lamp(new Color(1, 0.55f, 0.2f), 28);
@@ -121,7 +148,7 @@ public class Fx : MonoBehaviour
         var gr = new Gradient();
         gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(n == "smoke" || n == "dust" || n == "ash" ? 0 : 1, 0), new GradientAlphaKey(1, 0.12f), new GradientAlphaKey(0, 1) });
         c.color = gr;
-        if (n == "smoke" || n == "dust" || n == "mist" || n == "fire")
+        if (n == "smoke" || n == "dust" || n == "mist" || n == "fire" || n == "spray")
         {
             var z = p.sizeOverLifetime;
             z.enabled = true;
@@ -157,13 +184,134 @@ public class Fx : MonoBehaviour
         I.tracerLife[i] = 0.035f;
     }
 
-    public static void Blood(Vector3 at, Vector3 dir, bool head)
+    static Color Red(float k) => new Color(0.2f * k, 0.012f * k, 0.012f * k, 1);
+
+    static Vector3 Cone(Vector3 dir, float wide) => (dir + Random.insideUnitSphere * wide).normalized;
+
+    static void Land(Vector3 at, Vector3 v, float size)
     {
-        int n = head ? 16 : 8;
-        for (int i = 0; i < n; i++) Emit(I.blood, at, dir * Random.Range(0.5f, 4) + Random.insideUnitSphere * 1.8f + Vector3.up * 0.8f, Random.Range(0.02f, 0.075f), Random.Range(0.35f, 0.75f), new Color(0.28f, 0.02f, 0.02f, 1));
-        for (int i = 0; i < 3; i++) Emit(I.mist, at, dir * 0.9f + Random.insideUnitSphere * 0.4f, Random.Range(0.25f, head ? 0.75f : 0.45f), 0.4f, new Color(0.25f, 0.02f, 0.02f, 0.55f));
-        if (Random.value < 0.3f) Emit(I.ember, at, Random.insideUnitSphere + Vector3.up, 0.018f, 1.1f, new Color(3, 0.9f, 0.2f));
-        if (Physics.Raycast(at, dir + Vector3.down * 0.5f, out var h, 3.2f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_splat", Random.Range(0.3f, 0.95f));
+        if (I.falls.Count > 60) return;
+        for (int k = 0; k < 7; k++)
+        {
+            Vector3 n = at + v * 0.12f + Vector3.down * 0.07f;
+            Vector3 d = n - at;
+            if (Physics.Raycast(at, d, out var h, d.magnitude, Layers.WorldMask, QueryTriggerInteraction.Ignore))
+            {
+                I.falls.Add(new Fall { t = Time.time + k * 0.12f, size = size, hit = h });
+                return;
+            }
+            v += Vector3.down * 1.18f;
+            at = n;
+        }
+    }
+
+    public static void Blood(Vector3 at, Vector3 dir, bool head, float dmg)
+    {
+        float k = Mathf.Clamp(dmg / 40, 0.5f, 2) * (head ? 1.5f : 1);
+        int n = (int)(13 * k);
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 v = Cone(dir, 0.42f) * Random.Range(1.6f, 7.5f) + Vector3.up * Random.Range(0, 1.6f);
+            Emit(I.drop, at, v, Random.Range(0.012f, 0.038f), Random.Range(0.45f, 0.95f), Red(Random.Range(0.7f, 1.5f)));
+            if (i < 4) Land(at, v, Random.Range(0.12f, 0.34f));
+        }
+        for (int i = 0; i < 5 * k; i++) Emit(I.drop, at, Cone(-dir + Vector3.up * 0.35f, 0.7f) * Random.Range(0.8f, 3.4f), Random.Range(0.01f, 0.026f), 0.5f, Red(1.2f));
+        Emit(I.spray, at + dir * 0.06f, dir * 1.2f, Random.Range(0.32f, 0.5f) * Mathf.Sqrt(k), 0.13f, Red(1.35f));
+        for (int i = 0; i < 3; i++) Emit(I.mist, at, dir * Random.Range(0.4f, 1.7f) + Random.insideUnitSphere * 0.35f, Random.Range(0.22f, 0.5f) * k, Random.Range(0.28f, 0.55f), new Color(0.2f, 0.014f, 0.014f, 0.5f));
+        if (Physics.Raycast(at, dir + Vector3.down * 0.22f, out var h, 3.6f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_splat", Random.Range(0.35f, 0.7f) * k * Mathf.Lerp(1.3f, 0.7f, h.distance / 3.6f));
+        if (Cam && (at - PlayerView.Cam.transform.position).sqrMagnitude < 4.4f) Hud.Splash(k);
+    }
+
+    static bool Cam => PlayerView.Cam != null;
+
+    public static void Jet(Vector3 at, Vector3 dir, float power, float dt)
+    {
+        int n = Mathf.Min(6, (int)(power * 150 * dt + Random.value));
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 v = Cone(dir, 0.13f) * Random.Range(1.5f, 3.6f) * Mathf.Lerp(0.5f, 1, power);
+            Emit(I.drop, at, v, Random.Range(0.014f, 0.034f), 0.85f, Red(Random.Range(0.8f, 1.4f)));
+            if (Random.value < 0.09f) Land(at, v, Random.Range(0.1f, 0.26f));
+        }
+        if (Random.value < power * 6 * dt) Emit(I.mist, at, dir * 0.8f, 0.2f, 0.3f, new Color(0.2f, 0.014f, 0.014f, 0.4f));
+    }
+
+    public static void Burst(Vector3 at, Vector3 dir, int chunks, float power)
+    {
+        for (int i = 0; i < 26 * power; i++)
+        {
+            Vector3 v = Cone(dir * 0.7f + Vector3.up * 0.5f, 0.9f) * Random.Range(1.5f, 6.5f);
+            Emit(I.drop, at, v, Random.Range(0.016f, 0.05f), Random.Range(0.5f, 1.1f), Red(Random.Range(0.7f, 1.5f)));
+            if (i % 4 == 0) Land(at, v, Random.Range(0.14f, 0.45f));
+        }
+        for (int i = 0; i < 3; i++) Emit(I.spray, at + Random.insideUnitSphere * 0.08f, dir * 0.8f, Random.Range(0.45f, 0.8f) * power, Random.Range(0.12f, 0.2f), Red(1.4f));
+        for (int i = 0; i < 6; i++) Emit(I.mist, at, Random.insideUnitSphere * 1.1f + dir * 0.8f, Random.Range(0.4f, 0.9f) * power, Random.Range(0.4f, 0.8f), new Color(0.2f, 0.014f, 0.014f, 0.55f));
+        for (int i = 0; i < chunks; i++) Throw(at, Cone(dir + Vector3.up * 0.7f, 0.8f) * Random.Range(2, 5.5f), Random.Range(0.6f, 1.15f));
+        if (Cam && (at - PlayerView.Cam.transform.position).sqrMagnitude < 7) Hud.Splash(1.6f);
+    }
+
+    static void Throw(Vector3 at, Vector3 v, float size)
+    {
+        int i = I.gib = (I.gib + 1) % I.gibs.Length;
+        var g = I.gibs[i];
+        if (g == null) return;
+        g.gameObject.SetActive(true);
+        g.position = at;
+        g.localScale = Vector3.one * size;
+        g.rotation = Quaternion.Euler(Random.Range(0, 360), Random.Range(0, 360), 0);
+        I.gibV[i] = v;
+        I.gibW[i] = Random.insideUnitSphere * 700;
+        I.gibT[i] = 14;
+    }
+
+    void Gibs(float dt)
+    {
+        for (int i = 0; i < gibs.Length; i++)
+        {
+            if (gibs[i] == null || gibT[i] <= 0) continue;
+            gibT[i] -= dt;
+            var g = gibs[i];
+            if (gibT[i] <= 0) { g.gameObject.SetActive(false); continue; }
+            Vector3 v = gibV[i];
+            if (v == Vector3.zero) { if (gibT[i] < 1) g.position += Vector3.down * dt * 0.1f; continue; }
+            v += Vector3.down * 9.8f * dt;
+            Vector3 d = v * dt;
+            if (Physics.Raycast(g.position, d, out var h, d.magnitude + 0.03f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
+            {
+                if (v.magnitude > 1.3f) { Mark(h, "fx_splat", Random.Range(0.12f, 0.3f)); Sfx.Play("hit_flesh", h.point, 0.35f, 14, 1.2f, 0); }
+                g.position = h.point + h.normal * 0.03f;
+                v = Vector3.Reflect(v, h.normal) * 0.32f;
+                gibW[i] *= 0.4f;
+                if (v.magnitude < 0.6f && h.normal.y > 0.5f) v = Vector3.zero;
+            }
+            else g.position += d;
+            g.rotation = Quaternion.Euler(gibW[i] * dt) * g.rotation;
+            gibV[i] = v;
+            if (v != Vector3.zero && Random.value < dt * 20) Emit(drop, g.position, v * 0.3f, 0.016f, 0.6f, Red(1));
+        }
+    }
+
+    public static void Pool(Vector3 at, float size)
+    {
+        if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var h, 2, Layers.WorldMask, QueryTriggerInteraction.Ignore) || h.normal.y < 0.7f) return;
+        int i = I.pool = (I.pool + 1) % I.pools.Length;
+        I.pools[i].gameObject.SetActive(true);
+        I.pools[i].SetPositionAndRotation(h.point + h.normal * (0.007f + i * 0.0002f), Quaternion.LookRotation(-h.normal) * Quaternion.Euler(0, 0, Random.Range(0, 360)));
+        I.poolS[i] = size;
+        I.poolT[i] = 0;
+        I.pools[i].localScale = Vector3.one * 0.05f;
+    }
+
+    public static void Flame(Vector3 at, int n, float size)
+    {
+        for (int i = 0; i < n; i++) Emit(I.fire, at + Random.insideUnitSphere * 0.16f, Random.insideUnitSphere * 0.25f + Vector3.up * Random.Range(0.6f, 1.5f), Random.Range(0.16f, 0.34f) * size, Random.Range(0.22f, 0.5f), new Color(2.6f, 1.05f, 0.3f, 0.8f));
+        if (Random.value < 0.25f) Emit(I.smoke, at + Vector3.up * 0.4f, Vector3.up * 1.1f, 0.5f * size, 1.2f, new Color(0.05f, 0.048f, 0.046f, 0.3f));
+        if (Random.value < 0.3f) Embers(at, 1);
+    }
+
+    public static void Clang(Vector3 at, Vector3 n)
+    {
+        for (int i = 0; i < 9; i++) Emit(I.spark, at, Cone(n, 0.8f) * Random.Range(2, 6.5f), 0.013f, Random.Range(0.15f, 0.35f), new Color(4, 2.2f, 0.8f));
     }
 
     static float casing;
@@ -237,6 +385,20 @@ public class Fx : MonoBehaviour
         float dt = Time.deltaTime;
         muzzle.intensity = Mathf.MoveTowards(muzzle.intensity, 0, dt * 110);
         blast.intensity = Mathf.Lerp(blast.intensity, 0, dt * 6);
+        Gibs(dt);
+        for (int i = falls.Count - 1; i >= 0; i--)
+        {
+            if (Time.time < falls[i].t) continue;
+            Mark(falls[i].hit, "fx_splat", falls[i].size);
+            falls.RemoveAt(i);
+        }
+        for (int i = 0; i < pools.Length; i++)
+        {
+            if (poolS[i] <= 0 || poolT[i] >= 1) continue;
+            poolT[i] += dt / 7;
+            float g = 1 - (1 - poolT[i]) * (1 - poolT[i]);
+            pools[i].localScale = Vector3.one * Mathf.Lerp(0.08f, poolS[i], g);
+        }
         for (int i = 0; i < tracers.Length; i++)
         {
             if (!tracers[i].enabled) continue;

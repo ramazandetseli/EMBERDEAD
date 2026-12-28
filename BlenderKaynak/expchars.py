@@ -11,7 +11,8 @@ def run(c,nm,lods,path):
         obs.append(q)
     bpy.data.objects.remove(o);a.name=nm+'_rig'
     bl.fbx(path,obs+[a],True);print(nm,n0,[sum(len(p.vertices)-2 for p in q.data.polygons) for q in obs],flush=True);return obs,a
-for c in CAST:
+import sys
+for c in [c for c in CAST if len(sys.argv)<2 or c['name'] in sys.argv[1:]]:
     n=c['name'];d=pickle.load(open(O+n+'.pkl','rb'));inf=c.get('inf')
     run(d,n,[14000,5000,1800] if inf else [24000,8000],O+'fbx/'+n+'.fbx')
     bpy.ops.file.make_paths_relative() if 0 else None

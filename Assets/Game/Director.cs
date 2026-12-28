@@ -41,9 +41,15 @@ public class Director : MonoBehaviour
     public static void Horde(int n, string text)
     {
         if (I == null) return;
-        for (int i = 0; i < n; i++) I.queue.Enqueue(Kind.Common);
+        for (int i = 0; i < n; i++) I.queue.Enqueue(Mix(0.32f));
         Sfx.Play2D("horde", 0.85f);
         if (text != null) Say(text);
+    }
+
+    static Kind Mix(float rare)
+    {
+        float far = Game.Player != null ? Progress(Game.Player.Position) : 0, r = Random.value / (rare * (0.6f + 0.6f * far));
+        return r < 0.3f ? Kind.Kosucu : r < 0.55f ? Kind.Surungen : r < 0.78f ? Kind.Zirhli : r < 1 ? Kind.Kor : Kind.Common;
     }
 
     public static void Finale()
@@ -65,7 +71,7 @@ public class Director : MonoBehaviour
             for (int i = 0; i < n; i++)
             {
                 Vector3 q = p + new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-4f, 4f));
-                if (NavMesh.SamplePosition(q, out var h, 5, NavMesh.AllAreas) && Connected(h.position)) Zombie.Spawn(Kind.Common, h.position, Random.Range(0, 360), false);
+                if (NavMesh.SamplePosition(q, out var h, 5, NavMesh.AllAreas) && Connected(h.position)) Zombie.Spawn(d > 75 ? Mix(0.25f + 0.35f * d / total) : Kind.Common, h.position, Random.Range(0, 360), false);
             }
         }
     }
@@ -103,12 +109,12 @@ public class Director : MonoBehaviour
         }
         if (hordeTimer <= 0)
         {
-            hordeTimer = finale ? Random.Range(17f, 24f) : Random.Range(75f, 115f);
-            Horde(finale ? 15 : Random.Range(13, 20), finale ? null : "Bir sürü geliyor!");
+            hordeTimer = finale ? Random.Range(19f, 26f) : Random.Range(75f, 115f);
+            Horde(finale ? 8 : Random.Range(11, 16), finale ? null : "Bir sürü geliyor!");
         }
         if (specialTimer <= 0)
         {
-            specialTimer = finale ? Random.Range(16f, 25f) : Random.Range(34f, 55f);
+            specialTimer = finale ? Random.Range(24f, 34f) : Random.Range(34f, 55f);
             queue.Enqueue(next++ % 2 == 0 ? Kind.Ciglik : Kind.Ciger);
         }
         float progress = Game.Player != null ? Progress(Game.Player.Position) : 0;
@@ -116,7 +122,7 @@ public class Director : MonoBehaviour
         if (finale && finaleTanks == 0 && Game.ElevatorTime < 45) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
 
         spawnT -= dt;
-        if (queue.Count > 0 && spawnT <= 0 && Alive() < Cap)
+        if (queue.Count > 0 && spawnT <= 0 && Alive() < (finale ? 18 : Cap))
         {
             spawnT = finale ? 0.28f : 0.35f;
             if (FindSpot(out var p, queue.Peek() == Kind.Kazici ? 26 : 15))

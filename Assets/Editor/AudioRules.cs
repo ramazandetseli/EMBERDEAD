@@ -17,6 +17,17 @@ public class AudioRules : AssetPostprocessor
         o.ApplyModifiedPropertiesWithoutUndo();
     }
 
+    void OnPreprocessTexture()
+    {
+        if (!assetPath.StartsWith("Assets/Resources/Ui/")) return;
+        var i = (TextureImporter)assetImporter;
+        i.textureType = TextureImporterType.GUI;
+        i.mipmapEnabled = true;
+        i.wrapMode = TextureWrapMode.Clamp;
+        i.alphaIsTransparency = true;
+        i.textureCompression = TextureImporterCompression.Uncompressed;
+    }
+
     void OnPreprocessAudio()
     {
         if (!assetPath.StartsWith("Assets/Resources/Ses/")) return;

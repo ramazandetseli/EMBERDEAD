@@ -9,17 +9,18 @@
 3. `Assets/Scenes/HarlowCreek` sahnesini aç, Play'e bas.
 4. Unity'nin ürettiği `.meta` dosyalarını, sahneyi ve prefabları da commit et.
 
-Sonuç `KurulumRaporu.txt` dosyasına yazılır. Baştan kurmak için menüde EMBERDEAD > Projeyi baştan kur. Bu komut sahnede elle yaptığın değişikliklerin üstüne yazar.
+Sonuç `KurulumRaporu.txt` dosyasına yazılır. Baştan kurmak için menüde EMBERDEAD > Projeyi baştan kur. Yeni modeller açılışta kendiliğinden eklenir, sahneye dokunmaz. Baştan kurma komutu sahnede elle yaptığın değişikliklerin üstüne yazar.
 
 ## Tuşlar
 
-WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1/2 silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
+WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1/2 silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, F basılıyken fare tekerleği fener ışığı, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
 
 ## Kod
 
 - `Survivor.cs`: hareket, can, düşme, kaldırma. Girdi `Cmd` ile gelir; oyuncu, bot ve ileride ağdaki oyuncu aynı yolu kullanır.
 - `BotBrain.cs`: bot arkadaşlar
-- `Zombie.cs`: sıradan enfekteler ve üç özel tür (Çığlık, Kömür Ciğer, Kazıcı)
+- `Zombie.cs`: sıradan enfekteler, Koşucu, Zırhlı, Sürüngen, Kor ve üç özel tür (Çığlık, Kömür Ciğer, Kazıcı)
+- `Ragdoll.cs`: ölen zombinin fizikle düşmesi
 - `Director.cs`: sürü ve gerilim yönetimi
 - `Weapon.cs`: silah değerleri, şarjör adımları, ateş
 - `Handling.cs`: harekete göre saçılma, tepme, nişan salınımı
