@@ -10,6 +10,8 @@ def getmat(m):
         lin=[((int(c[i:i+2],16)/255)**2.2)*(3.2 if t=='paintmetal' else 1.1 if t=='white' else 9 if t=='canvas' else 1) for i in(0,2,4)];nt.links.new(s,n.inputs[6]);n.inputs[7].default_value=(*lin,1);nt.links.new(n.outputs[2],b.inputs['Base Color'])
     MC[m]=x;return x
 def place(name,cache={}):
+    import guns
+    if name in guns.GUNS and name not in cache: cache[name]=guns.one(name)
     if name not in cache:
         b=MODELS[name]();V,F,U,M,ms=b.data();o=bl.mesh(name,V,F,U,[getmat(m) for m in ms],M,smooth=False)
         k=o.data;k.shade_smooth();k.set_sharp_from_angle(angle=math.radians(38));cache[name]=(o,b)

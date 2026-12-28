@@ -15,6 +15,7 @@ def mix(a,b,t):
     if np.ndim(t)==2 and np.ndim(a)!=2: t=t[...,None]
     return np.asarray(a,'f4')*(1-t)+np.asarray(b,'f4')*t
 def nrm(h,s,wrap=True):
+    h=np.asarray(h,'f4')
     if wrap:
         dx=(np.roll(h,-1,1)-np.roll(h,1,1))*.5;dy=(np.roll(h,-1,0)-np.roll(h,1,0))*.5
     else: dx=cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)/8;dy=cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3)/8

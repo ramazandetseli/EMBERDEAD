@@ -25,7 +25,8 @@ public class WeaponDef
     public string hit;
     public int targets;
     public float reach, arc, roll, heavyTime, heavyHit, heavyArc, heavyRoll, armor, sever, tire;
-    public Vector3 gripR, gripL, muzzle, view, port;
+    public Vector3 gripR, gripL, muzzle, view, port, well, bolt;
+    public float travel;
     public float loud = 1, noise, bloom, aimSpread, up, side, bias, settle, settleDelay, draw, raise, aimTime, aimMove, weight, aimFov, sightY, sightZ;
     public Cue[] cues;
 
@@ -66,23 +67,26 @@ public class WeaponDef
 
     public static readonly WeaponDef Pistol = new WeaponDef
     {
-        model = "pistol", title = "TABANCA", audio = "pistol", mag = 15, damage = 30, interval = 0.17f, reload = 1.95f, spread = 0.95f,
-        gripR = new Vector3(0, -0.055f, -0.045f), gripL = new Vector3(-0.02f, -0.07f, -0.02f), muzzle = new Vector3(0, 0.02f, 0.16f), view = new Vector3(0.085f, -0.135f, 0.42f), port = new Vector3(0.012f, 0.035f, 0.04f),
-        loud = 0.88f, noise = 42, bloom = 0.4f, aimSpread = 0.4f, up = 1.55f, side = 0.5f, bias = 0.15f, settle = 9, settleDelay = 0.07f, draw = 0.45f, raise = 0.2f, aimTime = 0.22f, aimMove = 0.82f, weight = 0.35f, aimFov = 47, sightY = 0.046f, sightZ = 0.46f,
+        model = "m1911", title = "M1911", audio = "pistol", mag = 8, damage = 44, interval = 0.19f, reload = 1.95f, spread = 0.95f,
+        gripR = new Vector3(0, -0.078f, -0.012f), gripL = new Vector3(-0.02f, -0.092f, 0.012f), muzzle = new Vector3(0, -0.0143f, 0.18f), view = new Vector3(0.072f, -0.074f, 0.31f), port = new Vector3(0.0102f, -0.0131f, 0.0425f),
+        well = new Vector3(-0.01f, -0.15f, -0.012f), bolt = new Vector3(-0.022f, -0.012f, 0.01f), travel = 0.045f,
+        loud = 0.88f, noise = 42, bloom = 0.4f, aimSpread = 0.4f, up = 1.55f, side = 0.5f, bias = 0.15f, settle = 9, settleDelay = 0.07f, draw = 0.45f, raise = 0.2f, aimTime = 0.22f, aimMove = 0.82f, weight = 0.35f, aimFov = 47, sightY = 0.003f, sightZ = 0.42f,
         cues = new[] { new Cue(0.16f, "pistol_mag_out"), new Cue(0.4f, "pouch_pistol", 0.5f), new Cue(0.64f, "pistol_mag_in", 0.85f), new Cue(0.85f, "pistol_bolt_release", 0.85f, true) }
     };
     public static readonly WeaponDef Shotgun = new WeaponDef
     {
-        model = "shotgun", title = "POMPALI", audio = "shotgun", mag = 8, pellets = 10, reserve = 80, damage = 21, interval = 0.95f, reload = 0.64f, spread = 3.1f, range = 45, perShell = true,
-        gripR = new Vector3(0, -0.045f, -0.13f), gripL = new Vector3(0, -0.02f, 0.31f), muzzle = new Vector3(0, 0.028f, 0.78f), view = new Vector3(0.105f, -0.14f, 0.31f), port = new Vector3(0.02f, 0.015f, 0.08f),
-        loud = 1, noise = 60, bloom = 0.35f, aimSpread = 0.84f, up = 6.2f, side = 1.5f, bias = 0.3f, settle = 5.2f, settleDelay = 0.12f, draw = 0.72f, raise = 0.33f, aimTime = 0.35f, aimMove = 0.68f, weight = 1, aimFov = 47, sightY = 0.054f, sightZ = 0.33f,
+        model = "m870", title = "REMINGTON 870", audio = "shotgun", mag = 8, pellets = 10, reserve = 80, damage = 21, interval = 0.95f, reload = 0.64f, spread = 3.1f, range = 45, perShell = true,
+        gripR = new Vector3(0, -0.09f, -0.13f), gripL = new Vector3(0, -0.052f, 0.275f), muzzle = new Vector3(0, -0.0147f, 0.64f), view = new Vector3(0.086f, -0.066f, 0.275f), port = new Vector3(0.0148f, -0.0313f, 0.07f),
+        well = new Vector3(-0.006f, -0.115f, 0.05f),
+        loud = 1, noise = 60, bloom = 0.35f, aimSpread = 0.84f, up = 6.2f, side = 1.5f, bias = 0.3f, settle = 5.2f, settleDelay = 0.12f, draw = 0.72f, raise = 0.33f, aimTime = 0.35f, aimMove = 0.68f, weight = 1, aimFov = 47, sightY = 0.004f, sightZ = 0.34f,
         cues = new[] { new Cue(0.5f, "shotgun_shell_in", 0.8f) }
     };
     public static readonly WeaponDef Rifle = new WeaponDef
     {
-        model = "rifle", title = "TÜFEK", audio = "rifle", mag = 40, reserve = 400, damage = 33, interval = 0.1f, reload = 2.55f, spread = 1.05f, auto = true, dot = true,
-        gripR = new Vector3(0, -0.07f, -0.075f), gripL = new Vector3(0, -0.012f, 0.22f), muzzle = new Vector3(0, 0.016f, 0.7f), view = new Vector3(0.105f, -0.15f, 0.3f), port = new Vector3(0.02f, 0.02f, 0.06f),
-        loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.66f, raise = 0.29f, aimTime = 0.3f, aimMove = 0.7f, weight = 0.8f, aimFov = 41, sightY = 0.08f, sightZ = 0.34f,
+        model = "m4", title = "M4A1", audio = "rifle", mag = 30, reserve = 330, damage = 33, interval = 0.1f, reload = 2.55f, spread = 1.05f, auto = true, dot = true,
+        gripR = new Vector3(0, -0.135f, -0.022f), gripL = new Vector3(0, -0.082f, 0.24f), muzzle = new Vector3(0, -0.0628f, 0.59f), view = new Vector3(0.086f, -0.056f, 0.205f), port = new Vector3(0.0164f, -0.0511f, 0.1f),
+        well = new Vector3(-0.008f, -0.2f, 0.128f), bolt = new Vector3(-0.026f, -0.06f, 0.09f), travel = 0.052f,
+        loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.66f, raise = 0.29f, aimTime = 0.3f, aimMove = 0.7f, weight = 0.8f, aimFov = 41, sightY = 0.012f, sightZ = 0.22f,
         cues = new[] { new Cue(0.13f, "rifle_mag_out"), new Cue(0.36f, "pouch_rifle", 0.5f), new Cue(0.62f, "rifle_mag_in", 0.85f), new Cue(0.83f, "rifle_bolt_release", 0.9f, true) }
     };
 }
@@ -91,7 +95,7 @@ public class Weapon
 {
     public WeaponDef def;
     public int ammo, reserve;
-    public float ready, reloading, heat, pump, jolt;
+    public float ready, reloading, heat, pump, jolt, fired = -9;
     public bool quiet, dry;
     public readonly Recoil recoil = new Recoil();
     public float swing = -1, stick, rest = 9;
@@ -198,6 +202,7 @@ public class Weapon
         float spread = Handling.Spread(def, stance);
         ammo--;
         ready = def.interval;
+        fired = Time.time;
         heat = Mathf.Min(heat + 1, 8);
         Vector3 muzzle = s.Muzzle;
         Sfx.Shot(s, this, muzzle);

@@ -30,6 +30,28 @@ public class Hud : MonoBehaviour
         subTime = 2.4f;
     }
 
+    static readonly Vector4[] tar = new Vector4[11];
+    static readonly float[] tarTurn = new float[11];
+
+    public static void Tar()
+    {
+        for (int i = 0; i < tar.Length; i++)
+        {
+            float a = i * 2.4f + Random.Range(-0.3f, 0.3f), r = i < 2 ? 0.08f : 0.2f + 0.028f * i;
+            tar[i] = new Vector4(0.5f + Mathf.Cos(a) * r * 1.25f, 0.44f + Mathf.Sin(a) * r, Random.Range(0.6f, 1.05f), Random.Range(0.35f, 1));
+            tarTurn[i] = Random.Range(-16f, 16f);
+        }
+    }
+
+    void Smear(float k)
+    {
+        for (int i = 0; i < tar.Length; i++)
+        {
+            float left = Mathf.Clamp01((k - (1 - tar[i].w) * 0.55f) / 0.35f), run = (1 - k) * (1 - k) * 0.55f, size = tar[i].z * H * 1.15f;
+            if (left > 0) Draw("katran" + i % 3, tar[i].x * w - size / 2, (tar[i].y + run) * H - size * 0.42f, size, size * (1 + run), new Color(1, 1, 1, left), tarTurn[i]);
+        }
+    }
+
     public static void Splash(float k)
     {
         int n = k > 1.5f ? 2 : Random.value < 0.4f + k * 0.2f ? 1 : 0;
@@ -207,6 +229,7 @@ public class Hud : MonoBehaviour
         if (p.life == Life.Down) low = 0.5f;
         GUI.color = new Color(0.20f, 0.008f, 0.006f, Mathf.Clamp01(low + p.hurtFlash * 0.35f));
         GUI.DrawTexture(new Rect(0, 0, w, H), vignette);
+        if (p.tar > 0) Smear(p.tar);
         if (p.dust > 0)
         {
             GUI.color = new Color(0.02f, 0.02f, 0.02f, Mathf.Clamp01(p.dust * 0.8f));

@@ -63,6 +63,41 @@ def armor(c):
             A=np.array(j[a+b][0]);E=np.array(j[e+b][0]);q=A+(E-A)*t;d=(E-A)/np.linalg.norm(E-A);f=np.array([s*.9,.1,.35]) if a=='upperarm_' else np.array([s*.25,0,1.]);f=f-d*(f@d);f/=np.linalg.norm(f);r=np.cross(-d,f);R=np.c_[r,-d,f];off=.62 if a=='upperarm_' else .62 if a=='calf_' else .92
             V,F=cbox(q+f*off,(w,l,.2),.08,R);o.append((V,F,'black',1.6,a+b))
     return o
+def ring(R,r,n=12,m=5):
+    P=np.array([[np.cos(a)*R*.62,np.sin(a)*R,0] for a in np.linspace(0,2*np.pi,n+1)]);return tube(P,r,m)
+def chain(P,col='steel',r=.045,R=.17,step=.26,bone='spine_03'):
+    P=np.asarray(P,float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];o=[]
+    for i,s in enumerate(np.arange(.1,d[-1],step)):
+        q=np.array([np.interp(s,d,P[:,k]) for k in range(3)]);t=np.array([np.interp(min(s+.05,d[-1]),d,P[:,k])-np.interp(max(s-.05,0),d,P[:,k]) for k in range(3)]);t/=np.linalg.norm(t);a=np.cross(t,[0,0,1.] if abs(t[2])<.9 else [1.,0,0]);a/=np.linalg.norm(a);b=np.cross(t,a)
+        if i%2: a,b=b,-a
+        V,F=ring(R,r);o.append((V@np.array([a,t,b])+q,F,col,.6,bone))
+    return o
+def zincirli(c):
+    p=c['parts']['cloth'][1];j=c['j'];N=c['names'];w=c['parts']['cloth'][4];arm=sum(w[:,N.index(b+s)] for b in('upperarm_','lowerarm_','hand_') for s in 'lr');p=p[arm<.1];o=[]
+    y0=j['spine_01'][0][1];y1=j['neck_01'][0][1]
+    def round_(y,th,off):
+        k=np.abs(p[:,1]-y)<.35;q=p[k]
+        if len(q)<5: return None
+        cz=(q[:,2].max()+q[:,2].min())/2;d=np.array([np.sin(th),np.cos(th)]);v=q[:,[0,2]]-[0,cz];return np.array([d[0]*(np.max(v@d)+off),y,cz+d[1]*(np.max(v@d)+off)])
+    for sg,a in((1,0),(-1,.15)):
+        P=[round_(y0+.5+(y1-y0-.9)*(.5+.5*np.sin(t-1.2))+a,sg*t,.10) for t in np.linspace(0,2*np.pi,40)];o+=chain([q for q in P if q is not None],'steel',.05,.17,.27)
+    for k in range(3): P=[round_(y0-.35+k*.2+.05*np.sin(t*3),t,.12+.05*k) for t in np.linspace(0,2*np.pi,36)];o+=chain([q for q in P if q is not None],'steel',.05,.17,.27,'pelvis')
+    return o
+def damla(c):
+    r=np.random.default_rng(5);m=c['info']['mouth']/.1;o=[]
+    for i in range(9):
+        x=r.uniform(-.38,.38);L=r.uniform(.5,1.9);a=np.array([x,m[1]-.35,m[2]+.12-.25*abs(x)]);P=[a+[0,-L*t,.10*np.sin(t*3)] for t in np.linspace(0,1,7)];w=r.uniform(.03,.07);o.append((*tube(P,[w*1.3,w,w*.7,w*.55,w*.6,w*1.2,w*.3],6),'rubber',.5,'head'))
+    return o
+def kabarcik(c):
+    r=np.random.default_rng(8);p=c['v'][:13380];n0=vn(c['v'],base()[2])[:13380];w=c['parts']['skin'][4][:13380];N=c['names'];o=[]
+    for bn,cnt,a,b in(('spine_03',20,.22,.62),('spine_02',12,.25,.7),('neck_01',7,.12,.34),('head',5,.10,.24),('upperarm_l',7,.15,.38),('upperarm_r',7,.15,.38),('clavicle_l',3,.2,.45),('clavicle_r',3,.2,.45)):
+        q=w[:,N.index(bn)];m=np.where((q>.55*q.max())&(p[:,1]>c['j']['spine_01'][0][1]+.6))[0]
+        for i in r.choice(m,cnt):
+            s=r.uniform(a,b);t=np.linspace(0,np.pi,7);V=[];F=[]
+            for e in t: V+=[[np.sin(e)*np.cos(g),np.cos(e),np.sin(e)*np.sin(g)] for g in np.linspace(0,2*np.pi,10,endpoint=False)]
+            V=np.array(V)*s*np.array([1,.8,1]);F=np.array([[u*10+v,u*10+(v+1)%10,(u+1)*10+(v+1)%10,(u+1)*10+v] for u in range(6) for v in range(10)]);nn=n0[i];ax=np.cross([0,1,0],nn);l=np.linalg.norm(ax);R=rot(ax/l,np.arccos(np.clip(nn[1],-1,1))) if l>1e-4 else np.eye(3)
+            o.append((V@R.T+p[i]+nn*(.10-s*.30),F,'ember' if r.random()<.62 else 'bone',.9,bn))
+    return o
 CAST=[
  dict(name='wade',shape=('male',.62,'caucasian',.72,.62,.55),skin='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',suit='male_worksuit01',shoes='shoes04',hair='short02',hairc='6b6258',eye='grey_eye',seed=11,bot='8a4a1c',top='6f6c64',dirt=.45,soot=.35,bands=[('leg',.62,.70,'b9d62a'),('leg',.36,.43,'b9d62a')],gear=lambda c:hat(c)+belt(c,'black',False)+pack(c,'olive',(2.2,2.8,.9),False)),
  dict(name='nora',shape=('female',.35,'african',.55,.42,.5),skin='young_african_female/textures/young_darkskinned_female_diffuse.png',suit='female_casualsuit01',delogo=1,shoes='shoes01',hair='braid01' if 0 else 'ponytail01',hairc='17110e',eye='brown_eye',seed=12,top='27324a',vestc='b9d62a',vestt=.12,bot='1f2530',dirt=.25,bands=[('leg',.50,.57,'b9d62a')],gear=lambda c:pack(c)+belt(c,'black',False)),
@@ -87,4 +122,7 @@ CAST+=[
  dict(name='inf_kosucu',shape=('male',.12,'caucasian',.72,.12,.62),morph=gm(1.0),skin='young_caucasian_male/textures/young_lightskinned_male_diffuse.png',suit='male_casualsuit04',delogo=1,shoes='shoes02',hair='short01',hairc='241a12',seed=41,top='5a2f2b',bot='2a2c31',tone='9a9486',dirt=.7,soot=.1,vein=.35,eyeglow=1.3,inf=1,curl=(.25,.55,.45),thumb=.15),
  dict(name='inf_zirhli',shape=('male',.45,'caucasian',.7,.5,.6),scale=1.04,morph=gm(.35),skin='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',suit='male_worksuit01',shoes='shoes04',seed=42,top='23262b',bot='1c1f24',vestc='15171a',vestt=.35,dirt=.55,soot=.35,gear=lambda c:armor(c)+belt(c,'black',False),**CL),
  dict(name='inf_kor',shape=('male',.35,'caucasian',.35,.05,.5),morph=gm(.9),skin='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',suit='male_worksuit01',shoes='shoes04',seed=43,bot='1b1714',top='1d1815',tone='3a2a22',dirt=.95,soot=1.0,vein=.9,glow=(-.62,-.05,'chest'),eyeglow=1.6,gear=lambda c:crust(c,[('spine_03',34),('head',12),('upperarm_l',14),('upperarm_r',14),('lowerarm_l',14),('lowerarm_r',14),('thigh_l',8),('thigh_r',8)],sz=(.18,.55),seed=9),inf=1,curl=(.3,.6,.5),thumb=.2),
+ dict(name='sp_kancaci',shape=('male',.5,'caucasian',.62,.08,.80),scale=1.04,morph=gm(.8),skin='old_caucasian_male/textures/old_lightskinned_male_diffuse.png',suit='male_worksuit01',shoes='shoes04',seed=51,bot='23262a',top='5a5234',tone='8b8c78',dirt=.85,soot=.25,vein=.3,eyeglow=1.1,gear=lambda c:hat(c,'olive',False)+zincirli(c),inf=1,curl=(.7,.9,.7),thumb=.35),
+ dict(name='sp_katranci',shape=('male',.4,'caucasian',.18,.22,.75),scale=1.0,morph=gm(1.35),skin='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',suit='male_casualsuit03',shoes='shoes02',seed=52,bot='26231f',top='4a4338',tone='6f7268',dirt=.8,soot=.3,vein=.7,tar=.75,eyeglow=.9,gear=lambda c:damla(c),inf=1,curl=(.25,.5,.45),thumb=.15),
+ dict(name='sp_grizu',shape=('male',.5,'caucasian',.15,1.0,.36),scale=1.02,morph=gm(.9,**{'stomach__stomach_tone_decr':1.0,'stomach__stomach_pregnant_incr':1.0,'torso__torso_scale_depth_incr':1.6}),skin='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png',suit='male_casualsuit06',delogo=1,shoes='shoes06',seed=53,bot='3a3428',top='6a5a33',tone='a08d62',dirt=.75,soot=.2,vein=.9,glow=(-.70,-.10,'chest'),eyeglow=1.4,gear=lambda c:kabarcik(c),inf=1,curl=(.3,.5,.4),thumb=.15),
 ]

@@ -19,7 +19,10 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 
 - `Survivor.cs`: hareket, can, düşme, kaldırma. Girdi `Cmd` ile gelir; oyuncu, bot ve ileride ağdaki oyuncu aynı yolu kullanır.
 - `BotBrain.cs`: bot arkadaşlar
-- `Zombie.cs`: sıradan enfekteler, Koşucu, Zırhlı, Sürüngen, Kor ve üç özel tür (Çığlık, Kömür Ciğer, Kazıcı)
+- `Zombie.cs`: sıradan enfekteler, Koşucu, Zırhlı, Sürüngen, Kor ve altı özel tür (Çığlık, Kömür Ciğer, Kazıcı, Kancacı, Katrancı, Grizu)
+- `Hook.cs`: Kancacı'nın zincirli kancası; `Spit.cs`: Katrancı'nın tükürüğü
+- `Flesh.cs`: vücudu vurulduğu yerden kesme, kurşun ve kesik yaraları; `Limb.cs`: kopan kol, bacak ve kafa
+- `Gun.cs`: sürgü, şarjör, pompa ve susturucunun oynaması; `Hands.cs`: parmaklar
 - `Ragdoll.cs`: ölen zombinin fizikle düşmesi
 - `Director.cs`: sürü ve gerilim yönetimi
 - `Weapon.cs`: silah değerleri, şarjör adımları, ateş
@@ -49,4 +52,5 @@ Modellerin `.blend` dosyaları ve üretim betikleri `BlenderKaynak` klasöründe
 - İnsan gövdeleri, kıyafetler, saçlar ve ten dokuları: MakeHuman sistem varlıkları. MakeHuman bunları 2020'den beri CC0 olarak yayınlıyor. Kullandığım 2016 tarihli kopyanın içindeki etiketlerde eski lisans (AGPL3) yazıyor.
 - Yazı tipleri: Barlow Condensed ve Caveat Brush (SIL Open Font License 1.1). Başlık ve duvar yazıları resim olarak çizildi: Big Shoulders Stencil, Gochi Hand, Nothing You Could Do (OFL 1.1) ve Permanent Marker (Apache 2.0). Poppins (OFL 1.1) yedek yazı tipi.
 - Sesler: gerçek kayıtlar, CC0. Tam liste `SES_KAYNAKLARI.md` dosyasında. Müzik, CC0 orkestra kayıtlarından bu proje için bestelendi.
+- Silahlar (CC0, [JedBorseth/shooter](https://github.com/JedBorseth/shooter) `ddbd1de` üzerinden): M4A1 [Free CC0 Guns & Explosives Pack](https://3dmodelscc0.itch.io/free-cc0-guns-explosives-pack), M1911 [Classic Weapons Pack](https://stein-indie.itch.io/classic-weapons-pack) (Stein Games), Remington 870, kırmızı nokta nişangâh, susturucu ve kovanlar aynı deponun kendi modelleri; yüzey taramaları [ambientCG](https://ambientcg.com). Parçalara ayrılıp oyunun yönüne çevrildi.
 - Geri kalan modeller ve dokular bu proje için üretildi.

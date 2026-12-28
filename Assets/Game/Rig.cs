@@ -14,6 +14,8 @@ public class Rig
     public Transform root;
     public float hip;
     public float scale;
+    public bool whole;
+    public float puff = 1;
     readonly int[] cut = new int[N];
 
     public Rig(Transform root)
@@ -45,7 +47,7 @@ public class Rig
             while (q > r) q = Parent[q];
             if (q != r || cut[i] >= 0) continue;
             cut[i] = r;
-            if (bones[i] != null) bones[i].localScale = Vector3.one * (i == r ? 0.002f : 1);
+            if (bones[i] != null && !whole) bones[i].localScale = Vector3.one * (i == r ? 0.002f : 1);
         }
     }
 
@@ -124,10 +126,11 @@ public class Rig
 
     public void Apply()
     {
+        if (puff != 1 && bones[1] != null) bones[1].localScale = Vector3.one * puff;
         var r = root.rotation;
         for (int i = 0; i < N; i++)
             if (bones[i] != null)
-                bones[i].SetPositionAndRotation(root.TransformPoint(pos[cut[i] >= 0 ? cut[i] : i]), r * (acc[i] * bindRot[i]));
+                bones[i].SetPositionAndRotation(root.TransformPoint(pos[cut[i] >= 0 && !whole ? cut[i] : i]), r * (acc[i] * bindRot[i]));
     }
 
     public float phase;

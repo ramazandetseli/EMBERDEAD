@@ -107,8 +107,8 @@ def applyx(p,w,X):
         if k.max()<=0: continue
         o+=k[:,None]*((h@X[n].T)[:,:3] if n in X else p)
     return o
-def collapse(w):
-    R,names,_=rig();keep=[n for n in names if n!='Root' and not re.match('(index|middle|ring|pinky|thumb)_',n)]
+def collapse(w,fingers=False):
+    R,names,_=rig();keep=[n for n in names if n!='Root' and (fingers or not re.match('(index|middle|ring|pinky|thumb)_',n))]
     o=np.zeros((len(w),len(keep)),'f4')
     for i,n in enumerate(names):
         t=n

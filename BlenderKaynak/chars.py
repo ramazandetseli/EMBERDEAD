@@ -92,6 +92,12 @@ def paint(ch,P,N,mk,kind,a,nm0,ao,info):
             t=ss(.36,.385,fbm(P,10,4,seed=sd+9));ed=ss(.31,.36,fbm(P,10,4,seed=sd+9))*(1-t);a=mix(a,[.1,.08,.07],ed*.7);sk=mix([.30,.08,.07],rgb(ch.get('tone','8f9384'))*.6,ss(-.1,.2,big));a=mix(a,sk,t);H-=t*4;sm=sm+t*.3
         so=ss(-.2,.35,fbm(P,5,5,seed=sd+33))*soot;a=mix(a,[.045,.042,.04],so)
         wet=ch.get('wet',.12);sm=sm+wet
+    if ch.get('tar') and kind in('skin','cloth'):
+        mo=info['mouth'];nz=fbm(P,9,4,seed=sd+61);dr=fbm(P*np.array([1,.10,1],'f4'),42,3,seed=sd+62);dn=mo[1]-y;fr=ss(-.02,.05,P[...,2]-info['chest'][2]+.09);wd=.055+.16*np.clip(dn/.3,0,1)
+        t=ss(.035,.0,np.linalg.norm((P-mo)*[.8,.9,1],axis=2)-.045+.03*nz)
+        t=np.maximum(t,ss(.0,.05,wd*(1+.6*nz)-np.abs(P[...,0]))*(dn>0)*ss(ch['tar'],ch['tar']*.55,dn+.22*dr+.08*nz)*fr)
+        ha=np.minimum(np.linalg.norm(P-info['hl'],axis=2),np.linalg.norm(P-info['hr'],axis=2));t=np.maximum(t,ss(.30,.10,ha+.08*nz+.05*dr))
+        a=mix(a,mix([.010,.009,.009],[.035,.028,.022],ss(0,.4,fine)),t*.985);sm=sm*(1-t)+t*(.9+.03*fine);H=H*(1-.75*t)+t*(2.4+dr*3);E=E*(1-t)[...,None]
     n=nrm(cv2.GaussianBlur(H,(0,0),.7),st,False)
     if nm0 is not None: n=blend(nm0,n)
     cav=np.clip(1+(H-cv2.GaussianBlur(H,(0,0),6))*.12,.5,1);o=cav*(ao if ao is not None else 1)
@@ -174,7 +180,7 @@ def build(ch):
         else: w=bone
         uv=boxuv(p,f,scale);lo=uv.min(1,keepdims=True);uv=uv-np.floor(lo);uv=np.where(uv.max(1,keepdims=True)>1,uv/np.maximum(uv.max(1,keepdims=True),1),uv)
         add(p,f,ruv(uv.astype('f4'),'kit',PATCH.index(patch)),w,0)
-    V=np.vstack(V)*M;Fc=np.vstack(Fc);UV=np.vstack(UV);Wt=np.vstack(Wt);mat=np.concatenate(mat);Wt,bones=collapse(Wt)
+    V=np.vstack(V)*M;Fc=np.vstack(Fc);UV=np.vstack(UV);Wt=np.vstack(Wt);mat=np.concatenate(mat);Wt,bones=collapse(Wt,ch.get('fingers',False))
     jt={n:(j[n][0]*M,(j[n][1])*M) for n in bones}
     nme=ch['name'];saveset(O+'tex/'+nme,A.a,A.n,A.m,A.o,A.s,A.e if A.e.max()>.05 else None)
     if ch.get('hair'):

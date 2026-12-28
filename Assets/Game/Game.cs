@@ -81,11 +81,22 @@ public class Game : MonoBehaviour
                     var p = g.GetComponent<Pickup>();
                     if (p == null) p = g.AddComponent<Pickup>();
                     if (string.IsNullOrEmpty(p.kind)) p.kind = n == "ammobox" ? "ammo" : n;
+                    if (n == "shotgun" || n == "rifle") Renew(t, n == "rifle" ? WeaponDef.Rifle : WeaponDef.Shotgun);
                 }
                 else if (n == "safedoor") Need<SafeDoor>(g);
                 else if (n == "fuelbarrel") Need<FuelBarrel>(g);
                 else if (n == "generator") Need<Generator>(g);
             }
+    }
+
+    static void Renew(Transform t, WeaponDef d)
+    {
+        if (!Bank.Has(d.model)) return;
+        foreach (var r in t.GetComponentsInChildren<Renderer>()) r.enabled = false;
+        var g = Bank.Make(d.model, t);
+        g.transform.localPosition = new Vector3(0, 0.07f, 0);
+        Layers.Set(g, Layers.Item);
+        new Gun(g.transform);
     }
 
     static void Rack(string kind, float x, float y, float z, float yaw)

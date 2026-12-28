@@ -15,10 +15,10 @@ public static class Setup
 {
     const string Art = "Assets/Art/", Mats = "Assets/Art/Materials/", Fabs = "Assets/Prefabs/", ScenePath = "Assets/Scenes/HarlowCreek.unity", Cfg = "Assets/Settings/";
     static readonly StringBuilder log = new StringBuilder();
-    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c", "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana" };
+    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c", "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca" };
     static readonly string[] People = { "wade", "nora", "eli", "june", "inf_miner", "inf_plaid", "inf_heavy", "inf_woman", "inf_suit", "sp_kazici", "sp_ciglik", "sp_ciger" };
     const string LiveFabs = "Assets/Resources/Fab/", LiveMats = "Assets/Resources/Mat/";
-    static readonly string[] NewPeople = { "inf_kosucu", "inf_zirhli", "inf_kor" }, NewProps = { "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana" }, NewFx = { "fx_drop", "fx_spray", "fx_pool" };
+    static readonly string[] NewPeople = { "inf_kosucu", "inf_zirhli", "inf_kor", "sp_kancaci", "sp_katranci", "sp_grizu" }, NewProps = { "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca" }, NewArms = { "wade_eller", "nora_eller", "eli_eller", "june_eller" }, NewFx = { "fx_drop", "fx_spray", "fx_pool", "fx_akan", "fx_fiskiye", "yara" };
     static bool fresh;
 
     [Serializable] class MapData { public string name, state; public string[] statics; public PropData[] props; public LightData[] lights; public ItemData[] items; public V[] start, path; public InstData[] instances; }
@@ -33,7 +33,7 @@ public static class Setup
     static void Check()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-        bool scene = File.Exists(ScenePath), grown = NewPeople.Concat(NewProps).All(n => File.Exists(LiveFabs + n + ".prefab")) && NewFx.All(n => File.Exists(LiveMats + n + ".mat"));
+        bool scene = File.Exists(ScenePath), grown = NewPeople.Concat(NewProps).Concat(NewArms).All(n => File.Exists(LiveFabs + n + ".prefab")) && NewFx.All(n => File.Exists(LiveMats + n + ".mat"));
         if (scene && grown) return;
         if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += Check; return; }
         if (scene) Grow();
@@ -64,14 +64,15 @@ public static class Setup
         finally { fresh = false; EditorUtility.ClearProgressBar(); }
     }
 
-    static bool Live(string n) => NewPeople.Contains(n) || NewProps.Contains(n);
+    static bool Live(string n) => NewPeople.Contains(n) || NewProps.Contains(n) || NewArms.Contains(n);
 
     static void Additions()
     {
-        foreach (var n in NewPeople) Lit(n, n, Color.white, false, n == "inf_kor" ? 9 : 6);
+        foreach (var n in NewPeople) Lit(n, n, Color.white, false, n == "inf_kor" ? 9 : n == "sp_grizu" ? 2.6f : 6);
         if (Tex("inf_kosucu_hair_A") != null) Lit("inf_kosucu_hair", "inf_kosucu_hair", Color.white, true, 0);
         Lit("gore", "gore", Color.white, false, 0);
         Lit("celik", "celik", Color.white, false, 0);
+        foreach (var n in new[] { "m4", "m1911", "m870", "reddot", "susturucu", "fisek", "kesik", "kafa", "bagir" }) Lit(n, n, Color.white, false, 0);
         foreach (var h in new[] { "7a1a16", "a8761a", "2b2d2f" })
         {
             ColorUtility.TryParseHtmlString("#" + h, out var c);
@@ -82,17 +83,18 @@ public static class Setup
         if (Load<Material>(Mats + "rubber.mat") == null) Lit("rubber", "rubber", Color.white, false, 0);
         foreach (var n in NewFx)
         {
-            bool pool = n == "fx_pool";
-            var m = Asset(n, pool ? "Universal Render Pipeline/Lit" : "Universal Render Pipeline/Particles/Unlit", LiveMats);
-            m.SetTexture("_BaseMap", Tex(n));
+            bool pool = n == "fx_pool" || n == "fx_akan", hurt = n == "yara";
+            var m = Asset(n, pool || hurt ? "Universal Render Pipeline/Lit" : "Universal Render Pipeline/Particles/Unlit", LiveMats);
+            m.SetTexture("_BaseMap", Tex(hurt ? "yara_A" : n));
             m.SetColor("_BaseColor", Color.white);
-            if (pool)
+            if (pool || hurt)
             {
-                m.SetFloat("_Smoothness", 0.94f);
-                m.SetTexture("_BumpMap", Tex("fx_pool_N"));
+                m.SetFloat("_Smoothness", pool ? 0.94f : 0.82f);
+                m.SetTexture("_BumpMap", Tex(n + "_N"));
                 m.EnableKeyword("_NORMALMAP");
             }
             Blend(m, false);
+            if (hurt) m.renderQueue = (int)RenderQueue.Transparent - 120;
             if (pool) m.renderQueue = (int)RenderQueue.Transparent - 110;
         }
     }
@@ -176,7 +178,7 @@ public static class Setup
                     i.alphaTestReferenceValue = 0.45f;
                     i.wrapMode = TextureWrapMode.Clamp;
                 }
-                if (fx && !normal) i.alphaIsTransparency = true;
+                if ((fx && !normal) || n == "yara_A") i.alphaIsTransparency = true;
                 AssetDatabase.WriteImportSettingsIfDirty(p);
             }
         }
@@ -415,7 +417,7 @@ public static class Setup
             {
                 var n = ms[i] == null ? "" : ms[i].name.Replace("#", "");
                 var m = Load<Material>(Mats + n + ".mat");
-                if (m == null && owner != null) m = Load<Material>(Mats + owner.Replace("_fp", "") + ".mat");
+                if (m == null && owner != null) m = Load<Material>(Mats + owner.Replace("_fp", "").Replace("_eller", "") + ".mat");
                 if (m == null) Log("  malzeme yok: " + n + " (" + g.name + ")");
                 else ms[i] = m;
             }

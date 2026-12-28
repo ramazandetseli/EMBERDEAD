@@ -48,6 +48,7 @@ public class BotBrain
 
         float threat = target != null ? Vector3.Distance(target.transform.position, me.Position) : 99;
         if (threat < 2f && me.shoveTime < -0.7f) { c.shove = true; }
+        foreach (var o in Survivor.All) if (o != me && o.holder != null && Vector3.Distance(o.Position, me.Position) < 2) c.shove = true;
 
         if (mate != null)
         {
@@ -98,7 +99,8 @@ public class BotBrain
             float err = Vector3.Angle(me.AimDir, p - me.Eye);
             c.aim = d > 5 && !c.shove;
             bool hold = !target.awake && d > 3.5f && player != null && player != me && Time.time - player.lastShot > 6 && Time.time - me.lastHurt > 4;
-            if (hold) return;
+            if (hold || target.kind == Kind.Grizu && d < 3.6f) return;
+            if (me.tar > 0.35f) err += 6;
             if (react < 0 && err < Mathf.Lerp(9, 2.6f, d / 25) && !Friendly(p))
             {
                 c.fire = true;
@@ -141,7 +143,7 @@ public class BotBrain
             if (z.dead) continue;
             float d = Vector3.Distance(z.transform.position, me.Position);
             if (!z.awake && d > 9) continue;
-            if (!z.Basic) d *= 0.6f;
+            if (!z.Basic) d *= z.kind == Kind.Kanca && z.Holding ? 0.15f : 0.6f;
             if (z.prey == me) d *= 0.6f;
             if (d < best && Layers.Clear(me.Eye, z.AimPoint)) { best = d; found = z; }
         }

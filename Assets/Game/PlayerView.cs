@@ -21,12 +21,12 @@ public class PlayerView : MonoBehaviour
     }
     Spring heft, twist;
     float foot, wasSpeed, fidget = 5, was;
-    Transform mag;
     Transform hold, gun;
+    Gun parts;
+    Hands hands;
     Rig arms;
     WeaponDef shown;
     float swap, lowered, runBlend, air, eyeY, wall = 1, near = 1;
-    Transform can;
     Vector2 sway, lagV;
     float lastYaw, lastPitch, roll;
     int watch;
@@ -142,10 +142,12 @@ public class PlayerView : MonoBehaviour
 
     void Build(Survivor s)
     {
-        hold = Bank.Make(Survivor.Models[s.id] + "_fp", Cam.transform).transform;
+        string own = Survivor.Models[s.id];
+        hold = Bank.Make(own + (Bank.Has(own + "_eller") ? "_eller" : "_fp"), Cam.transform).transform;
         foreach (var r in hold.GetComponentsInChildren<SkinnedMeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.Off; r.updateWhenOffscreen = true; }
         Layers.Set(hold.gameObject, Layers.Survivor);
         arms = new Rig(hold);
+        hands = new Hands(hold);
         lastYaw = s.yaw;
         lastPitch = s.pitch;
     }
@@ -156,15 +158,13 @@ public class PlayerView : MonoBehaviour
         if (shown != w.def)
         {
             if (gun != null) Destroy(gun.gameObject);
-            if (mag != null) Destroy(mag.gameObject);
             shown = w.def;
             gun = Bank.Make(shown.model, Cam.transform).transform;
             Layers.Set(gun.gameObject, Layers.Survivor);
             foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
-            can = mag = null;
+            parts = new Gun(gun);
             swap = 1;
         }
-        Mute(w);
         swap = Mathf.MoveTowards(swap, 0, dt / shown.draw);
         Vector2 d = new Vector2(Mathf.DeltaAngle(lastYaw, s.yaw), s.pitch - lastPitch) / Mathf.Max(dt, 0.001f) * 0.012f;
         lastYaw = s.yaw;
@@ -216,19 +216,31 @@ public class PlayerView : MonoBehaviour
         Vector3 origin = at - off;
         arms.Grip(false, origin + g * shown.gripR, g * new Vector3(-0.08f, 0.12f, 1), g * new Vector3(-0.1f, 1, 0), new Vector3(0.7f, -1, -0.1f), 1);
         Vector3 lg = shown.gripL;
-        if (rl > 0.01f)
-        {
-            if (shown.perShell) lg = Vector3.Lerp(lg, new Vector3(-0.03f, -0.13f - 0.13f * Mathf.Sin(w.reloading / shown.reload * Mathf.PI), 0.04f), rl);
-            else lg = MagHand(1 - w.reloading / shown.reload, lg, w.dry);
-        }
-        Mag(w, origin, g, lg);
+        if (rl > 0.01f) lg = shown.perShell ? ShellHand(1 - w.reloading / shown.reload, lg) : MagHand(1 - w.reloading / shown.reload, lg, w.dry);
+        parts.Tick(w, lg);
         lg.z -= Survivor.Pump(w);
         if (push > 0) lg += new Vector3(-0.08f, 0.02f, 0.1f) * push;
         arms.Grip(true, origin + g * lg, g * (pis ? new Vector3(0.3f, 0.12f, 0.9f) : new Vector3(0.38f, 0.16f, 0.9f)), g * (pis ? new Vector3(0.1f, 1, 0.1f) : new Vector3(-0.85f, 0.4f, 0.2f)), new Vector3(-0.75f, -1, 0), 1);
         arms.Apply();
+        Fingers(w, pis, rl, dt);
         bool vis = lowered < 0.95f;
         if (gun.gameObject.activeSelf != vis) gun.gameObject.SetActive(vis);
         if (hold.gameObject.activeSelf != vis) hold.gameObject.SetActive(vis);
+    }
+
+    void Fingers(Weapon w, bool pis, float rl, float dt)
+    {
+        float pull = Time.time - w.fired < 0.07f ? 0.62f : 0.4f;
+        hands.Curl(false, pis ? 0.62f : 0.75f, pull, pis ? 0.86f : shown.perShell ? 0.8f : 0.84f);
+        float k = w.Progress;
+        if (rl < 0.01f) hands.Curl(true, pis ? 0.3f : 0.35f, pis ? 0.72f : 0.55f, pis ? 0.78f : 0.6f);
+        else if (shown.perShell) hands.Curl(true, 0.75f, 0.62f, k < 0.12f || k > 0.62f ? 0.4f : 0.72f);
+        else
+        {
+            bool grab = k > shown.cues[0].at * 0.75f && k < shown.cues[2].at + 0.02f;
+            hands.Curl(true, grab ? 0.5f : 0.2f, grab ? 0.72f : 0.35f, grab ? 0.78f : 0.4f);
+        }
+        hands.Tick(dt);
     }
 
     void Inertia(Survivor s, float dt, float aim)
@@ -274,47 +286,15 @@ public class PlayerView : MonoBehaviour
 
     Vector3 MagHand(float k, Vector3 rest, bool dry)
     {
-        bool pis = shown == WeaponDef.Pistol;
         float a = shown.cues[0].at, b = shown.cues[1].at, c = shown.cues[2].at, d = shown.cues[3].at;
-        Vector3 well = pis ? new Vector3(-0.012f, -0.12f, -0.055f) : new Vector3(-0.01f, -0.13f, 0.075f), belt = new Vector3(-0.16f, -0.36f, -0.05f), bolt = pis ? new Vector3(-0.02f, 0.028f, -0.02f) : new Vector3(-0.035f, 0.02f, 0.03f);
-        return Path(k, new[] { 0, a * 0.8f, a, b, c - 0.07f, c, d - 0.03f, d + 0.03f, 1 }, new[] { rest, well, well + Vector3.down * 0.05f, belt, well + Vector3.down * 0.07f, well + Vector3.up * 0.012f, dry ? bolt : well + new Vector3(-0.03f, -0.02f, 0), dry ? bolt + Vector3.back * 0.05f : rest, rest });
+        Vector3 well = shown.well, belt = new Vector3(-0.15f, -0.4f, 0.02f), bolt = shown.bolt;
+        return Path(k, new[] { 0, a * 0.8f, a, b, c - 0.07f, c, d - 0.03f, d + 0.03f, 1 }, new[] { rest, well, well + Vector3.down * 0.05f, belt, well + Vector3.down * 0.07f, well, dry ? bolt : well + new Vector3(-0.03f, -0.02f, 0), dry ? bolt + Vector3.back * 0.05f : rest, rest });
     }
 
-    void Mag(Weapon w, Vector3 origin, Quaternion g, Vector3 lg)
+    Vector3 ShellHand(float k, Vector3 rest)
     {
-        bool on = w.reloading > 0 && !shown.perShell;
-        float k = on ? 1 - w.reloading / shown.reload : 0;
-        on &= k > shown.cues[0].at && k < shown.cues[2].at;
-        if (mag == null)
-        {
-            if (!on) return;
-            var o = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(o.GetComponent<Collider>());
-            mag = o.transform;
-            mag.SetParent(Cam.transform, false);
-            mag.localScale = shown == WeaponDef.Pistol ? new Vector3(0.018f, 0.1f, 0.028f) : new Vector3(0.02f, 0.15f, 0.052f);
-            o.layer = Layers.Survivor;
-            var r = o.GetComponent<MeshRenderer>();
-            r.sharedMaterial = Dark();
-            r.shadowCastingMode = ShadowCastingMode.Off;
-        }
-        if (mag.gameObject.activeSelf != on) mag.gameObject.SetActive(on);
-        if (!on) return;
-        mag.localPosition = gun.localPosition + g * (lg + new Vector3(0.006f, 0.035f, 0.004f));
-        mag.localRotation = g * Quaternion.Euler(shown == WeaponDef.Pistol ? 12 : 8, 0, 0);
-    }
-
-    Material Dark()
-    {
-        Material any = null;
-        foreach (var r in gun.GetComponentsInChildren<MeshRenderer>())
-            foreach (var m in r.sharedMaterials)
-            {
-                if (m == null) continue;
-                if (m.name.StartsWith("rubber") || m.name.StartsWith("paintmetal_2")) return m;
-                if (any == null && !m.name.StartsWith("lamp")) any = m;
-            }
-        return any;
+        Vector3 port = shown.well, belt = new Vector3(-0.14f, -0.36f, 0.03f);
+        return Path(k, new[] { 0, 0.14f, 0.36f, 0.5f, 0.64f, 1 }, new[] { belt, belt, port + new Vector3(0, -0.04f, -0.05f), port + new Vector3(0, 0.012f, 0.03f), port + new Vector3(-0.02f, -0.03f, -0.01f), belt });
     }
 
     static void Slash(Weapon w, ref Vector3 at, ref Quaternion g)
@@ -351,28 +331,11 @@ public class PlayerView : MonoBehaviour
             arms.Grip(true, guard, new Vector3(0.35f, 0.35f, 0.85f), new Vector3(0.45f, 0.9f, -0.2f), new Vector3(-0.8f, -1, 0), 1);
         }
         arms.Apply();
+        hands.Curl(false, 0.72f, 0.88f, 0.92f);
+        hands.Curl(true, shown.two ? 0.72f : 0.25f, shown.two ? 0.88f : 0.42f, shown.two ? 0.92f : 0.5f);
+        hands.Tick(Time.deltaTime);
         bool vis = lowered < 0.95f;
         if (gun.gameObject.activeSelf != vis) gun.gameObject.SetActive(vis);
         if (hold.gameObject.activeSelf != vis) hold.gameObject.SetActive(vis);
-    }
-
-    void Mute(Weapon w)
-    {
-        if (can == null)
-        {
-            if (!w.quiet) return;
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(g.GetComponent<Collider>());
-            can = g.transform;
-            can.SetParent(gun, false);
-            can.localRotation = Quaternion.Euler(90, 0, 0);
-            can.localScale = new Vector3(0.03f, 0.07f, 0.03f);
-            can.localPosition = shown.muzzle + new Vector3(0, 0, 0.065f);
-            g.layer = Layers.Survivor;
-            var r = g.GetComponent<MeshRenderer>();
-            r.sharedMaterial = gun.GetComponentInChildren<MeshRenderer>().sharedMaterial;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-        }
-        if (can.gameObject.activeSelf != w.quiet) can.gameObject.SetActive(w.quiet);
     }
 }

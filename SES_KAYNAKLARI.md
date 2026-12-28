@@ -1,6 +1,6 @@
 # Ses kaynakları ve lisanslar
 
-`Assets/Resources/Ses` içinde 723 dosya var. 722 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Müzik (`Muzik/`) VSCO 2 Community Edition orkestra kayıtlarından (CC0) bu proje için bestelendi, düzenleme betiği `BlenderKaynak/ses/muz.py`. Replikler (`Replik/`) gerçek seslendirme kayıtları.
+`Assets/Resources/Ses` içinde 753 dosya var. 722 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Müzik (`Muzik/`) VSCO 2 Community Edition orkestra kayıtlarından (CC0) bu proje için bestelendi, düzenleme betiği `BlenderKaynak/ses/muz.py`. Replikler (`Replik/`) gerçek seslendirme kayıtları.
 
 Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kayıtları, onları CC0 olarak dağıtan GitHub depolarından aldım. Lisans bilgisi bu depoların kaynak listelerine dayanıyor. Steam'e çıkmadan önce aşağıdaki bağlantıları açıp lisansın hâlâ CC0 göründüğünü kontrol etmek iyi olur.
 
@@ -10,7 +10,7 @@ Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kay
 |---|---|---|
 | [JedBorseth/shooter](https://github.com/JedBorseth/shooter), sürüm `ddbd1de` | Silahlar, adımlar, isabetler, nefes, patlama, ortam | Ses dosyaları CC0 (deponun `CREDITS.md` dosyası) |
 | [brandonMccoy/ZombiePlague](https://github.com/brandonMccoy/ZombiePlague) | Zombi sesleri, beden sesleri, erkek acı sesi, rüzgâr, itme, eşya | Kayıtlar Freesound CC0. Deponun kendi lisans dosyası yok, bu yüzden müziğini ve CC0 olmayan hiçbir parçasını kullanmadım |
-| [ChrisWu132/game-sfx](https://github.com/ChrisWu132/game-sfx) | Zombi iniltileri, canavar kükremesi, çığlık | Sesler CC0, kod MIT |
+| [ChrisWu132/game-sfx](https://github.com/ChrisWu132/game-sfx) | Zombi iniltileri, canavar kükremesi, çığlık, zincir, katran, tıslama (`opengameart` klasörü) | Sesler CC0, kod MIT |
 | [bendyline/molen](https://github.com/bendyline/molen) | Kapılar, jeneratör, asansör motoru | Sesler CC0 (`NOTICE.md`) |
 | [sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), Versilian Studios | Müzik için gerçek yaylı, üflemeli, davul ve piyano kayıtları | CC0 (deponun `LICENSE` dosyası) |
 | [zuujis-cc0/opengameart-kenney-sound-effect](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect) | [Kenney Voiceover Pack](https://kenney.nl/assets/voiceover-pack): Nora, Eli ve June replikleri | CC0 |
@@ -223,15 +223,15 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 
 | Dosya | Kaynak |
 |---|---|
-| `Silah/rifle_shot_*.wav` (8) | JedBorseth/shooter: weapons snap+body+mech |
+| `Silah/rifle_shot_*.wav` (8) | Free Firearm Sound Library ham kayıtları: AR-15 `D_27`, `D_29`, `D_31`, `D_32`, sürgü `D_12` + shooter gövde katmanı + sentez alçak vuruş |
 | `Silah/rifle_tail_open_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m4/tail_open*.ogg |
 | `Silah/rifle_tail_walls_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m4/tail_walls*.ogg |
 | `Silah/rifle_tail_small_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m4/tail_small*.ogg |
-| `Silah/pistol_shot_*.wav` (8) | JedBorseth/shooter: weapons snap+body+mech |
+| `Silah/pistol_shot_*.wav` (8) | Free Firearm Sound Library ham kayıtları: 1911 `A_35`, `A_36`, `A_41`, `A_42`, sürgü `A_9` + shooter gövde katmanı + sentez alçak vuruş |
 | `Silah/pistol_tail_open_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m1911/tail_open*.ogg |
 | `Silah/pistol_tail_walls_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m1911/tail_walls*.ogg |
 | `Silah/pistol_tail_small_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m1911/tail_small*.ogg |
-| `Silah/shotgun_shot_*.wav` (8) | JedBorseth/shooter: weapons snap+body+mech |
+| `Silah/shotgun_shot_*.wav` (8) | Free Firearm Sound Library ham kayıtları: Charles Daly `H_18`-`H_21`, Winchester 12 `K_19`-`K_22`, Benelli Nova `O_18` + shooter gövde katmanı + sentez alçak vuruş |
 | `Silah/shotgun_tail_open_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m870/tail_open*.ogg |
 | `Silah/shotgun_tail_walls_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m870/tail_walls*.ogg |
 | `Silah/shotgun_tail_small_*.ogg` (8) | JedBorseth/shooter: godot/assets/audio/weapons/m870/tail_small*.ogg |
@@ -414,6 +414,18 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 | `Replik/vo3_grenade_*.ogg` | Kenney Voiceover Pack:Female/war_fire_in_the_hole |
 | `Replik/vo3_kill_*.ogg` | Kenney Voiceover Pack:Female/war_target_destroyed |
 | `Replik/vo3_backup_*.ogg` | Kenney Voiceover Pack:Female/war_call_for_backup |
+| `Zombi/zn_roam_*.ogg` (3) | game-sfx:opengameart/zombie, roar, chain; yavaslatilmis, katmanli |
+| `Zombi/zn_throw_*.ogg` (3) | game-sfx:opengameart/whoosh, roar, chain; katmanli |
+| `Zombi/zn_hook_*.ogg` (3) | game-sfx:opengameart/clang, squish, chain; katmanli |
+| `Zombi/loop_zincir.ogg` | game-sfx:opengameart/chain, dongu |
+| `Zombi/zt_roam_*.ogg` (3) | game-sfx:opengameart/bubbles, zombie; yavaslatilmis, katmanli |
+| `Zombi/zt_spit_*.ogg` (3) | game-sfx:opengameart/zombie, squish, spray, bubbles; katmanli |
+| `Zombi/zt_hit_*.ogg` (3) | game-sfx:opengameart/splash, squish; yavaslatilmis |
+| `Zombi/zg_roam_*.ogg` (3) | game-sfx:opengameart/hiss, zombie, bubbles; katmanli |
+| `Zombi/zg_swell_*.ogg` (2) | game-sfx:opengameart/steam_whistle, zombie + sentez tislama |
+| `Muzik/cue_kanca_*.ogg` (2) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_katran_*.ogg` (2) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_grizu_*.ogg` (2) | VSCO-2-CE (Versilian, CC0) orneklerinden |
 
 ## Yapılan işlemler
 

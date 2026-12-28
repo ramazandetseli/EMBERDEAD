@@ -11,9 +11,10 @@ public class Director : MonoBehaviour
     public static float MessageTime;
     readonly float[] stress = new float[4];
     readonly Queue<Kind> queue = new Queue<Kind>();
-    float hordeTimer = 48, specialTimer = 40, relax, spawnT, dangerT;
+    float hordeTimer = 48, specialTimer = 32, relax, spawnT, dangerT;
     bool tankDone, finale;
-    int next, finaleTanks;
+    int finaleTanks;
+    readonly List<Kind> bag = new List<Kind>();
     const int Cap = 34;
 
     void Awake()
@@ -46,6 +47,15 @@ public class Director : MonoBehaviour
         Sfx.Play("horde", Behind(34), 0.9f, 160, 1, 2, 1.1f);
         Bark.Any("contact", 0.9f, 2.6f);
         I.spawnT = Mathf.Max(I.spawnT, 2.2f);
+    }
+
+    Kind Special()
+    {
+        if (bag.Count == 0) bag.AddRange(new[] { Kind.Ciglik, Kind.Ciger, Kind.Kanca, Kind.Katran, Kind.Grizu });
+        int i = Random.Range(0, bag.Count);
+        var k = bag[i];
+        bag.RemoveAt(i);
+        return k;
     }
 
     static Vector3 Behind(float d)
@@ -124,8 +134,8 @@ public class Director : MonoBehaviour
         }
         if (specialTimer <= 0)
         {
-            specialTimer = finale ? Random.Range(24f, 34f) : Random.Range(42f, 65f);
-            queue.Enqueue(next++ % 2 == 0 ? Kind.Ciglik : Kind.Ciger);
+            specialTimer = finale ? Random.Range(16f, 26f) : Random.Range(22f, 36f);
+            queue.Enqueue(Special());
         }
         float progress = Game.Player != null ? Progress(Game.Player.Position) : 0;
         if (!tankDone && progress > 0.6f) { tankDone = true; queue.Enqueue(Kind.Kazici); }
@@ -143,6 +153,9 @@ public class Director : MonoBehaviour
                 if (k == Kind.Ciglik) { z.hunter = true; z.Hunt(null, false); }
                 if (k == Kind.Ciglik) Score.Cue("cue_ciglik", 0.7f);
                 if (k == Kind.Ciger) Score.Cue("cue_ciger", 0.7f);
+                if (k == Kind.Kanca) Score.Cue("cue_kanca", 0.75f);
+                if (k == Kind.Katran) Score.Cue("cue_katran", 0.75f);
+                if (k == Kind.Grizu) Score.Cue("cue_grizu", 0.75f);
                 if (k == Kind.Kazici) { Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
             }
         }
