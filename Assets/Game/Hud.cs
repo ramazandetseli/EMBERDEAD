@@ -276,11 +276,11 @@ public class Hud : MonoBehaviour
 
     void Team(Survivor p)
     {
-        float a = Mathf.Lerp(0.4f, 1, Mathf.Clamp01(seen[p.id]));
+        float a = Mathf.Lerp(0.62f, 1, Mathf.Clamp01(seen[p.id]));
         bool down = p.life == Life.Down;
         float x = Edge, y = H - 128, t = shown[p.id] / 100, real = down ? p.down / 300 : p.Total / 100;
         Draw("bant" + p.id, x - 6, y, 168, 40, A(Color.white, a * 0.94f), -1.6f);
-        Write(x + 10, y + 1, 140, 38, p.Name, hand, 32, A(InkC, a), TextAnchor.MiddleLeft, -1.6f, false);
+        Write(x + 10, y + 1, 140, 38, p.Name, hand, 32, A(InkC, Mathf.Sqrt(a)), TextAnchor.MiddleLeft, -1.6f, false);
         Write(x + 176, y, 80, 42, p.Alive ? Mathf.CeilToInt(down ? p.down / 3 : p.Total).ToString() : "", title, 40, A(Health(down ? 0 : real), a), TextAnchor.MiddleLeft);
         Stroke("firca", x, y + 48, 262, 20, 1, new Color(0, 0, 0, 0.5f * a));
         Stroke("firca", x, y + 48, 262, 20, t, A(new Color(0.75f, 0.72f, 0.66f), a * 0.45f));
@@ -291,12 +291,12 @@ public class Hud : MonoBehaviour
         foreach (var s in Survivor.All)
         {
             if (s == p) continue;
-            float b = Mathf.Lerp(0.26f, 1, Mathf.Clamp01(seen[s.id]));
+            float b = Mathf.Lerp(0.48f, 1, Mathf.Clamp01(seen[s.id]));
             bool dead = !s.Alive, fell = s.life == Life.Down;
             float r = fell ? s.down / 300 : s.Total / 100;
             if (dead) b = 0.3f;
             Draw("bant" + s.id, x - 4, y + 16, 104, 27, A(Color.white, b * 0.9f), s.id % 2 == 0 ? 1.8f : -1.2f);
-            Write(x + 6, y + 16, 90, 27, s.Name, hand, 22, A(InkC, b), TextAnchor.MiddleLeft, s.id % 2 == 0 ? 1.8f : -1.2f, false);
+            Write(x + 6, y + 16, 90, 27, s.Name, hand, 23, A(InkC, Mathf.Sqrt(b)), TextAnchor.MiddleLeft, s.id % 2 == 0 ? 1.8f : -1.2f, false);
             if (dead) Stroke("firca2", x - 8, y + 24, 112, 9, 1, A(Rust, 0.9f));
             else
             {

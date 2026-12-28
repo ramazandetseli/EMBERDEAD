@@ -286,7 +286,7 @@ public class Sfx : MonoBehaviour
         }
         if (mid > 0.05f) Emit(g + "_mid", muzzle, true, mid * 0.7f, 160, 1, 2, wait, null, Bus.Effect, true, 0.1f);
         if (far > 0.05f) Emit(g + "_far", muzzle, true, far * 0.7f, 320, 1, 1, wait, null, Bus.Effect, true, 0.1f);
-        if (I.farRoll <= 0 && Room != Space3.Small) { I.farRoll = 3.5f; Emit(g + "_roll", muzzle, true, 0.8f, 420, 1, 1, wait + 0.05f, null, Bus.Effect, true, 0.15f); }
+        if (I.farRoll <= 0 && Room != Space3.Small) { I.farRoll = 7; Emit(g + "_roll", muzzle, true, 0.8f, 420, 1, 1, wait + 0.05f, null, Bus.Effect, true, 0.15f); }
     }
 
     public static void Ui(string set)

@@ -119,7 +119,7 @@ public class Weapon
         reloading = def.reload;
         cue = 0;
         if (Director.Danger && !s.isPlayer) Bark.Say(s, "reload", 0.5f);
-        Sfx.Own(s, def.perShell ? "pouch_rifle" : "inspect_" + def.audio, 0.4f, 10);
+        if (s.isPlayer) Sfx.Own(s, def.perShell ? "pouch_rifle" : "inspect_" + def.audio, 0.4f, 10);
     }
 
     public void Cancel(Survivor s)
@@ -127,7 +127,7 @@ public class Weapon
         if (reloading <= 0) return;
         reloading = 0;
         ready = Mathf.Max(ready, 0.12f);
-        Sfx.Own(s, "inspect_" + def.audio, 0.45f, 10);
+        if (s.isPlayer) Sfx.Own(s, "inspect_" + def.audio, 0.45f, 10);
         if (def.perShell && dry && ammo > 0) Rack(s);
     }
 
@@ -147,8 +147,8 @@ public class Weapon
         {
             float before = pump;
             pump -= dt;
-            if (before > 0.38f && pump <= 0.38f) { Sfx.Own(s, "shotgun_pump_back", 0.8f, 26); if (!pumped) Fx.Casing(s.PortPoint, s.AimRight, s.Position, true); }
-            if (before > 0.2f && pump <= 0.2f) { Sfx.Own(s, "shotgun_pump_forward", 0.85f, 26); jolt = 0.6f; }
+            if (before > 0.38f && pump <= 0.38f) { Sfx.Own(s, "shotgun_pump_back", 0.8f, s.isPlayer ? 26 : 9); if (!pumped) Fx.Casing(s.PortPoint, s.AimRight, s.Position, true); }
+            if (before > 0.2f && pump <= 0.2f) { Sfx.Own(s, "shotgun_pump_forward", 0.85f, s.isPlayer ? 26 : 9); jolt = 0.6f; }
         }
         if (reloading <= 0) return;
         reloading -= dt;

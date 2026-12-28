@@ -5,7 +5,7 @@ using UnityEngine;
 public class Pilot : MonoBehaviour
 {
     float shot, t, snap;
-    int n, frames, cuts;
+    int n, frames, cuts, walls;
     BotBrain brain;
     float goal = 40;
 
@@ -22,6 +22,7 @@ public class Pilot : MonoBehaviour
     {
         t += Time.unscaledDeltaTime;
         frames++;
+        if (walls < 3 && t > (walls == 0 ? 6.3f : walls == 1 ? 7.45f : 18.1f)) ScreenCapture.CaptureScreenshot("Test/duvar" + walls++ + ".png");
         if (Time.unscaledDeltaTime > 0.045f && t > 4) File.AppendAllText("Test/pilot.log", "  takılma " + (Time.unscaledDeltaTime * 1000).ToString("F0") + " ms @ " + t.ToString("F1") + "s kapı " + Game.LeftSafeRoom + " zombi " + Zombie.All.Count + "\n");
         if (t > 8 && t < 13.4f && Game.Player != null && (snap -= Time.unscaledDeltaTime) <= 0 && cuts < 18) { snap = 0.12f; ScreenCapture.CaptureScreenshot("Test/kesici" + cuts++ + ".png"); }
         shot -= Time.unscaledDeltaTime;
@@ -49,7 +50,16 @@ public class Pilot : MonoBehaviour
         if (at > far - 26) foreach (var u in Usable.All) if (u is Generator && !Game.ElevatorCalled) { g = u.transform.position; if (Vector3.Distance(g, s.Position) < 4) { u.Use(s); break; } }
         if (Game.ElevatorCalled) g = Game.Map.cage + new Vector3(0, 0, Game.Boarding ? 0 : -5);
         p.brain.Drive(ref c, dt, p.t < 14 ? s.Position : g);
-        if (p.t > 7 && p.t < 13.4f && s.blade != null)
+        Vector3? wall = p.t > 5.3f && p.t < 6.5f ? new Vector3(8.9f, 1.75f, 4.1f) : p.t >= 6.5f && p.t < 7.6f ? new Vector3(12, 1.65f, 1.25f) : p.t > 16.5f && p.t < 18.3f ? new Vector3(-8.7f, 1.95f, 8) : (Vector3?)null;
+        if (wall != null)
+        {
+            var e = Quaternion.LookRotation(wall.Value - s.Eye).eulerAngles;
+            c.yaw = e.y;
+            c.pitch = Mathf.DeltaAngle(0, e.x);
+            c.move = Vector2.zero;
+            c.fire = c.aim = false;
+        }
+        if (p.t > 7.6f && p.t < 13.4f && s.blade != null)
         {
             c.slot = s.Slot == 4 ? 0 : 4;
             c.fire = p.t > 8 && p.t < 10.5f;
