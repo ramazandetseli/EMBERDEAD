@@ -16,7 +16,7 @@ public class Game : MonoBehaviour
     public static readonly int[] Kills = new int[4];
     public static int Chosen;
     public static float Torch = 0.5f, Bob = 0.5f, Fov = 55;
-    const float ElevatorWait = 110;
+    const float ElevatorWait = 90;
     Director director;
     NavMeshData nav;
     NavMeshDataInstance navInstance;

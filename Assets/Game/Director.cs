@@ -41,7 +41,7 @@ public class Director : MonoBehaviour
     public static void Horde(int n)
     {
         if (I == null) return;
-        for (int i = 0; i < n; i++) I.queue.Enqueue(Mix(0.32f));
+        for (int i = 0; i < n; i++) I.queue.Enqueue(Mix(0.25f));
         Score.Cue("cue_horde", I.finale ? 0.55f : 0.95f);
         Sfx.Play("horde", Behind(34), 0.9f, 160, 1, 2, 1.1f);
         Bark.Any("contact", 0.9f, 2.6f);
@@ -119,8 +119,8 @@ public class Director : MonoBehaviour
         }
         if (hordeTimer <= 0)
         {
-            hordeTimer = finale ? Random.Range(15f, 21f) : Random.Range(75f, 125f);
-            Horde(finale ? 20 : Random.Range(22, 31));
+            hordeTimer = finale ? Random.Range(21f, 28f) : Random.Range(75f, 125f);
+            Horde(finale ? 10 : Random.Range(19, 27));
         }
         if (specialTimer <= 0)
         {
@@ -129,14 +129,15 @@ public class Director : MonoBehaviour
         }
         float progress = Game.Player != null ? Progress(Game.Player.Position) : 0;
         if (!tankDone && progress > 0.6f) { tankDone = true; queue.Enqueue(Kind.Kazici); }
-        if (finale && finaleTanks == 0 && Game.ElevatorTime < 45) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
+        if (finale && finaleTanks == 0 && Game.ElevatorTime < 38) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
 
         spawnT -= dt;
-        if (queue.Count > 0 && spawnT <= 0 && Alive() < (finale ? 32 : Cap))
+        if (queue.Count > 0 && spawnT <= 0 && Alive() < (finale ? 14 : Cap))
         {
-            spawnT = finale ? 0.28f : 0.35f;
+            spawnT = 0;
             if (FindSpot(out var p, queue.Peek() == Kind.Kazici ? 26 : 15))
             {
+                spawnT = finale ? 0.5f : 0.4f;
                 var k = queue.Dequeue();
                 var z = Zombie.Spawn(k, p, Random.Range(0, 360), k != Kind.Ciglik);
                 if (k == Kind.Ciglik) { z.hunter = true; z.Hunt(null, false); }

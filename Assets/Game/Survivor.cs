@@ -395,7 +395,7 @@ public class Survivor : MonoBehaviour
     public void Hurt(float dmg, Vector3 from)
     {
         if (life == Life.Dead || Game.State != GameState.Playing) return;
-        dmg *= isPlayer ? 1 : 0.75f;
+        dmg *= isPlayer ? 0.85f : 0.52f;
         lastHurt = Time.time;
         hurtFlash = Mathf.Min(1, hurtFlash + 0.25f + dmg * 0.02f);
         hurtFrom = from;
