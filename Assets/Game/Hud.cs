@@ -38,7 +38,7 @@ public class Hud : MonoBehaviour
         for (int i = 0; i < tar.Length; i++)
         {
             float a = i * 2.4f + Random.Range(-0.3f, 0.3f), r = i < 2 ? 0.08f : 0.2f + 0.028f * i;
-            tar[i] = new Vector4(0.5f + Mathf.Cos(a) * r * 1.25f, 0.44f + Mathf.Sin(a) * r, Random.Range(0.6f, 1.05f), Random.Range(0.35f, 1));
+            tar[i] = new Vector4(0.5f + Mathf.Cos(a) * r * 1.25f, 0.44f + Mathf.Sin(a) * r, Random.Range(0.5f, 0.92f), Random.Range(0.2f, 1));
             tarTurn[i] = Random.Range(-16f, 16f);
         }
     }

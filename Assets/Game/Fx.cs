@@ -274,7 +274,6 @@ public class Fx : MonoBehaviour
         g.size = size;
         g.life = life;
         g.age = 0;
-        g.r.enabled = true;
     }
 
     void Gushes(float dt)
@@ -293,6 +292,7 @@ public class Fx : MonoBehaviour
             g.t.localScale = new Vector3(s * (0.7f + 0.3f * k), s, s);
             tint.SetColor("_BaseColor", new Color(0.17f, 0.008f, 0.008f, (1 - k * k) * 0.95f));
             g.r.SetPropertyBlock(tint);
+            g.r.enabled = true;
         }
     }
 

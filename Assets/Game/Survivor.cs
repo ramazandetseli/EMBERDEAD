@@ -146,7 +146,7 @@ public class Survivor : MonoBehaviour
         pitch = Mathf.Clamp(c.pitch - w.recoil.view.x + drift.x, -85, 85);
         hurtFlash = Mathf.MoveTowards(hurtFlash, 0, dt * 1.8f);
         dust = Mathf.MoveTowards(dust, 0, dt * 0.45f);
-        tar = Mathf.MoveTowards(tar, 0, dt / 7.5f);
+        tar = Mathf.MoveTowards(tar, 0, dt / 6f);
         temp = Mathf.Max(0, temp - dt * 0.27f);
         shoveTime -= dt;
         unsteady = Mathf.MoveTowards(unsteady, 0, dt * (0.5f + unsteady * 1.6f));
