@@ -17,7 +17,7 @@ public class FogFeature : ScriptableRendererFeature
 
     public override void Create()
     {
-        pass = new FogPass { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing };
+        pass = new FogPass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
     }
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData data)

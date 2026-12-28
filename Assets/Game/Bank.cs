@@ -19,8 +19,26 @@ public class Bank : MonoBehaviour
         foreach (var p in Resources.LoadAll<GameObject>("Fab")) made[p.name] = p;
         foreach (var p in prefabs) if (p != null) made[p.name] = p;
         Load();
-        foreach (var m in Resources.LoadAll<Material>("Mat")) mats[m.name] = m;
-        foreach (var m in materials) if (m != null) mats[m.name] = m;
+        foreach (var m in Resources.LoadAll<Material>("Mat")) mats[m.name] = Clear(m);
+        foreach (var m in materials) if (m != null) mats[m.name] = Clear(m);
+    }
+
+    static Material Clear(Material from)
+    {
+        bool blood = from.name == "fx_splat" || from.name == "fx_pool" || from.name == "fx_akan";
+        if (!blood && from.name != "fx_hole" && from.name != "fx_scorch" && from.name != "yara") return from;
+        var m = new Material(from);
+        m.name = from.name;
+        m.SetFloat("_BlendModePreserveSpecular", 0);
+        m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.SetFloat("_SrcBlend", 5);
+        m.SetFloat("_DstBlend", 10);
+        m.SetFloat("_ZWrite", 0);
+        m.renderQueue = from.name == "yara" ? 2480 : 2490;
+        foreach (var pass in new[] { "DepthOnly", "DepthNormals", "DepthNormalsOnly", "ShadowCaster", "MotionVectors" }) m.SetShaderPassEnabled(pass, false);
+        if (blood) m.SetColor("_BaseColor", from.name == "fx_pool" ? new Color(2.1f, 1.2f, 1.2f, 1) : new Color(1.8f, 1.2f, 1.2f, 1));
+        if (from.name == "yara") m.SetFloat("_Smoothness", 0.62f);
+        return m;
     }
 
     static void Load()

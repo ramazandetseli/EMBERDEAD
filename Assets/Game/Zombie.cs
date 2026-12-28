@@ -161,6 +161,7 @@ public class Zombie : MonoBehaviour
         if (kind == Kind.Kanca && Bank.Has("kanca")) held = Bank.Make("kanca", transform).transform;
         voice = Random.Range(0.5f, 5);
         special = Random.Range(1.5f, 3);
+        if (kind == Kind.Kanca || kind == Kind.Katran) special = Random.Range(0.3f, 0.9f);
         All.Add(this);
         if (now) Hunt(null, false);
         else if (Basic && kind != Kind.Surungen && kind != Kind.Kor) Daze();
@@ -616,7 +617,7 @@ public class Zombie : MonoBehaviour
         if (kind == Kind.Grizu && !dead)
         {
             float swell = casting > 0 ? 1 - casting / 1.05f : 0;
-            fire.intensity = 1.3f + Mathf.Sin(Time.time * 4 + seed) * 0.5f + swell * (5 + 4 * Mathf.Sin(Time.time * 42));
+            fire.intensity = 0.6f + Mathf.Sin(Time.time * 4 + seed) * 0.25f + swell * (1.8f + 1.5f * Mathf.Sin(Time.time * 42));
             rig.puff = 1 + swell * 0.28f + Mathf.Sin(Time.time * 3.1f) * 0.02f;
         }
         if (burning <= 0) return;
@@ -1036,7 +1037,7 @@ public class Zombie : MonoBehaviour
                 if (casting < 0.35f && !hit) { hit = true; Spit.Launch(this, HeadPoint + transform.forward * 0.2f, prey.Eye + prey.Moving * (d / 13) * 0.6f); }
                 return true;
             }
-            if (special <= 0 && attack < 0 && d > 2 && d < 12 && Layers.Clear(HeadPoint, prey.Eye)) { casting = 0.95f; hit = false; special = Random.Range(8f, 11f); Voice("zt_spit", 1, 55, 3); return true; }
+            if (special <= 0 && attack < 0 && d > 1 && d < 12 && Layers.Clear(HeadPoint, prey.Eye)) { casting = 0.95f; hit = false; special = Random.Range(8f, 11f); Voice("zt_spit", 1, 55, 3); return true; }
             if (special > 6.2f && d < 9)
             {
                 agent.isStopped = false;

@@ -66,7 +66,7 @@ public class Gosteri : MonoBehaviour
         yield return Cut("kol", B.upperarm_r, 60, 40, false, null);
         yield return Cut("bacak", B.calf_l, 90, 60, false, null);
         yield return Cut("kafa_mermi", B.head, 300, 300, true, null);
-        yield return Cut("kafa_kilic", B.head, 300, 300, true, WeaponDef.Katana);
+        yield return Cut("kafa_kilic", B.head, 300, 300, true, WeaponDef.Katana, 1.7f);
         yield return Cut("pompali", B.spine_03, 260, 260, false, null);
         yield return Put(Kind.Kanca, 7);
         hold = false;
@@ -104,9 +104,9 @@ public class Gosteri : MonoBehaviour
         yield return new WaitForSeconds(0.6f);
     }
 
-    IEnumerator Cut(string name, B bone, float a, float b, bool head, WeaponDef edge)
+    IEnumerator Cut(string name, B bone, float a, float b, bool head, WeaponDef edge, float far = 2.6f)
     {
-        yield return Put(Kind.Common, 2.6f);
+        yield return Put(Kind.Common, far);
         var rig = z.Bones;
         Vector3 At() => rig.World(bone) - ahead * 0.2f;
         z.Hurt(a, At(), ahead, Game.Player, head, edge);
