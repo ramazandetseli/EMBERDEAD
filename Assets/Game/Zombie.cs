@@ -964,8 +964,8 @@ public class Zombie : MonoBehaviour
                 Vector3 wind = new Vector3(x * 0.42f, 0.34f, -0.1f), slam = new Vector3(x * -0.22f, -0.16f, 0.56f);
                 a = k < 0.35f ? Vector3.Lerp(a, wind, k / 0.35f) : k < 0.55f ? Vector3.Lerp(wind, slam, (k - 0.35f) / 0.2f) : Vector3.Lerp(slam, a, (k - 0.55f) / 0.45f);
             }
-            if (hurt > 0) a = Vector3.Lerp(a, new Vector3(x * 0.42f, -0.05f, 0.18f), hurt);
-            a += new Vector3(x * (0.16f + 0.08f * Mathf.Sin(seed + i)), 0.17f, -0.04f) * Mathf.Clamp(flail, -0.6f, 1.3f);
+            if (hurt > 0) a = Vector3.Lerp(a, new Vector3(x * 0.24f, -0.2f, 0.27f), hurt);
+            a += new Vector3(x * (0.09f + 0.06f * Mathf.Sin(seed + i)), 0.13f + 0.05f * Mathf.Sin(seed * 3 + i * 2), -0.05f) * Mathf.Clamp(flail, -0.5f, 1);
             if (scream > 0) a = new Vector3(x * 0.4f, -0.34f + Mathf.Sin(t * 34) * 0.015f, -0.18f);
             if (kind == Kind.Ciglik && !awake) a = new Vector3(x * -0.08f, 0.06f, 0.26f);
             rig.Limb(left ? B.upperarm_l : B.upperarm_r, left ? B.lowerarm_l : B.lowerarm_r, left ? B.hand_l : B.hand_r, sh + rig.acc[(int)B.spine_03] * a * s, new Vector3(x * 0.8f, -0.55f, -0.5f));

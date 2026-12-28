@@ -28,7 +28,7 @@ public class LightRig : MonoBehaviour
         float t = Time.time;
         int n = 0;
         var tl = PlayerView.Torch;
-        if (tl != null && tl.enabled) Put(ref n, tl, 0.2f);
+        if (tl != null && tl.enabled) Put(ref n, tl, 0.12f);
         int shadows = 0;
         for (int i = 0; i < map.lamps.Length; i++)
         {

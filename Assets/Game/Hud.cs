@@ -390,11 +390,13 @@ public class Hud : MonoBehaviour
         }
         if (Button(116, 720, 420, "OYNA")) Game.Begin();
         Sliders(116, 784);
-        Text(116, 1012, 1600, 30, Keys, small, new Color(0.75f, 0.73f, 0.68f));
+        Text(116, 1000, 1600, 30, Keys, small, new Color(0.75f, 0.73f, 0.68f));
+        Text(116, 1030, 1600, 30, More, small, new Color(0.75f, 0.73f, 0.68f));
         if (!Application.isEditor && Button(660, 720, 240, "ÇIKIŞ")) Application.Quit();
     }
 
-    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş   T susturucu   1/2 silah   3 dinamit   4 kesici   F fener (F + tekerlek: ışık)";
+    static string Keys => "WASD hareket   Shift koş   Alt sessiz yürü   Ctrl eğil   " + (GameInput.shoveOnRight ? "Sağ tık / V it   Orta tık nişan" : "Sağ tık nişan   V / orta tık it") + "   R doldur   E kullan   H iyileş";
+    const string More = "1 ana silah   2 tabanca   3 dinamit   4 kesici alet (sol tık savur, sağ tık ağır vuruş)   Q değiştir   T susturucu   F fener (F + tekerlek: ışık)";
 
     void Sliders(float x, float y)
     {

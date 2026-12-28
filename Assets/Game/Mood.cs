@@ -14,17 +14,17 @@ public class Mood : MonoBehaviour
     {
         Flash = 0;
         moon = RenderSettings.sun;
-        if (moon != null) { moonPower = 0.26f; moonColor = new Color(0.58f, 0.68f, 0.92f); }
-        sky = new Color(0.058f, 0.068f, 0.088f);
-        mid = new Color(0.041f, 0.045f, 0.053f);
-        low = new Color(0.024f, 0.022f, 0.020f);
+        if (moon != null) { moonPower = 0.3f; moonColor = new Color(0.66f, 0.72f, 0.86f); }
+        sky = new Color(0.082f, 0.09f, 0.108f);
+        mid = new Color(0.06f, 0.063f, 0.069f);
+        low = new Color(0.036f, 0.033f, 0.03f);
         var v = gameObject.AddComponent<Volume>();
         v.isGlobal = true;
         v.priority = 10;
         var p = v.profile = ScriptableObject.CreateInstance<VolumeProfile>();
         var c = p.Add<ColorAdjustments>();
-        c.postExposure.Override(0.62f);
-        c.contrast.Override(19);
+        c.postExposure.Override(0.72f);
+        c.contrast.Override(16);
         c.saturation.Override(-12);
         var b = p.Add<Bloom>();
         b.threshold.Override(1.25f);

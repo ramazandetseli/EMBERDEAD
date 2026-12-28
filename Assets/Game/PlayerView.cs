@@ -105,8 +105,8 @@ public class PlayerView : MonoBehaviour
         Torch.enabled = s.lightOn && Game.State != GameState.Lost;
         float ahead = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hit, 6, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.distance : 6;
         wall = Mathf.Lerp(wall, Mathf.Lerp(0.22f, 1, ahead / 6), 1 - Mathf.Exp(-dt * 7));
-        Torch.intensity = (1 + 19 * Game.Torch * Game.Torch) * wall;
-        Torch.range = Mathf.Lerp(16, 32, Game.Torch);
+        Torch.intensity = (2 + 34 * Game.Torch * Game.Torch) * wall;
+        Torch.range = Mathf.Lerp(18, 40, Game.Torch);
         Torch.transform.localPosition = new Vector3(-0.13f, 0.19f, Mathf.Min(0.28f, Mathf.Max(0, ahead - 0.2f)));
         fill.intensity = Torch.enabled ? 0.05f + 0.16f * Game.Torch : 0.02f;
         Torch.transform.localRotation = Quaternion.Euler(-sway.y * 0.6f + 1.2f, sway.x * 0.6f + 0.6f, 0);

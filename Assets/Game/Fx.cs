@@ -35,7 +35,7 @@ public class Fx : MonoBehaviour
         ash = Make("ash", "fx_ash", 700, 0.012f, 0);
         rain = Make("rain", "fx_rain", 1400, 0, 0.045f);
         var e = ash.emission; e.enabled = true; e.rateOverTime = 55;
-        Volume(ash, new Vector3(30, 12, 30), 0.012f, 0.035f, 7, 0.35f);
+        Volume(ash, new Vector3(30, 12, 30), 0.006f, 0.017f, 7, 0.35f);
         e = rain.emission; e.enabled = true; e.rateOverTime = 620;
         Volume(rain, new Vector3(26, 1, 26), 0.008f, 0.014f, 0.9f, 0);
         var v = rain.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
@@ -137,6 +137,7 @@ public class Fx : MonoBehaviour
         var r = g.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = Bank.Mat(mat);
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (n == "ash" || n == "chips" || n == "drop" || n == "ember" || n == "spark") r.maxParticleSize = 0.011f;
         if (stretch > 0)
         {
             r.renderMode = ParticleSystemRenderMode.Stretch;
