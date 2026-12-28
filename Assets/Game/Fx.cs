@@ -341,6 +341,7 @@ public class Fx : MonoBehaviour
         casing = Time.time;
         string kind = Surface.Under(feet);
         float soft = kind == "grass" || kind == "dirt" || kind == "carpet" || kind == "water" ? 0.25f : 1;
+        if (right.sqrMagnitude > 0 && (feet - PlayerView.Cam.transform.position).sqrMagnitude > 9 && Random.value < 0.75f) return;
         Sfx.Play("casing", feet + right * 0.9f, 0.42f * soft, 11, shell ? 0.68f : 1, 0, Random.Range(0.42f, 0.6f));
     }
 

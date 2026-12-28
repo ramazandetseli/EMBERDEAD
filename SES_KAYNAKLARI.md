@@ -1,6 +1,6 @@
 # Ses kaynakları ve lisanslar
 
-`Assets/Resources/Ses` içinde 672 dosya var. 668 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Üç müzik parçası (`Muzik/`) bu proje için üretildi.
+`Assets/Resources/Ses` içinde 723 dosya var. 722 tanesi gerçek kayıtlardan hazırlandı ve kaynaklarında CC0 (kamu malı) olarak yayınlanmış. Dinamitin bip sesi (`ui_charge_beep`) JedBorseth/shooter projesinin CC0 sentezi. CC0 ticari kullanıma izin verir, isim belirtmek zorunlu değildir. Müzik (`Muzik/`) VSCO 2 Community Edition orkestra kayıtlarından (CC0) bu proje için bestelendi, düzenleme betiği `BlenderKaynak/ses/muz.py`. Replikler (`Replik/`) gerçek seslendirme kayıtları.
 
 Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kayıtları, onları CC0 olarak dağıtan GitHub depolarından aldım. Lisans bilgisi bu depoların kaynak listelerine dayanıyor. Steam'e çıkmadan önce aşağıdaki bağlantıları açıp lisansın hâlâ CC0 göründüğünü kontrol etmek iyi olur.
 
@@ -12,6 +12,8 @@ Freesound, OpenGameArt ve Kenney sayfalarına doğrudan erişemediğim için kay
 | [brandonMccoy/ZombiePlague](https://github.com/brandonMccoy/ZombiePlague) | Zombi sesleri, beden sesleri, erkek acı sesi, rüzgâr, itme, eşya | Kayıtlar Freesound CC0. Deponun kendi lisans dosyası yok, bu yüzden müziğini ve CC0 olmayan hiçbir parçasını kullanmadım |
 | [ChrisWu132/game-sfx](https://github.com/ChrisWu132/game-sfx) | Zombi iniltileri, canavar kükremesi, çığlık | Sesler CC0, kod MIT |
 | [bendyline/molen](https://github.com/bendyline/molen) | Kapılar, jeneratör, asansör motoru | Sesler CC0 (`NOTICE.md`) |
+| [sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE), Versilian Studios | Müzik için gerçek yaylı, üflemeli, davul ve piyano kayıtları | CC0 (deponun `LICENSE` dosyası) |
+| [zuujis-cc0/opengameart-kenney-sound-effect](https://github.com/zuujis-cc0/opengameart-kenney-sound-effect) | [Kenney Voiceover Pack](https://kenney.nl/assets/voiceover-pack): Nora, Eli ve June replikleri | CC0 |
 | [Free Firearm Sound Library aynası](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary), [özgün proje](https://www.kickstarter.com/projects/bjjaszcz/the-firearm-sound-library/description) | Susturuculu tabanca (gerçek .22 kayıt) | CC0 |
 
 ## Özgün kayıtlar
@@ -359,9 +361,6 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 | `Patlama/loop_fuse.ogg` | brandonMccoy/ZombiePlague: bloater/sizzle*.ogg |
 | `Zombi/horde_*.ogg` (2) | brandonMccoy/ZombiePlague: street/alert,chase,die + ChrisWu132/game-sfx: opengameart/roar, kalabalik katmani |
 | `Silah/pistol_quiet_*.wav` (8) | Free Firearm Sound Library: Master Tracks/Marvel Suppressed .22 Handgun/J*.wav+J*.wav + JedBorseth/shooter: weapons pistol mech |
-| `Muzik/win.ogg` | EMBERDEAD icin uretildi (muzik) |
-| `Muzik/lose.ogg` | EMBERDEAD icin uretildi (muzik) |
-| `Muzik/tank_music.ogg` | EMBERDEAD icin uretildi (muzik) |
 | `Silah/rifle_roll_*.ogg` (4) | JedBorseth/shooter: weapons rifle far+mid, vadi yankisi katmani |
 | `Silah/pistol_roll_*.ogg` (4) | JedBorseth/shooter: weapons pistol far+mid, vadi yankisi katmani |
 | `Silah/shotgun_roll_*.ogg` (4) | JedBorseth/shooter: weapons shotgun far+mid, vadi yankisi katmani |
@@ -374,6 +373,47 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 | `Ortam/amb_thunder_*.ogg` (4) | ChrisWu132/game-sfx: opengameart/thunder-*.mp3; bendyline/molen: audio/ambience/thunder.mp3 |
 | `Ortam/amb_wolf_*.ogg` (2) | ChrisWu132/game-sfx: freesound/wolf_howl-*.mp3 |
 | `Ortam/amb_owl_*.ogg` (3) | ChrisWu132/game-sfx: freesound/owl-*.mp3 |
+| `Muzik/cue_horde_*.ogg` (3) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/mus_horde.wav` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/mus_low.wav` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/mus_fiddle.wav` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/tank_music.wav` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_calm_*.ogg` (4) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_ciglik_*.ogg` (2) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_ciger_*.ogg` (2) | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_down.ogg` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/lose.ogg` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/win.ogg` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Muzik/cue_out.ogg` | VSCO-2-CE (Versilian, CC0) orneklerinden |
+| `Replik/vo0_reload_*.ogg` | JedBorseth/shooter: voice/reloading |
+| `Replik/vo0_medic_*.ogg` | JedBorseth/shooter: voice/hit_hard |
+| `Replik/vo0_go_*.ogg` | JedBorseth/shooter: voice/on_me |
+| `Replik/vo0_grenade_*.ogg` | JedBorseth/shooter: voice/frag_out |
+| `Replik/vo0_kill_*.ogg` | JedBorseth/shooter: voice/enemy_down |
+| `Replik/vo1_reload_*.ogg` | Kenney Voiceover Pack:Female/war_reloading |
+| `Replik/vo1_contact_*.ogg` (2) | Kenney Voiceover Pack:Female/war_get_down; Kenney Voiceover Pack:Female/war_look_out |
+| `Replik/vo1_cover_*.ogg` (2) | Kenney Voiceover Pack:Female/war_cover_me; Kenney Voiceover Pack:Female/war_watch_my_back |
+| `Replik/vo1_medic_*.ogg` | Kenney Voiceover Pack:Female/war_medic |
+| `Replik/vo1_go_*.ogg` | Kenney Voiceover Pack:Female/war_go_go_go |
+| `Replik/vo1_grenade_*.ogg` | Kenney Voiceover Pack:Female/war_fire_in_the_hole |
+| `Replik/vo1_kill_*.ogg` | Kenney Voiceover Pack:Female/war_target_destroyed |
+| `Replik/vo1_backup_*.ogg` | Kenney Voiceover Pack:Female/war_call_for_backup |
+| `Replik/vo2_reload_*.ogg` | Kenney Voiceover Pack:Male/war_reloading |
+| `Replik/vo2_contact_*.ogg` (2) | Kenney Voiceover Pack:Male/war_get_down; Kenney Voiceover Pack:Male/war_look_out |
+| `Replik/vo2_cover_*.ogg` (2) | Kenney Voiceover Pack:Male/war_cover_me; Kenney Voiceover Pack:Male/war_watch_my_back |
+| `Replik/vo2_medic_*.ogg` | Kenney Voiceover Pack:Male/war_medic |
+| `Replik/vo2_go_*.ogg` | Kenney Voiceover Pack:Male/war_go_go_go |
+| `Replik/vo2_grenade_*.ogg` | Kenney Voiceover Pack:Male/war_fire_in_the_hole |
+| `Replik/vo2_kill_*.ogg` | Kenney Voiceover Pack:Male/war_target_destroyed |
+| `Replik/vo2_backup_*.ogg` | Kenney Voiceover Pack:Male/war_call_for_backup |
+| `Replik/vo3_reload_*.ogg` | Kenney Voiceover Pack:Female/war_reloading |
+| `Replik/vo3_contact_*.ogg` (2) | Kenney Voiceover Pack:Female/war_get_down; Kenney Voiceover Pack:Female/war_look_out |
+| `Replik/vo3_cover_*.ogg` (2) | Kenney Voiceover Pack:Female/war_cover_me; Kenney Voiceover Pack:Female/war_watch_my_back |
+| `Replik/vo3_medic_*.ogg` | Kenney Voiceover Pack:Female/war_medic |
+| `Replik/vo3_go_*.ogg` | Kenney Voiceover Pack:Female/war_go_go_go |
+| `Replik/vo3_grenade_*.ogg` | Kenney Voiceover Pack:Female/war_fire_in_the_hole |
+| `Replik/vo3_kill_*.ogg` | Kenney Voiceover Pack:Female/war_target_destroyed |
+| `Replik/vo3_backup_*.ogg` | Kenney Voiceover Pack:Female/war_call_for_backup |
 
 ## Yapılan işlemler
 

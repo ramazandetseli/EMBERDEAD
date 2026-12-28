@@ -28,6 +28,7 @@ public class Sfx : MonoBehaviour
     public static System.Action<string, Vector3, float> Heard;
     public static Space3 Room = Space3.Walls;
     public static float Indoor;
+    public static string Clip = "";
     readonly Voice[] pool = new Voice[Size];
     readonly Dictionary<string, Vector2Int> last = new Dictionary<string, Vector2Int>();
     readonly Dictionary<string, float> stamp = new Dictionary<string, float>();
@@ -121,6 +122,7 @@ public class Sfx : MonoBehaviour
         var o = I.Take(priority, p);
         if (o == null) return 0;
         I.stamp[set] = Time.unscaledTime;
+        Clip = clip.name;
         o.src.Stop();
         o.id = ++counter;
         o.set = set;
@@ -143,7 +145,7 @@ public class Sfx : MonoBehaviour
         o.src.spread = world ? Mathf.Lerp(50, 8, d / 12) : 0;
         o.src.minDistance = Mathf.Max(1, range * 0.06f);
         o.src.maxDistance = range;
-        o.src.reverbZoneMix = tail || set.EndsWith("_shot") || set.EndsWith("_mid") || set.EndsWith("_far") ? 0 : world ? 1 : 0.55f;
+        o.src.reverbZoneMix = tail || bus == Bus.Music || set.EndsWith("_shot") || set.EndsWith("_mid") || set.EndsWith("_far") ? 0 : world ? 1 : 0.55f;
         o.src.transform.position = p;
         o.block = world ? Blocked(p, d) : 0;
         o.blockNow = o.block;
@@ -181,6 +183,8 @@ public class Sfx : MonoBehaviour
     public static int Play(string set, Vector3 p, float vol = 1, float range = 35, float pitch = 1, int priority = 1, float delay = 0) => Emit(set, p, true, vol, range, pitch, priority, delay, null, Bus.Effect, false, 0.18f);
 
     public static int Play2D(string set, float vol, float pitch = 1, float delay = 0) => Emit(set, Vector3.zero, false, vol, 1, pitch, 3, delay, null, Bus.Effect, false, 0.1f);
+
+    public static int Cue(string set, float vol, float delay = 0) => Emit(set, Vector3.zero, false, vol, 1, 1, 3, delay, null, Bus.Music, true, 0.05f);
 
     public static int Own(Survivor s, string set, float vol, float range = 18, float pitch = 1, float delay = 0) => s.isPlayer ? Play2D(set, vol, pitch, delay) : Play(set, s.Chest, vol, range, pitch, 1, delay);
 
@@ -277,12 +281,12 @@ public class Sfx : MonoBehaviour
         float near = Mathf.Clamp01((26 - r) / 14), far = Mathf.Clamp01((r - 38) / 20), mid = 1 - Mathf.Max(near, far);
         if (near > 0.02f)
         {
-            Emit(g + "_shot", muzzle, true, near * 0.95f, 90, 1, 2, wait, null, Bus.Effect, false, 0.1f);
-            Emit(g + "_tail_" + Room.ToString().ToLower(), muzzle, true, near * 0.5f, 90, 1, 1, wait, null, Bus.Effect, true, 0.1f);
+            Emit(g + "_shot", muzzle, true, near * 0.62f, 90, 1, 2, wait, null, Bus.Effect, false, 0.1f);
+            if (Random.value < 0.35f) Emit(g + "_tail_" + Room.ToString().ToLower(), muzzle, true, near * 0.34f, 90, 1, 1, wait, null, Bus.Effect, true, 0.1f);
         }
-        if (mid > 0.05f) Emit(g + "_mid", muzzle, true, mid, 160, 1, 2, wait, null, Bus.Effect, true, 0.1f);
-        if (far > 0.05f) Emit(g + "_far", muzzle, true, far, 320, 1, 1, wait, null, Bus.Effect, true, 0.1f);
-        if (I.farRoll <= 0 && Room != Space3.Small) { I.farRoll = 0.9f; Emit(g + "_roll", muzzle, true, 0.8f, 420, 1, 1, wait + 0.05f, null, Bus.Effect, true, 0.15f); }
+        if (mid > 0.05f) Emit(g + "_mid", muzzle, true, mid * 0.7f, 160, 1, 2, wait, null, Bus.Effect, true, 0.1f);
+        if (far > 0.05f) Emit(g + "_far", muzzle, true, far * 0.7f, 320, 1, 1, wait, null, Bus.Effect, true, 0.1f);
+        if (I.farRoll <= 0 && Room != Space3.Small) { I.farRoll = 3.5f; Emit(g + "_roll", muzzle, true, 0.8f, 420, 1, 1, wait + 0.05f, null, Bus.Effect, true, 0.15f); }
     }
 
     public static void Ui(string set)
@@ -335,6 +339,7 @@ public class Sfx : MonoBehaviour
     {
         if (I == null) return;
         I.music.Stop();
+        Score.Tank = n != null;
         var c = n == null ? null : Bank.Set(n);
         if (c == null) return;
         I.music.clip = c[0];

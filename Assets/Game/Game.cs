@@ -58,6 +58,9 @@ public class Game : MonoBehaviour
         gameObject.AddComponent<PlayerView>();
         gameObject.AddComponent<Ambience>();
         gameObject.AddComponent<Mood>();
+        gameObject.AddComponent<Score>();
+        gameObject.AddComponent<Walls>();
+        Bark.Reset();
         gameObject.AddComponent<Hud>();
         liftHome = Map.lift.position;
         Map.lift.position = liftHome + Vector3.up * 13.5f;
@@ -129,7 +132,7 @@ public class Game : MonoBehaviour
         I.director.Populate();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        Director.Say(Map.title + ", " + Map.region + ". Silahını al, kapıyı aç.");
+        Director.Say("Silahını al, kapıyı aç.");
     }
 
     public static void LeaveSafeRoom()
@@ -143,13 +146,16 @@ public class Game : MonoBehaviour
             s.usePistol = false;
             s.Equip();
         }
-        Director.Say("Madendeki asansöre ulaşın");
+        Director.Say("Madendeki asansöre ulaş.");
+        Score.Cue("cue_out", 0.8f);
+        Bark.Any("go", 1, 0.8f);
     }
 
     public static void CallElevator()
     {
         ElevatorCalled = true;
-        Director.Say("Asansör geliyor. Dayanın!");
+        Director.Say("Asansör gelene kadar dayan.");
+        Bark.Any("backup", 1, 1.5f);
         Director.Finale();
         I.motor = Sfx.Loop("loop_elevator", Map.lift.position, 0.9f, 55, Bus.Effect);
     }
@@ -177,7 +183,7 @@ public class Game : MonoBehaviour
         if (State == GameState.Won || State == GameState.Lost) return;
         State = s;
         Sfx.Music(null);
-        Sfx.Play2D(sound, 0.8f);
+        Sfx.Cue(sound, 0.9f);
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -207,7 +213,8 @@ public class Game : MonoBehaviour
         if (!Boarding)
         {
             Boarding = true;
-            Director.Say("ASANSÖR GELDİ. KAFESE GİRİN!");
+            Director.Say("Kafese gir!");
+            Bark.Any("go", 1, 0.6f);
             Sfx.Play("door_open", Map.lift.position, 1, 60, 0.85f, 3);
             Sfx.LoopLevel(motor, 0.3f);
         }

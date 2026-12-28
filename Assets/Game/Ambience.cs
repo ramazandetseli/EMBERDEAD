@@ -26,23 +26,24 @@ public class Ambience : MonoBehaviour
     void Update()
     {
         if (PlayerView.Cam == null) return;
-        float dt = Time.deltaTime, k = Sfx.Indoor;
-        Sfx.LoopLevel(wind, Mathf.Lerp(0.27f, 0.07f, k));
-        Sfx.LoopLevel(rain, Mathf.Lerp(0.3f, 0.06f, k));
-        Sfx.LoopLevel(roof, 0.36f * k);
-        Sfx.LoopLevel(inside, 0.3f * k);
-        Sfx.LoopLevel(drips, 0.1f * (1 - k));
+        float dt = Time.deltaTime, k = Sfx.Indoor, h = (1 - 0.75f * Mathf.SmoothStep(0, 1, Score.Hush)) * (Director.Danger ? 0.6f : 1), air = 0.55f + 0.8f * Mathf.PerlinNoise(Time.time * 0.05f, 4);
+        Sfx.LoopLevel(wind, Mathf.Lerp(0.2f, 0.05f, k) * h * air);
+        Sfx.LoopLevel(rain, Mathf.Lerp(0.2f, 0.05f, k) * h);
+        Sfx.LoopLevel(roof, 0.28f * k * h);
+        Sfx.LoopLevel(inside, 0.16f * k * h);
+        Sfx.LoopLevel(drips, 0.07f * (1 - k) * h);
         Lamps();
-        if ((gust -= dt) < 0) { gust = Random.Range(9f, 22f); Sfx.Play("amb_gust", Around(10, 25), 0.6f * (1 - 0.6f * k), 60); }
-        if ((creak -= dt) < 0) { creak = Random.Range(12f, 30f); Sfx.Play("amb_creak", Around(6, 20), 0.55f, 35); }
-        if ((shutter -= dt) < 0) { shutter = Random.Range(20f, 45f); Sfx.Play(Random.value < 0.5f ? "amb_shutter" : "amb_canvas", Around(12, 26), 0.5f, 45); }
+        if (Score.Hush > 0.35f) { Body(dt); return; }
+        if ((gust -= dt) < 0) { gust = Random.Range(18f, 45f); Sfx.Play("amb_gust", Around(10, 25), 0.6f * (1 - 0.6f * k), 60); }
+        if ((creak -= dt) < 0) { creak = Random.Range(20f, 60f); Sfx.Play("amb_creak", Around(6, 20), 0.55f, 35); }
+        if ((shutter -= dt) < 0) { shutter = Random.Range(35f, 90f); Sfx.Play(Random.value < 0.5f ? "amb_shutter" : "amb_canvas", Around(12, 26), 0.5f, 45); }
         if ((dogs -= dt) < 0) { dogs = Random.Range(50f, 110f); Sfx.Play("amb_dogs", Around(45, 70), 0.9f, 140); }
         if ((wolf -= dt) < 0) { wolf = Random.Range(70f, 150f); Sfx.Play("amb_wolf", Around(50, 60), 0.85f, 900, Random.Range(0.92f, 1.04f)); }
         if ((owl -= dt) < 0) { owl = Random.Range(28f, 70f); if (k < 0.5f) Sfx.Play("amb_owl", Around(25, 45), 0.6f, 260); }
         if (Game.State != GameState.Playing) return;
         if ((moan -= dt) < 0)
         {
-            moan = Random.Range(14f, 34f);
+            moan = Random.Range(22f, 60f);
             if (!Director.Danger) Sfx.Play(Random.value < 0.5f ? "z_roam" : "z_search", Around(35, 60), 0.9f, 110, Random.Range(0.78f, 0.95f));
         }
         Body(dt);
@@ -71,7 +72,7 @@ public class Ambience : MonoBehaviour
     void Body(float dt)
     {
         var p = Game.Player;
-        if (p == null || !p.Alive) return;
+        if (p == null || !p.Alive || Game.State != GameState.Playing) return;
         float tired = 1 - p.stamina;
         bool hurt = p.Total < 35 || p.life == Life.Down;
         breath -= dt;

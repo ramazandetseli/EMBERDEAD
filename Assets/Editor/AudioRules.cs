@@ -21,6 +21,17 @@ public class AudioRules : AssetPostprocessor
 
     void OnPreprocessTexture()
     {
+        if (assetPath.StartsWith("Assets/Resources/Duvar/"))
+        {
+            var d = (TextureImporter)assetImporter;
+            d.alphaIsTransparency = true;
+            d.mipmapEnabled = true;
+            d.anisoLevel = 8;
+            d.wrapMode = TextureWrapMode.Clamp;
+            d.npotScale = TextureImporterNPOTScale.None;
+            d.textureCompression = TextureImporterCompression.Uncompressed;
+            return;
+        }
         if (!assetPath.StartsWith("Assets/Resources/Ui/")) return;
         var i = (TextureImporter)assetImporter;
         i.textureType = TextureImporterType.GUI;

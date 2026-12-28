@@ -6,7 +6,8 @@ public class Mood : MonoBehaviour
 {
     public static float Flash;
     Light moon;
-    float moonPower, wait = 16, burst;
+    float moonPower, wait = 16, burst, tense, pale;
+    ColorAdjustments grade;
     Color moonColor, sky, mid, low;
     static readonly Color Bolt = new Color(0.78f, 0.86f, 1);
 
@@ -25,7 +26,12 @@ public class Mood : MonoBehaviour
         var c = p.Add<ColorAdjustments>();
         c.postExposure.Override(0.72f);
         c.contrast.Override(16);
-        c.saturation.Override(-12);
+        c.saturation.Override(-20);
+        grade = c;
+        var n = p.Add<FilmGrain>();
+        n.type.Override(FilmGrainLookup.Medium2);
+        n.intensity.Override(0.42f);
+        n.response.Override(0.92f);
         var b = p.Add<Bloom>();
         b.threshold.Override(1.25f);
         b.intensity.Override(0.42f);
@@ -33,7 +39,7 @@ public class Mood : MonoBehaviour
         var w = p.Add<WhiteBalance>();
         w.temperature.Override(5);
         var g = p.Add<Vignette>();
-        g.intensity.Override(0.33f);
+        g.intensity.Override(0.16f);
         g.smoothness.Override(0.5f);
         Light(0);
     }
@@ -42,6 +48,11 @@ public class Mood : MonoBehaviour
     {
         float dt = Time.deltaTime;
         if (dt <= 0) return;
+        var me = Game.Player;
+        tense = Mathf.MoveTowards(tense, Director.Danger ? 1 : 0, dt * (Director.Danger ? 0.8f : 0.2f));
+        pale = Mathf.MoveTowards(pale, me == null ? 0 : me.life == Life.Down || me.downs >= 2 ? 1 : Mathf.Clamp01((35 - me.Total) / 35) * 0.8f, dt * 0.7f);
+        grade.contrast.value = 16 + 11 * tense + 10 * pale;
+        grade.saturation.value = -20 - 68 * pale;
         if ((wait -= dt) <= 0) Strike();
         if (burst > 0)
         {

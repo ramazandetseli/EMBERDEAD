@@ -9,12 +9,25 @@ public class PlayerView : MonoBehaviour
     public static Vector3 MuzzlePoint, PortPoint;
     static float kick, punch, side, dip, tilt;
     Light fill;
+    struct Spring
+    {
+        public Vector3 x, v;
+        public void Tick(Vector3 to, float k, float c, float dt)
+        {
+            int n = Mathf.Max(1, Mathf.CeilToInt(dt / 0.008f));
+            float h = dt / n;
+            for (int i = 0; i < n; i++) { v += ((to - x) * k - v * c) * h; x += v * h; }
+        }
+    }
+    Spring heft, twist;
+    float foot, wasSpeed, fidget = 5, was;
+    Transform mag;
     Transform hold, gun;
     Rig arms;
     WeaponDef shown;
     float swap, lowered, runBlend, air, eyeY, wall = 1;
     Transform can;
-    Vector2 sway;
+    Vector2 sway, lagV;
     float lastYaw, lastPitch, roll;
     int watch;
 
@@ -141,11 +154,12 @@ public class PlayerView : MonoBehaviour
         if (shown != w.def)
         {
             if (gun != null) Destroy(gun.gameObject);
+            if (mag != null) Destroy(mag.gameObject);
             shown = w.def;
             gun = Bank.Make(shown.model, Cam.transform).transform;
             Layers.Set(gun.gameObject, Layers.Survivor);
             foreach (var r in gun.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
-            can = null;
+            can = mag = null;
             swap = 1;
         }
         Mute(w);
@@ -153,7 +167,10 @@ public class PlayerView : MonoBehaviour
         Vector2 d = new Vector2(Mathf.DeltaAngle(lastYaw, s.yaw), s.pitch - lastPitch) / Mathf.Max(dt, 0.001f) * 0.012f;
         lastYaw = s.yaw;
         lastPitch = s.pitch;
-        sway = Vector2.Lerp(sway, Vector2.ClampMagnitude(d * (0.7f + shown.weight * 0.6f), 7) * Mathf.Lerp(1, 0.3f, aim), dt * Mathf.Lerp(12, 7, shown.weight));
+        Inertia(s, dt, aim);
+        Vector2 want = Vector2.ClampMagnitude(d * (0.7f + shown.weight * 0.6f), 7) * Mathf.Lerp(1, 0.3f, aim);
+        lagV += ((want - sway) * Mathf.Lerp(150, 85, shown.weight) - lagV * Mathf.Lerp(17, 11.5f, shown.weight)) * Mathf.Min(dt, 0.03f);
+        sway += lagV * Mathf.Min(dt, 0.03f);
         float busy = s.healing > 0 || s.reviving > 0 ? 1 : 0;
         lowered = Mathf.MoveTowards(lowered, busy, dt * 4);
         float down = Mathf.Max(swap * swap, lowered);
@@ -163,14 +180,14 @@ public class PlayerView : MonoBehaviour
         runBlend = Mathf.SmoothStep(0, 1, s.sprint);
         float hip = 1 - aim, move = sp * Mathf.Lerp(1, 0.12f, aim), breath = (1 + (1 - s.stamina) * 2.5f) * Mathf.Lerp(1, 0.2f, aim), jolt = w.jolt * w.jolt;
         Vector3 at = Vector3.Lerp(shown.view, new Vector3(0, -shown.sightY, shown.sightZ), aim);
-        at += new Vector3(-sideways * 0.012f, beat * 0.008f, 0) * (move * (1 + runBlend * 0.7f) * (0.4f + Game.Bob * 1.2f));
+        at += new Vector3(-sideways * 0.006f, beat * 0.003f, 0) * (move * (1 + runBlend * 0.7f) * (0.4f + Game.Bob * 1.2f)) + heft.x * Mathf.Lerp(1, 0.25f, aim);
         at += (shown == WeaponDef.Pistol ? new Vector3(-0.02f, -0.012f, -0.03f) : new Vector3(-0.05f, 0.012f, 0.02f)) * runBlend;
         at += new Vector3(0, -0.035f * Mathf.Min(dip, 1) - 0.012f * jolt, 0.012f * jolt);
         if (s.Airborne) at.y += 0.012f;
-        at += new Vector3(-sway.x * 0.0035f, sway.y * 0.0035f + Mathf.Sin(t * 1.4f) * 0.0024f * breath, -kick * Mathf.Lerp(0.013f, 0.009f, aim) + push * 0.2f);
-        at += new Vector3(-0.03f * rl - push * 0.07f, -0.05f * rl - down * 0.34f + kick * 0.0015f * hip, -0.02f * rl);
+        at += new Vector3(-sway.x * 0.0035f, sway.y * 0.0035f + (Mathf.PerlinNoise(t * 0.42f, 2) - 0.5f + 0.35f * Mathf.Sin(t * 1.25f + Mathf.PerlinNoise(t * 0.2f, 5) * 4)) * 0.0052f * breath, -kick * Mathf.Lerp(0.013f, 0.009f, aim) + push * 0.2f);
+        at += new Vector3(-0.055f * rl - push * 0.07f, 0.045f * rl - down * 0.34f + kick * 0.0015f * hip, 0.05f * rl);
         if (s.crouching) at += new Vector3(-0.02f, 0.012f, 0) * hip;
-        Quaternion g = Quaternion.Euler(-kick * Mathf.Lerp(1.35f, 0.3f, aim) + rl * -13 + down * 42 + sway.y * 0.7f + runBlend * (shown == WeaponDef.Pistol ? 16 : 7) + beat * move * 0.5f - jolt * 3.5f, -sway.x * 0.8f + rl * -9 - push * 32 - runBlend * (shown == WeaponDef.Pistol ? 14 : 36) + tilt * 0.5f * hip, rl * 17 + sway.x * 0.9f * hip + push * 20 + runBlend * 14 - sideways * move * 1.1f + tilt * hip + jolt * 3);
+        Quaternion g = Quaternion.Euler(-kick * Mathf.Lerp(1.35f, 0.3f, aim) + rl * -13 + down * 42 + sway.y * 0.7f + runBlend * (shown == WeaponDef.Pistol ? 16 : 7) + beat * move * 0.5f - jolt * 3.5f, -sway.x * 0.8f + rl * (shown.perShell ? -9 : 6) - push * 32 - runBlend * (shown == WeaponDef.Pistol ? 14 : 36) + tilt * 0.5f * hip, rl * (shown.perShell ? 17 : -30) + sway.x * 0.9f * hip + push * 20 + runBlend * 14 - sideways * move * 1.1f + tilt * hip + jolt * 3);
         if (shown.blade)
         {
             float bob = move * (0.4f + Game.Bob * 1.2f);
@@ -179,6 +196,7 @@ public class PlayerView : MonoBehaviour
             g = Quaternion.Euler(-56 + down * 40 + sway.y + beat * bob * 0.8f, -24 - sway.x * 0.9f, 6 - sideways * bob * 1.4f + runBlend * 22);
             if (w.swing >= 0) Slash(w, ref at, ref g);
         }
+        g *= Quaternion.Euler(twist.x * Mathf.Lerp(1, 0.3f, aim) + new Vector3((Mathf.PerlinNoise(t * 0.36f, 9) - 0.5f) * 1.6f, (Mathf.PerlinNoise(t * 0.31f, 13) - 0.5f) * 1.9f, 0) * (breath * hip));
         Vector3 neck = arms.Bind(B.neck_01);
         Vector3 off = -neck + new Vector3(0, -0.055f, 0.0f);
         hold.localPosition = off;
@@ -198,9 +216,10 @@ public class PlayerView : MonoBehaviour
         Vector3 lg = shown.gripL;
         if (rl > 0.01f)
         {
-            float k = shown.perShell ? Mathf.Sin(w.reloading / shown.reload * Mathf.PI) : Mathf.Sin((1 - w.reloading / shown.reload) * Mathf.PI);
-            lg = Vector3.Lerp(lg, new Vector3(-0.03f, -0.13f - 0.13f * k, 0.04f), rl);
+            if (shown.perShell) lg = Vector3.Lerp(lg, new Vector3(-0.03f, -0.13f - 0.13f * Mathf.Sin(w.reloading / shown.reload * Mathf.PI), 0.04f), rl);
+            else lg = MagHand(1 - w.reloading / shown.reload, lg, w.dry);
         }
+        Mag(w, origin, g, lg);
         lg.z -= Survivor.Pump(w);
         if (push > 0) lg += new Vector3(-0.08f, 0.02f, 0.1f) * push;
         arms.Grip(true, origin + g * lg, g * (pis ? new Vector3(0.3f, 0.12f, 0.9f) : new Vector3(0.38f, 0.16f, 0.9f)), g * (pis ? new Vector3(0.1f, 1, 0.1f) : new Vector3(-0.85f, 0.4f, 0.2f)), new Vector3(-0.75f, -1, 0), 1);
@@ -208,6 +227,79 @@ public class PlayerView : MonoBehaviour
         bool vis = lowered < 0.95f;
         if (gun.gameObject.activeSelf != vis) gun.gameObject.SetActive(vis);
         if (hold.gameObject.activeSelf != vis) hold.gameObject.SetActive(vis);
+    }
+
+    void Inertia(Survivor s, float dt, float aim)
+    {
+        float half = Mathf.Floor(s.Gait * 2), run = Mathf.InverseLerp(1, 5, s.speed), k = (0.35f + Game.Bob * 1.3f) * Mathf.Lerp(0.8f, 1.25f, shown.weight);
+        if (half != foot && s.speed > 0.7f && !s.Airborne)
+        {
+            float hard = Mathf.Lerp(0.35f, 1, run) * Random.Range(0.7f, 1.25f) * k, side = half > 0 ? 1 : -1;
+            heft.v += new Vector3(side * 0.05f * Random.Range(0.6f, 1.3f), -0.16f, Random.Range(-0.03f, 0.02f)) * hard;
+            twist.v += new Vector3(Random.Range(9f, 17f), side * Random.Range(3f, 10f), side * -Random.Range(7f, 15f)) * hard;
+        }
+        foot = half;
+        float push = (s.speed - wasSpeed) / Mathf.Max(dt, 0.001f);
+        wasSpeed = s.speed;
+        heft.v += new Vector3(0, 0, Mathf.Clamp(-push, -14, 14) * 0.012f * k) * Mathf.Min(1, dt * 60);
+        if (s.ActiveJolt > was + 0.2f)
+        {
+            heft.v += new Vector3(Random.Range(-0.04f, 0.02f), -0.13f, 0.06f);
+            twist.v += new Vector3(Random.Range(20f, 34f), Random.Range(-14f, 6f), Random.Range(12f, 30f));
+        }
+        was = s.ActiveJolt;
+        if ((fidget -= dt) < 0)
+        {
+            fidget = Random.Range(3.5f, 9f);
+            if (s.speed < 0.3f && aim < 0.1f && !Director.Danger) { heft.v += new Vector3(Random.Range(-0.05f, 0.05f), Random.Range(-0.07f, 0.03f), 0); twist.v += Random.insideUnitSphere * 26; }
+        }
+        heft.Tick(Vector3.zero, Mathf.Lerp(130, 80, shown.weight), Mathf.Lerp(13, 9.5f, shown.weight), dt);
+        twist.Tick(Vector3.zero, Mathf.Lerp(120, 75, shown.weight), Mathf.Lerp(12, 9, shown.weight), dt);
+    }
+
+    static Vector3 Path(float k, float[] at, Vector3[] p)
+    {
+        for (int i = 1; i < at.Length; i++)
+        {
+            if (k > at[i]) continue;
+            float t = Mathf.InverseLerp(at[i - 1], at[i], k), e = t * t * (3 - 2 * t);
+            Vector3 q = Vector3.Lerp(p[i - 1], p[i], e);
+            q.x -= Mathf.Sin(e * Mathf.PI) * 0.035f * Mathf.Min(1, (p[i] - p[i - 1]).magnitude * 6);
+            return q;
+        }
+        return p[p.Length - 1];
+    }
+
+    Vector3 MagHand(float k, Vector3 rest, bool dry)
+    {
+        bool pis = shown == WeaponDef.Pistol;
+        float a = shown.cues[0].at, b = shown.cues[1].at, c = shown.cues[2].at, d = shown.cues[3].at;
+        Vector3 well = pis ? new Vector3(-0.012f, -0.12f, -0.055f) : new Vector3(-0.01f, -0.13f, 0.075f), belt = new Vector3(-0.16f, -0.36f, -0.05f), bolt = pis ? new Vector3(-0.02f, 0.028f, -0.02f) : new Vector3(-0.035f, 0.02f, 0.03f);
+        return Path(k, new[] { 0, a * 0.8f, a, b, c - 0.07f, c, d - 0.03f, d + 0.03f, 1 }, new[] { rest, well, well + Vector3.down * 0.05f, belt, well + Vector3.down * 0.07f, well + Vector3.up * 0.012f, dry ? bolt : well + new Vector3(-0.03f, -0.02f, 0), dry ? bolt + Vector3.back * 0.05f : rest, rest });
+    }
+
+    void Mag(Weapon w, Vector3 origin, Quaternion g, Vector3 lg)
+    {
+        bool on = w.reloading > 0 && !shown.perShell;
+        float k = on ? 1 - w.reloading / shown.reload : 0;
+        on &= k > shown.cues[0].at && k < shown.cues[2].at;
+        if (mag == null)
+        {
+            if (!on) return;
+            var o = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(o.GetComponent<Collider>());
+            mag = o.transform;
+            mag.SetParent(Cam.transform, false);
+            mag.localScale = shown == WeaponDef.Pistol ? new Vector3(0.018f, 0.1f, 0.028f) : new Vector3(0.02f, 0.15f, 0.052f);
+            o.layer = Layers.Survivor;
+            var r = o.GetComponent<MeshRenderer>();
+            r.sharedMaterial = gun.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+        if (mag.gameObject.activeSelf != on) mag.gameObject.SetActive(on);
+        if (!on) return;
+        mag.localPosition = gun.localPosition + g * (lg + new Vector3(0.006f, 0.035f, 0.004f));
+        mag.localRotation = g * Quaternion.Euler(shown == WeaponDef.Pistol ? 12 : 8, 0, 0);
     }
 
     static void Slash(Weapon w, ref Vector3 at, ref Quaternion g)

@@ -57,15 +57,15 @@ public static class Steps
     {
         string kind = Surface.Under(at);
         float run = Mathf.InverseLerp(1, 4.8f, speed);
-        float vol = (crouch ? 0.32f : Mathf.Lerp(0.52f, 1, run)) * (mine ? 0.8f : 0.85f);
+        float vol = (crouch ? 0.32f : Mathf.Lerp(0.52f, 1, run)) * (mine ? 0.56f : 0.75f) * Random.Range(0.72f, 1.08f);
         float range = crouch ? 7 : Mathf.Lerp(12, 34, run);
         float pitch = Mathf.Lerp(0.97f, 1.05f, run) / Mathf.Lerp(1, 1.45f, weight - 1);
         Say(Surface.Step(kind), at, vol, range, pitch, mine);
         if (kind == "asphalt") Say("step_gravel", at, vol * 0.28f, range * 0.7f, 1.12f, mine);
         if (kind == "dirt") Say("step_grass", at, vol * 0.45f, range * 0.7f, 0.95f, mine);
         if (!mine) return;
-        Sfx.Play2D("step_cloth", Mathf.Lerp(0.08f, 0.34f, run));
-        if (speed > 2.6f) Sfx.Play2D("step_gear", Mathf.Lerp(0.05f, 0.3f, run));
+        if (Random.value < 0.3f + 0.4f * run) Sfx.Play2D("step_cloth", Random.Range(0.4f, 1) * Mathf.Lerp(0.07f, 0.26f, run));
+        if (speed > 2.6f && Random.value < 0.35f) Sfx.Play2D("step_gear", Random.Range(0.4f, 1) * Mathf.Lerp(0.05f, 0.24f, run));
     }
 
     static void Say(string set, Vector3 at, float vol, float range, float pitch, bool mine)

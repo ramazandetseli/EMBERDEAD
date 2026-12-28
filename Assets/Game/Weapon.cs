@@ -118,6 +118,7 @@ public class Weapon
         dry = ammo == 0;
         reloading = def.reload;
         cue = 0;
+        if (Director.Danger && !s.isPlayer) Bark.Say(s, "reload", 0.5f);
         Sfx.Own(s, def.perShell ? "pouch_rifle" : "inspect_" + def.audio, 0.4f, 10);
     }
 

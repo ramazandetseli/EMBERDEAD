@@ -52,6 +52,7 @@ public class Survivor : MonoBehaviour
     public Vector3 AimRight => Quaternion.Euler(pitch, yaw, 0) * Vector3.right;
     public bool Airborne => airT > 0.11f;
     public float Gait => rig.phase;
+    public float ActiveJolt => Active.jolt;
     public Stance Stance => new Stance { speed = speed, unsteady = unsteady, heat = Active.heat, stamina = stamina, aim = aimT, crouch = crouching, air = Airborne, down = life == Life.Down };
     public string Name => Names[id];
     public Color Tint => Tints[id];
@@ -340,7 +341,7 @@ public class Survivor : MonoBehaviour
             reviving += dt;
             mate.reviver = this;
             mate.revived = reviving / 4f;
-            if (reviving >= 4) { mate.GetUp(); reviving = 0; mate.reviver = null; Director.Say(Name + ", " + mate.Name + " adlı arkadaşını kaldırdı"); }
+            if (reviving >= 4) { mate.GetUp(); reviving = 0; mate.reviver = null; Bark.Say(this, "go", 0.7f); }
         }
         else
         {
@@ -379,6 +380,7 @@ public class Survivor : MonoBehaviour
     void Throw()
     {
         dynamite--;
+        Bark.Say(this, "grenade", 1);
         Sfx.Own(this, "pin", 0.7f, 12);
         Sfx.Own(this, "swing", 0.5f, 12, 1, 0.1f);
         Dynamite.Throw(Eye + AimDir * 0.5f, AimDir * 13 + Vector3.up * 3.2f, this);
@@ -393,7 +395,7 @@ public class Survivor : MonoBehaviour
     public void Hurt(float dmg, Vector3 from)
     {
         if (life == Life.Dead || Game.State != GameState.Playing) return;
-        dmg *= isPlayer ? 0.85f : 0.55f;
+        dmg *= isPlayer ? 1 : 0.75f;
         lastHurt = Time.time;
         hurtFlash = Mathf.Min(1, hurtFlash + 0.25f + dmg * 0.02f);
         hurtFrom = from;
@@ -407,7 +409,7 @@ public class Survivor : MonoBehaviour
         float t = Mathf.Min(temp, dmg);
         temp -= t;
         hp -= dmg - t;
-        if (hp > 0) return;
+        if (hp > 0) { if (Total < 35) Bark.Say(this, "medic", 0.5f); return; }
         if (downs >= 2) { Die(); return; }
         life = Life.Down;
         downs++;
@@ -420,7 +422,9 @@ public class Survivor : MonoBehaviour
         pistol.reloading = 0;
         if (primary != null) primary.reloading = primary.pump = 0;
         Sfx.Own(this, "body_fall", 0.8f, 24);
-        Director.Say(Name + " yere düştü!");
+        Score.Cue("cue_down", isPlayer ? 0.9f : 0.6f);
+        Bark.Say(this, "medic", 1);
+        Bark.Any("cover", 0.7f, 2.4f);
     }
 
     void Pain(float dmg)
@@ -449,7 +453,6 @@ public class Survivor : MonoBehaviour
         if (torch != null) torch.enabled = false;
         foreach (var o in All) if (o.reviver == this) o.reviver = null;
         if (isPlayer) foreach (var r in model.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-        Director.Say(Name + " öldü");
         Game.CheckLost();
     }
 

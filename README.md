@@ -24,6 +24,9 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 - `Director.cs`: sürü ve gerilim yönetimi
 - `Weapon.cs`: silah değerleri, şarjör adımları, ateş
 - `Blade.cs`: bıçak, pala, katana, balta savurma ve isabet
+- `Score.cs`: tehlikeye göre müzik katmanları, dövüş sonrası sessizlik
+- `Bark.cs`: arkadaş replikleri ve altyazı
+- `Walls.cs`: duvar yazıları
 - `Mood.cs`: renk, karanlık, şimşek ve gök gürültüsü
 - `Handling.cs`: harekete göre saçılma, tepme, nişan salınımı
 - `Senses.cs`: silah sesi, adım ve görüşün zombilere ulaşması
@@ -44,6 +47,6 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 Modellerin `.blend` dosyaları ve üretim betikleri `BlenderKaynak` klasöründe.
 
 - İnsan gövdeleri, kıyafetler, saçlar ve ten dokuları: MakeHuman sistem varlıkları. MakeHuman bunları 2020'den beri CC0 olarak yayınlıyor. Kullandığım 2016 tarihli kopyanın içindeki etiketlerde eski lisans (AGPL3) yazıyor.
-- Yazı tipi: Poppins, SIL Open Font License 1.1
-- Sesler: gerçek kayıtlar, CC0. Tam liste `SES_KAYNAKLARI.md` dosyasında. Üç müzik parçası bu proje için üretildi.
+- Yazı tipleri: Barlow Condensed ve Caveat Brush (SIL Open Font License 1.1). Başlık ve duvar yazıları resim olarak çizildi: Big Shoulders Stencil, Gochi Hand, Nothing You Could Do (OFL 1.1) ve Permanent Marker (Apache 2.0). Poppins (OFL 1.1) yedek yazı tipi.
+- Sesler: gerçek kayıtlar, CC0. Tam liste `SES_KAYNAKLARI.md` dosyasında. Müzik, CC0 orkestra kayıtlarından bu proje için bestelendi.
 - Geri kalan modeller ve dokular bu proje için üretildi.

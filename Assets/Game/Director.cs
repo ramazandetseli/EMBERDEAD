@@ -11,10 +11,10 @@ public class Director : MonoBehaviour
     public static float MessageTime;
     readonly float[] stress = new float[4];
     readonly Queue<Kind> queue = new Queue<Kind>();
-    float hordeTimer = 60, specialTimer = 40, relax, spawnT, dangerT;
+    float hordeTimer = 48, specialTimer = 40, relax, spawnT, dangerT;
     bool tankDone, finale;
     int next, finaleTanks;
-    const int Cap = 30;
+    const int Cap = 34;
 
     void Awake()
     {
@@ -24,7 +24,7 @@ public class Director : MonoBehaviour
         MessageTime = 0;
     }
 
-    public static void Say(string s) { Message = s; MessageTime = 4; }
+    public static void Say(string s) { Message = s; MessageTime = 5; }
 
     public static void Stress(Survivor s, float dmg)
     {
@@ -38,12 +38,21 @@ public class Director : MonoBehaviour
 
     public static void Noise(Vector3 at, float loud, Survivor by) => Senses.Noise(at, loud, by);
 
-    public static void Horde(int n, string text)
+    public static void Horde(int n)
     {
         if (I == null) return;
         for (int i = 0; i < n; i++) I.queue.Enqueue(Mix(0.32f));
-        Sfx.Play2D("horde", 0.85f);
-        if (text != null) Say(text);
+        Score.Cue("cue_horde", I.finale ? 0.55f : 0.95f);
+        Sfx.Play("horde", Behind(34), 0.9f, 160, 1, 2, 1.1f);
+        Bark.Any("contact", 0.9f, 2.6f);
+        I.spawnT = Mathf.Max(I.spawnT, 2.2f);
+    }
+
+    static Vector3 Behind(float d)
+    {
+        if (Game.Player == null) return Vector3.zero;
+        var path = Game.Map.path;
+        return Along(path, Mathf.Max(0, Progress(Game.Player.Position) * Length(path) - d)) + Vector3.up * 2;
     }
 
     static Kind Mix(float rare)
@@ -64,7 +73,7 @@ public class Director : MonoBehaviour
     {
         var path = Game.Map.path;
         float total = Length(path);
-        for (float d = 58; d < total - 6; d += Random.Range(4.6f, 7.6f))
+        for (float d = 58; d < total - 6; d += Random.Range(4, 6.6f))
         {
             Vector3 p = Along(path, d);
             int n = Random.value < 0.25f ? 3 : 1;
@@ -86,6 +95,7 @@ public class Director : MonoBehaviour
     {
         float dt = Time.deltaTime;
         MessageTime -= dt;
+        Bark.Tick();
         Shake = Mathf.MoveTowards(Shake, 0, dt * 1.6f);
         if (Game.State != GameState.Playing || !Game.LeftSafeRoom) return;
         float peak = 0;
@@ -99,7 +109,7 @@ public class Director : MonoBehaviour
         for (int i = 0; i < 4; i++) { stress[i] = Mathf.MoveTowards(stress[i], 0, dt * 0.035f); peak = Mathf.Max(peak, stress[i]); }
         dangerT = awake > 2 ? 3 : dangerT - dt;
         Danger = dangerT > 0;
-        if (peak > 0.85f && relax <= 0 && !finale) { relax = Random.Range(28f, 42f); queue.Clear(); }
+        if (peak > 0.85f && relax <= 0 && !finale) { relax = Random.Range(30f, 45f); queue.Clear(); }
         relax -= dt;
 
         if (relax <= 0)
@@ -109,8 +119,8 @@ public class Director : MonoBehaviour
         }
         if (hordeTimer <= 0)
         {
-            hordeTimer = finale ? Random.Range(20f, 27f) : Random.Range(80f, 120f);
-            Horde(finale ? 14 : Random.Range(17, 23), finale ? null : "Bir sürü geliyor!");
+            hordeTimer = finale ? Random.Range(15f, 21f) : Random.Range(75f, 125f);
+            Horde(finale ? 20 : Random.Range(22, 31));
         }
         if (specialTimer <= 0)
         {
@@ -122,7 +132,7 @@ public class Director : MonoBehaviour
         if (finale && finaleTanks == 0 && Game.ElevatorTime < 45) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
 
         spawnT -= dt;
-        if (queue.Count > 0 && spawnT <= 0 && Alive() < (finale ? 27 : Cap))
+        if (queue.Count > 0 && spawnT <= 0 && Alive() < (finale ? 32 : Cap))
         {
             spawnT = finale ? 0.28f : 0.35f;
             if (FindSpot(out var p, queue.Peek() == Kind.Kazici ? 26 : 15))
@@ -130,7 +140,9 @@ public class Director : MonoBehaviour
                 var k = queue.Dequeue();
                 var z = Zombie.Spawn(k, p, Random.Range(0, 360), k != Kind.Ciglik);
                 if (k == Kind.Ciglik) { z.hunter = true; z.Hunt(null, false); }
-                if (k == Kind.Kazici) { Say("KAZICI GELİYOR!"); Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
+                if (k == Kind.Ciglik) Score.Cue("cue_ciglik", 0.7f);
+                if (k == Kind.Ciger) Score.Cue("cue_ciger", 0.7f);
+                if (k == Kind.Kazici) { Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
             }
         }
     }
@@ -152,6 +164,7 @@ public class Director : MonoBehaviour
             var s = up[Random.Range(0, up.Count)];
             float a = Random.Range(0, Mathf.PI * 2), r = Random.Range(min, min + 24);
             Vector3 p = s.Position + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+            if (!finale && Random.value < 0.7f) p = Behind(r) + new Vector3(Random.Range(-13f, 13f), 0, 0);
             if (!NavMesh.SamplePosition(p, out var h, 4, NavMesh.AllAreas) || !Connected(h.position)) continue;
             bool seen = false;
             foreach (var o in up)
