@@ -38,6 +38,7 @@ public class Zombie : MonoBehaviour
     float twitch;
     Transform held;
     Hook hook;
+    public Rig Bones => rig;
     public bool Holding => hook != null && hook.Taut;
     public Vector3 Grip => rig.World(B.hand_r) + model.transform.rotation * rig.acc[(int)B.hand_r] * new Vector3(0, -0.07f, 0.03f);
     Transform helmet;

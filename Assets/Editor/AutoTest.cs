@@ -26,7 +26,7 @@ public static class AutoTest
         if (Eat("Test/yenile")) { AssetDatabase.Refresh(); return; }
         if (Eat("Test/kur")) { Setup.Build(); return; }
         if (Eat("Test/dur")) { EditorApplication.isPlaying = false; return; }
-        if (EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("Test/basla")) return;
+        if (EditorApplication.isPlaying || EditorApplication.isCompiling || !File.Exists("Test/basla") && !File.Exists("Test/gosteri")) return;
         EditorSceneManager.OpenScene("Assets/Scenes/HarlowCreek.unity");
         EditorApplication.isPlaying = true;
     }

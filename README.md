@@ -43,7 +43,7 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 - `Instancer.cs`: ağaç ve çimlerin GPU instancing ile çizimi
 - `Fx.cs`: parçacıklar, izler, patlama
 - `Editor/Setup.cs`: projeyi kuran betik
-- `Pilot.cs`, `Editor/AutoTest.cs`: otomatik test, oyuna girmez
+- `Pilot.cs`, `Gosteri.cs`, `Editor/AutoTest.cs`: otomatik test, oyuna girmez
 
 ## Kaynaklar
 

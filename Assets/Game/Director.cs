@@ -107,6 +107,9 @@ public class Director : MonoBehaviour
         MessageTime -= dt;
         Bark.Tick();
         Shake = Mathf.MoveTowards(Shake, 0, dt * 1.6f);
+#if UNITY_EDITOR
+        if (Gosteri.On != null) return;
+#endif
         if (Game.State != GameState.Playing || !Game.LeftSafeRoom) return;
         float peak = 0;
         int awake = 0;

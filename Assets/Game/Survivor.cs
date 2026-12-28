@@ -123,7 +123,8 @@ public class Survivor : MonoBehaviour
             return;
         }
 #if UNITY_EDITOR
-        if (isPlayer && Pilot.Drive(this, ref cmd, dt)) { }
+        if (isPlayer && Gosteri.On != null) Gosteri.On.Drive(ref cmd);
+        else if (isPlayer && Pilot.Drive(this, ref cmd, dt)) { }
         else
 #endif
         if (isPlayer) GameInput.Read(ref cmd);
