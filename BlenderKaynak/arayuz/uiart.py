@@ -51,9 +51,9 @@ def drip(a,n,l):
 def spray(n,w,h,items,col,dr=9,L=130):
     a=ink(w,h,items);a=np.maximum(cv2.GaussianBlur(a,(0,0),2.6)*1.1,0).clip(0,1);a=drip(a,dr,L);m=cv2.GaussianBlur(a,(0,0),13);sp=(R.random((h,w))<m*.05)*R.uniform(.3,.9,(h,w));sp=cv2.GaussianBlur(sp.astype('f4'),(0,0),.8)*1.6;a=np.maximum(a*(.86+.1*noise(h,w,30,30,3)),sp)*ss(2.3,1.3,noise(h,w,26,20,4));save(W+n+'.png',np.ones((h,w,3))*col,a*.94)
 def marker(n,w,h,items,col=(.05,.05,.07)):
-    a=ink(w,h,items);a=cv2.GaussianBlur(a,(0,0),.9)*(.8+.12*noise(h,w,60,8,3)).clip(.45,1);save(W+n+'.png',np.ones((h,w,3))*col,a*.92)
+    a=ink(w,h,items);a=cv2.GaussianBlur(a,(0,0),.9)*(.8+.12*noise(h,w,60,8,3)).clip(.45,1);save(W+n+'.png',np.ones((h,w,3))*col,a*1.0)
 CB='CaveatBrush-Regular.ttf';PM='PermanentMarker-Regular.ttf';NY='NothingYouCouldDo.ttf';GH='GochiHand-Regular.ttf'
-spray('asansor',1024,512,[('MINE ELEVATOR',PM,112,(512,120),2),('STILL WORKS',PM,124,(500,262),-1),('--->',PM,150,(530,400),1)],(.62,.05,.03))
+spray('asansor',1024,512,[('MINE ELEVATOR',PM,112,(512,120),2),('STILL WORKS',PM,124,(500,262),-1),('--->',PM,150,(530,400),1)],(.84,.82,.75))
 marker('notlar',1024,768,[('Mom, we waited 3 days.\nGone to aunt Ruth\nin Elkins.  Dale + kids',CB,64,(330,140),3),('6 of us left\n4 of us left\n2',PM,50,(800,170),-4),('they come when\nthe guns come',GH,66,(250,395),-3),('DON\'T OPEN IT FOR HIM\nhe isn\'t Tom anymore',PM,46,(730,500),2),('IIII  IIII  II',PM,64,(230,620),1),('ha ha. nobody\'s coming',NY,48,(730,640),-5)])
 spray('gunah',1024,420,[('HARLOW COAL',PM,120,(512,120),-2),('DID THIS',PM,150,(505,285),1)],(.07,.07,.075),12,110)
 spray('yakit',800,520,[('NO GAS',PM,120,(400,100),2),('NO FOOD',PM,120,(390,240),-1),('NO DOCTOR',PM,108,(400,385),2)],(.78,.76,.70),8,90)

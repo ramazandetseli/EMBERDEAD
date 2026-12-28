@@ -6,7 +6,7 @@ public class Walls : MonoBehaviour
     static Note N(string pic, float x, float y, float z, float dx, float dz, float wide, float turn = 0) => new Note { pic = pic, from = new Vector3(x, y, z), dir = new Vector3(dx, 0, dz), wide = wide, turn = turn };
     static readonly Note[] All =
     {
-        N("asansor", 12, 1.75f, 4.1f, -1, 0, 2.9f, 1), N("notlar", 12, 1.65f, 4, 0, -1, 2.5f, -1), N("kayip", 13.5f, 1.65f, 7.35f, 1, 0, 0.4f, 3), N("yakit", 0, 1.95f, 8, -1, 0, 1.5f, -2),
+        N("asansor", 12, 1.75f, 4.1f, -1, 0, 2.9f, 1), N("notlar", 12, 1.7f, 4, 0, -1, 2.9f, -1), N("kayip", 13.5f, 1.65f, 7.35f, 1, 0, 0.4f, 3), N("yakit", 0, 1.95f, 8, -1, 0, 1.5f, -2),
         N("duman", 0, 1.9f, 30, 1, 0, 1.55f, 2), N("oku", 0, 1.75f, 73, -1, 0, 0.95f), N("kayip", -14, 1.6f, 37, 1, 0, 0.38f, -4), N("gunah", -24, 1.7f, 97, 0, -1, 2.7f), N("kayip", 0, 1.7f, 101, -1, 0, 0.36f, 2)
     };
 

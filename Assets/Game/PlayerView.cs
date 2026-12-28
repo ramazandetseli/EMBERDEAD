@@ -25,7 +25,7 @@ public class PlayerView : MonoBehaviour
     Transform hold, gun;
     Rig arms;
     WeaponDef shown;
-    float swap, lowered, runBlend, air, eyeY, wall = 1;
+    float swap, lowered, runBlend, air, eyeY, wall = 1, near = 1;
     Transform can;
     Vector2 sway, lagV;
     float lastYaw, lastPitch, roll;
@@ -117,8 +117,10 @@ public class PlayerView : MonoBehaviour
         GameInput.zoom = Mathf.Lerp(1, Mathf.Tan(s.Active.def.aimFov * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(Game.Fov * 0.5f * Mathf.Deg2Rad), aim);
         Torch.enabled = s.lightOn && Game.State != GameState.Lost;
         float ahead = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hit, 6, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.distance : 6;
+        float body = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hz, 6, 1 << Layers.Body, QueryTriggerInteraction.Collide) ? hz.distance : 6;
+        near = Mathf.Lerp(near, Mathf.Lerp(0.16f, 1, body / 6), 1 - Mathf.Exp(-dt * 6));
         wall = Mathf.Lerp(wall, Mathf.Lerp(0.22f, 1, ahead / 6), 1 - Mathf.Exp(-dt * 7));
-        Torch.intensity = (2 + 34 * Game.Torch * Game.Torch) * wall;
+        Torch.intensity = (3 + 66 * Game.Torch * Game.Torch) * wall * near;
         Torch.range = Mathf.Lerp(18, 40, Game.Torch);
         Torch.transform.localPosition = new Vector3(-0.13f, 0.19f, Mathf.Min(0.28f, Mathf.Max(0, ahead - 0.2f)));
         fill.intensity = Torch.enabled ? 0.05f + 0.16f * Game.Torch : 0.02f;
@@ -293,13 +295,26 @@ public class PlayerView : MonoBehaviour
             mag.localScale = shown == WeaponDef.Pistol ? new Vector3(0.018f, 0.1f, 0.028f) : new Vector3(0.02f, 0.15f, 0.052f);
             o.layer = Layers.Survivor;
             var r = o.GetComponent<MeshRenderer>();
-            r.sharedMaterial = gun.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            r.sharedMaterial = Dark();
             r.shadowCastingMode = ShadowCastingMode.Off;
         }
         if (mag.gameObject.activeSelf != on) mag.gameObject.SetActive(on);
         if (!on) return;
         mag.localPosition = gun.localPosition + g * (lg + new Vector3(0.006f, 0.035f, 0.004f));
         mag.localRotation = g * Quaternion.Euler(shown == WeaponDef.Pistol ? 12 : 8, 0, 0);
+    }
+
+    Material Dark()
+    {
+        Material any = null;
+        foreach (var r in gun.GetComponentsInChildren<MeshRenderer>())
+            foreach (var m in r.sharedMaterials)
+            {
+                if (m == null) continue;
+                if (m.name.StartsWith("rubber") || m.name.StartsWith("paintmetal_2")) return m;
+                if (any == null && !m.name.StartsWith("lamp")) any = m;
+            }
+        return any;
     }
 
     static void Slash(Weapon w, ref Vector3 at, ref Quaternion g)
