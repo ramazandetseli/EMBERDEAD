@@ -48,7 +48,7 @@ public class Fx : MonoBehaviour
         e = rain.emission; e.enabled = true; e.rateOverTime = 620;
         Volume(rain, new Vector3(26, 1, 26), 0.006f, 0.011f, 0.9f, 0);
         var rm = rain.main;
-        rm.startColor = new Color(1, 1, 1, 0.34f);
+        rm.startColor = new Color(1, 1, 1, 0.2f);
         rain.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.1f;
         var v = rain.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
         v.x = new ParticleSystem.MinMaxCurve(0.8f); v.y = new ParticleSystem.MinMaxCurve(-15); v.z = new ParticleSystem.MinMaxCurve(0.5f);
@@ -223,11 +223,11 @@ public class Fx : MonoBehaviour
 
     public static void Muzzle(Vector3 at, Vector3 dir, bool mine, bool quiet)
     {
-        if (quiet) { for (int i = 0; i < 3; i++) Emit(I.smoke, at + dir * 0.15f, dir * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 0.2f, 0.25f, 0.6f, new Color(0.5f, 0.5f, 0.52f, 0.1f)); return; }
+        if (quiet) { for (int i = 0; i < 3; i++) Emit(I.smoke, at + dir * 0.15f, dir * Random.Range(0.4f, 1.2f) + Random.insideUnitSphere * 0.2f, 0.25f, 0.6f, new Color(0.24f, 0.24f, 0.25f, 0.08f)); return; }
         I.muzzle.transform.position = at + dir * 0.2f;
         I.muzzle.intensity = mine ? 7 : 5;
         Emit(I.flash, at + dir * 0.05f, Vector3.zero, Random.Range(0.13f, 0.24f), 0.045f, new Color(1, 0.8f, 0.5f));
-        for (int i = 0; i < 2; i++) Emit(I.smoke, at + dir * 0.1f, dir * Random.Range(0.6f, 1.6f) + Random.insideUnitSphere * 0.3f, 0.35f, 0.6f, new Color(0.5f, 0.5f, 0.52f, 0.12f));
+        for (int i = 0; i < 2; i++) Emit(I.smoke, at + dir * 0.1f, dir * Random.Range(0.6f, 1.6f) + Random.insideUnitSphere * 0.3f, 0.3f, 0.5f, new Color(0.2f, 0.2f, 0.21f, 0.07f));
     }
 
     public static void Tracer(Vector3 a, Vector3 b)
@@ -515,7 +515,7 @@ public class Fx : MonoBehaviour
         }
         for (int i = 0; i < 5; i++) Emit(I.chips, at, n * Random.Range(1, 3.5f) + Random.insideUnitSphere * 1.4f, Random.Range(0.012f, 0.035f), 0.6f, new Color(0.3f, 0.29f, 0.27f));
         for (int i = 0; hard && i < 3; i++) Emit(I.spark, at, n * Random.Range(2, 6) + Random.insideUnitSphere * 2.5f, 0.012f, Random.Range(0.12f, 0.3f), new Color(4, 2, 0.7f));
-        Emit(I.smoke, at, n * 0.6f, 0.45f, 0.7f, new Color(0.45f, 0.43f, 0.4f, 0.22f));
+        Emit(I.smoke, at, n * 0.6f, 0.45f, 0.7f, new Color(0.24f, 0.23f, 0.21f, 0.16f));
         if (Physics.Raycast(at + n * 0.1f, -n, out var h, 0.3f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) Mark(h, "fx_hole", Random.Range(0.06f, 0.1f));
     }
 
