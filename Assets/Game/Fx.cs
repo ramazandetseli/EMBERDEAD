@@ -46,7 +46,10 @@ public class Fx : MonoBehaviour
         var e = ash.emission; e.enabled = true; e.rateOverTime = 55;
         Volume(ash, new Vector3(30, 12, 30), 0.006f, 0.017f, 7, 0.35f);
         e = rain.emission; e.enabled = true; e.rateOverTime = 620;
-        Volume(rain, new Vector3(26, 1, 26), 0.008f, 0.014f, 0.9f, 0);
+        Volume(rain, new Vector3(26, 1, 26), 0.006f, 0.011f, 0.9f, 0);
+        var rm = rain.main;
+        rm.startColor = new Color(1, 1, 1, 0.34f);
+        rain.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.1f;
         var v = rain.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
         v.x = new ParticleSystem.MinMaxCurve(0.8f); v.y = new ParticleSystem.MinMaxCurve(-15); v.z = new ParticleSystem.MinMaxCurve(0.5f);
         var col = rain.collision; col.enabled = true; col.type = ParticleSystemCollisionType.World; col.mode = ParticleSystemCollisionMode.Collision3D;
@@ -476,7 +479,7 @@ public class Fx : MonoBehaviour
 
     public static void Flame(Vector3 at, int n, float size)
     {
-        for (int i = 0; i < n; i++) Emit(I.fire, at + Random.insideUnitSphere * 0.16f, Random.insideUnitSphere * 0.25f + Vector3.up * Random.Range(0.6f, 1.5f), Random.Range(0.16f, 0.34f) * size, Random.Range(0.22f, 0.5f), new Color(2.6f, 1.05f, 0.3f, 0.8f));
+        for (int i = 0; i < n; i++) Emit(I.fire, at + Random.insideUnitSphere * 0.16f, Random.insideUnitSphere * 0.25f + Vector3.up * Random.Range(0.6f, 1.5f), Random.Range(0.16f, 0.34f) * size, Random.Range(0.22f, 0.5f), new Color(2.4f, 0.86f, 0.22f, 0.75f));
         if (Random.value < 0.25f) Emit(I.smoke, at + Vector3.up * 0.4f, Vector3.up * 1.1f, 0.5f * size, 1.2f, new Color(0.05f, 0.048f, 0.046f, 0.3f));
         if (Random.value < 0.3f) Embers(at, 1);
     }
@@ -539,7 +542,7 @@ public class Fx : MonoBehaviour
     {
         I.blast.transform.position = at + Vector3.up;
         I.blast.intensity = 60;
-        for (int i = 0; i < 18; i++) Emit(I.fire, at + Random.insideUnitSphere * 0.7f, Random.insideUnitSphere * 5 + Vector3.up * 2.5f, Random.Range(1.2f, 3), Random.Range(0.25f, 0.6f), new Color(3, 1.35f, 0.4f, 1));
+        for (int i = 0; i < 18; i++) Emit(I.fire, at + Random.insideUnitSphere * 0.7f, Random.insideUnitSphere * 5 + Vector3.up * 2.5f, Random.Range(1.2f, 3), Random.Range(0.25f, 0.6f), new Color(2.6f, 0.95f, 0.26f, 0.9f));
         for (int i = 0; i < 22; i++) Emit(I.smoke, at + Random.insideUnitSphere, Random.insideUnitSphere * 2.6f + Vector3.up * 1.6f, Random.Range(2, 4.6f), Random.Range(1.6f, 3.8f), new Color(0.09f, 0.085f, 0.08f, 0.6f));
         for (int i = 0; i < 40; i++) Emit(I.spark, at, Random.insideUnitSphere * 13 + Vector3.up * 5, 0.03f, Random.Range(0.4f, 1.1f), new Color(4, 1.8f, 0.5f));
         for (int i = 0; i < 24; i++) Emit(I.chips, at, Random.insideUnitSphere * 9 + Vector3.up * 5, Random.Range(0.03f, 0.1f), 1.3f, new Color(0.12f, 0.11f, 0.1f));

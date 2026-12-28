@@ -1037,7 +1037,7 @@ public class Zombie : MonoBehaviour
                 if (casting < 0.35f && !hit) { hit = true; Spit.Launch(this, HeadPoint + transform.forward * 0.2f, prey.Eye + prey.Moving * (d / 13) * 0.6f); }
                 return true;
             }
-            if (special <= 0 && attack < 0 && d > 1 && d < 12 && Layers.Clear(HeadPoint, prey.Eye)) { casting = 0.95f; hit = false; special = Random.Range(8f, 11f); Voice("zt_spit", 1, 55, 3); return true; }
+            if (special <= 0 && attack < 0 && d < 12 && Layers.Clear(HeadPoint, prey.Eye)) { casting = 0.95f; hit = false; special = Random.Range(8f, 11f); Voice("zt_spit", 1, 55, 3); return true; }
             if (special > 6.2f && d < 9)
             {
                 agent.isStopped = false;

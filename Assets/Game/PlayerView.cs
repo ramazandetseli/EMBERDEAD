@@ -118,7 +118,7 @@ public class PlayerView : MonoBehaviour
         Torch.enabled = s.lightOn && Game.State != GameState.Lost;
         float ahead = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hit, 6, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? hit.distance : 6;
         float body = Physics.Raycast(Cam.transform.position, Cam.transform.forward, out var hz, 6, 1 << Layers.Body, QueryTriggerInteraction.Collide) ? hz.distance : 6;
-        near = Mathf.Lerp(near, Mathf.Lerp(0.16f, 1, body / 6), 1 - Mathf.Exp(-dt * 6));
+        near = Mathf.Lerp(near, Mathf.Lerp(0.08f, 1, body / 6), 1 - Mathf.Exp(-dt * 6));
         wall = Mathf.Lerp(wall, Mathf.Lerp(0.22f, 1, ahead / 6), 1 - Mathf.Exp(-dt * 7));
         Torch.intensity = (3 + 66 * Game.Torch * Game.Torch) * wall * near;
         Torch.range = Mathf.Lerp(18, 40, Game.Torch);

@@ -86,7 +86,7 @@ def zincirli(c):
 def damla(c):
     r=np.random.default_rng(5);m=c['info']['mouth']/.1;o=[]
     for i in range(9):
-        x=r.uniform(-.38,.38);L=r.uniform(.5,1.9);a=np.array([x,m[1]-.35,m[2]+.12-.25*abs(x)]);P=[a+[0,-L*t,.10*np.sin(t*3)] for t in np.linspace(0,1,7)];w=r.uniform(.03,.07);o.append((*tube(P,[w*1.3,w,w*.7,w*.55,w*.6,w*1.2,w*.3],6),'rubber',.5,'head'))
+        x=r.uniform(-.38,.38);L=r.uniform(.2,.62);a=np.array([x,m[1]-.35,m[2]+.12-.25*abs(x)]);P=[a+[0,-L*t,.10*np.sin(t*3)] for t in np.linspace(0,1,7)];w=r.uniform(.03,.07);o.append((*tube(P,[w*1.3,w,w*.7,w*.55,w*.6,w*1.2,w*.3],6),'rubber',.5,'head'))
     return o
 def kabarcik(c):
     r=np.random.default_rng(8);p=c['v'][:13380];n0=vn(c['v'],base()[2])[:13380];w=c['parts']['skin'][4][:13380];N=c['names'];o=[]

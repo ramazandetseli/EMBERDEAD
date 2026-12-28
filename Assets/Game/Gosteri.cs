@@ -96,6 +96,10 @@ public class Gosteri : MonoBehaviour
     IEnumerator Put(Kind k, float far)
     {
         foreach (var q in Zombie.All.ToArray()) Destroy(q.gameObject);
+        var p = Game.Player;
+        p.body.enabled = false;
+        p.transform.position = road + Vector3.up * 0.3f;
+        p.body.enabled = true;
         yield return null;
         z = Zombie.Spawn(k, road + ahead * far, Quaternion.LookRotation(-ahead).eulerAngles.y, false);
         z.mind = Mind.Alert;
