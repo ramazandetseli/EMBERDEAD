@@ -7,13 +7,17 @@ public class Survivor : MonoBehaviour
 {
     public static readonly List<Survivor> All = new List<Survivor>();
     public static readonly string[] Models = { "wade", "nora", "eli", "june" };
-    public static readonly string[] Names = { "Wade", "Nora", "Eli", "June" };
+    public static readonly string[] Names = { "Wade", "Hank", "Eli", "June" };
     public static readonly Color[] Tints = { new Color(1f, 0.55f, 0.2f), new Color(0.75f, 0.95f, 0.25f), new Color(0.45f, 0.75f, 1f), new Color(1f, 0.4f, 0.4f) };
 
+    float cr;
     static readonly float[] Tall = { 0.985f, 1, 1.09f, 0.96f };
 
     public int id;
-    public bool isPlayer;
+    public bool isPlayer, remote;
+    Vector3 netAt, netV;
+    float netT, netYaw, netPitch;
+    int netRevive = -1;
     public Life life = Life.Up;
     public float hp = 100, temp, down = 300;
     public int downs;
@@ -25,7 +29,7 @@ public class Survivor : MonoBehaviour
     public float yaw, pitch;
     public bool moving, crouching, sprinting, aiming, lightOn = true;
     public float stamina = 1, unsteady, sprint, aimT;
-    public float speed, healing, reviving, revived, dust, tar, hurtFlash, lastHurt = -99, lastShot = -99, shoveTime = -9;
+    public float speed, healing, reviving, revived, dust, haze, tar, hurtFlash, lastHurt = -99, lastShot = -99, shoveTime = -9;
     public Vector3 hurtFrom;
     public Cmd cmd;
     public CharacterController body;
@@ -39,6 +43,8 @@ public class Survivor : MonoBehaviour
     Gun parts;
     string gunName;
     Vector3 velocity, planar;
+    Stride stride;
+    float headed, hips, jammed;
     float eyeHeight = 1.66f, lastPhase, downBlend, deadTime, noSprint, tiredT, airT, fall, landT, trigger, swayT, painT = -9;
     Vector2 drift;
     int painId;
@@ -61,14 +67,24 @@ public class Survivor : MonoBehaviour
     public Color Tint => Tints[id];
     public float Total => Mathf.Min(100, hp + temp);
     public bool Alive => life != Life.Dead;
+    public bool Alone
+    {
+        get
+        {
+            if (!isPlayer || Net.On || life != Life.Down) return false;
+            foreach (var o in All) if (o != this && o.life == Life.Up) return false;
+            return true;
+        }
+    }
 
-    public static Survivor Spawn(int id, Vector3 at, float yaw, bool player)
+    public static Survivor Spawn(int id, Vector3 at, float yaw, bool player, bool remote = false)
     {
         var g = new GameObject(Names[id]);
         g.transform.position = at;
         var s = g.AddComponent<Survivor>();
         s.id = id;
         s.isPlayer = player;
+        s.remote = remote;
         s.yaw = yaw;
         s.Setup();
         return s;
@@ -90,6 +106,8 @@ public class Survivor : MonoBehaviour
         Layers.Set(model, Layers.Survivor);
         rig = new Rig(model.transform);
         model.transform.localScale = Vector3.one * Tall[id];
+        stride = new Stride(rig, id * 2 + 1.3f) { loose = 0.45f, width = 1.15f };
+        headed = yaw;
         cmd.yaw = yaw;
         if (isPlayer)
         {
@@ -97,7 +115,7 @@ public class Survivor : MonoBehaviour
         }
         else
         {
-            bot = new BotBrain(this);
+            if (!remote) bot = new BotBrain(this);
             torch = new GameObject("torch").AddComponent<Light>();
             torch.transform.SetParent(transform, false);
             torch.type = LightType.Spot;
@@ -107,6 +125,10 @@ public class Survivor : MonoBehaviour
             torch.intensity = 3.6f;
             torch.color = new Color(1, 0.94f, 0.82f);
         }
+        netAt = transform.position;
+        netYaw = yaw;
+        Pass();
+        if (remote) body.enabled = false;
         All.Add(this);
     }
 
@@ -122,16 +144,145 @@ public class Survivor : MonoBehaviour
             Pose(dt);
             return;
         }
+        if (remote) { Follow(dt); Pose(dt); Feet(); return; }
 #if UNITY_EDITOR
         if (isPlayer && Gosteri.On != null) Gosteri.On.Drive(ref cmd);
         else if (isPlayer && Pilot.Drive(this, ref cmd, dt)) { }
         else
 #endif
-        if (isPlayer) GameInput.Read(ref cmd);
+        if (isPlayer) GameInput.Read(this, ref cmd);
         else bot.Think(ref cmd, dt);
         Step(cmd, dt);
         Pose(dt);
         Feet();
+    }
+
+    void Follow(float dt)
+    {
+        netT += dt;
+        Vector3 want = netAt + netV * Mathf.Min(netT, 0.22f);
+        transform.position = (want - transform.position).sqrMagnitude > 12 ? want : Vector3.Lerp(transform.position, want, 1 - Mathf.Exp(-14 * dt));
+        yaw = Mathf.LerpAngle(yaw, netYaw, 1 - Mathf.Exp(-18 * dt));
+        pitch = Mathf.Lerp(pitch, netPitch, 1 - Mathf.Exp(-18 * dt));
+        planar = Vector3.Lerp(planar, new Vector3(netV.x, 0, netV.z), 1 - Mathf.Exp(-12 * dt));
+        speed = planar.magnitude;
+        moving = speed > 0.6f;
+        shoveTime -= dt;
+        sprint = Mathf.MoveTowards(sprint, sprinting ? 1 : 0, dt * 4);
+        aimT = Mathf.MoveTowards(aimT, aiming ? 1 : 0, dt * 4);
+        eyeHeight = Mathf.Lerp(eyeHeight, life == Life.Down ? 0.55f : crouching ? 1.08f : 1.66f, dt * 8);
+        var w = Active;
+        if (w.swing >= 0) { w.swing += dt / w.def.interval; if (w.swing > 1) w.swing = -1; }
+        if (w.pump > 0) w.pump -= dt;
+        w.press = Mathf.MoveTowards(w.press, 0, dt);
+        w.recoil.Tick(w.def, dt);
+        foreach (var q in new[] { pistol, primary, blade }) if (q != null && q.loop != null && Time.time - q.fired > 0.22f) Special.Hush(q);
+        if (torch != null)
+        {
+            torch.enabled = lightOn && life != Life.Dead;
+            torch.transform.SetPositionAndRotation(Eye + AimDir * 0.35f - transform.up * 0.2f, Quaternion.Euler(pitch, yaw, 0));
+        }
+    }
+
+    static readonly WeaponDef[] Kit = { WeaponDef.Pistol, WeaponDef.Shotgun, WeaponDef.Rifle, WeaponDef.Arbalet, WeaponDef.Tufek, WeaponDef.Civi, WeaponDef.Alev, WeaponDef.Matkap, WeaponDef.Bicak, WeaponDef.Pala, WeaponDef.Katana, WeaponDef.Balta };
+
+    public void Write(System.IO.BinaryWriter w)
+    {
+        var a = Active;
+        Vector3 p = transform.position;
+        w.Write((byte)id);
+        w.Write(p.x); w.Write(p.y); w.Write(p.z);
+        w.Write(yaw); w.Write(pitch);
+        w.Write(planar.x); w.Write(Airborne ? velocity.y : 0); w.Write(planar.z);
+        w.Write((byte)life);
+        w.Write((ushort)((crouching ? 1 : 0) | (sprinting ? 2 : 0) | (aiming ? 4 : 0) | (lightOn ? 8 : 0) | (Airborne ? 16 : 0) | (a.swing >= 0 ? 32 : 0) | (a.reloading > 0 ? 64 : 0) | (a.quiet ? 128 : 0) | (shoveTime > 0 ? 256 : 0) | (healing > 0 ? 512 : 0) | (a.heavy ? 1024 : 0)));
+        w.Write((byte)Mathf.CeilToInt(Total));
+        w.Write((byte)System.Array.IndexOf(Kit, a.def));
+        int mate = -1;
+        if (reviving > 0) foreach (var o in All) if (o.reviver == this) mate = o.id;
+        w.Write((sbyte)mate);
+        w.Write((byte)(reviving / 4 * 255));
+    }
+
+    public void Read(System.IO.BinaryReader r)
+    {
+        netAt = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        netYaw = r.ReadSingle();
+        netPitch = r.ReadSingle();
+        netV = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        netT = 0;
+        var was = life;
+        life = (Life)r.ReadByte();
+        int f = r.ReadUInt16();
+        crouching = (f & 1) != 0;
+        sprinting = (f & 2) != 0;
+        aiming = (f & 4) != 0;
+        lightOn = (f & 8) != 0;
+        airT = (f & 16) != 0 ? 0.2f : 0;
+        hp = r.ReadByte();
+        temp = 0;
+        Hold(r.ReadByte());
+        var a = Active;
+        if ((f & 32) == 0) { if (a.swing > 0.7f) a.swing = -1; } else if (a.swing < 0) a.swing = 0;
+        a.reloading = (f & 64) != 0 ? Mathf.Max(0.2f, a.reloading) : 0;
+        a.quiet = (f & 128) != 0;
+        a.heavy = (f & 1024) != 0;
+        if ((f & 256) != 0 && shoveTime < -0.1f) shoveTime = Push;
+        healing = (f & 512) != 0 ? 1 : 0;
+        int mate = r.ReadSByte();
+        float k = r.ReadByte() / 255f;
+        foreach (var o in All)
+        {
+            if (o.id == mate) { o.reviver = this; o.revived = k; }
+            else if (o.reviver == this) o.reviver = null;
+        }
+        reviving = mate >= 0 ? k * 4 : 0;
+        if (was == Life.Up && life == Life.Down) { Sfx.Own(this, "body_fall", 0.8f, 24); Score.Cue("cue_down", 0.6f); }
+        if (was != Life.Dead && life == Life.Dead) Die();
+    }
+
+    void Hold(int i)
+    {
+        if (i < 0 || i >= Kit.Length) return;
+        var d = Kit[i];
+        if (Active.def == d) return;
+        useBlade = d.blade;
+        usePistol = d == WeaponDef.Pistol;
+        if (d.blade) { if (blade == null || blade.def != d) blade = new Weapon(d); }
+        else if (!usePistol && (primary == null || primary.def != d)) { Special.Hush(primary); primary = new Weapon(d); }
+        Sfx.Own(this, "draw_" + d.audio, 0.6f, 12);
+    }
+
+    public void Fired(WeaponDef d, Vector3 at, Vector3 dir, bool quiet)
+    {
+        Hold(System.Array.IndexOf(Kit, d));
+        var w = Active;
+        if (w.def != d) return;
+        lastShot = w.fired = Time.time;
+        w.quiet = quiet;
+        if (gun != null) at = gun.TransformPoint(d.muzzle);
+        if (!Net.Guest) Director.Noise(Position, w.Noise, this);
+        if (d.sort == Sort.Gun) Sfx.Shot(this, w, at);
+        else Special.Sound(this, w, at);
+        if (d.sort == Sort.Flame) { Flames.Echo(at, dir, d.range); return; }
+        if (d.sort == Sort.Drill) { w.press = 0.2f; return; }
+        if (d.perShell) w.pump = 0.6f;
+        w.recoil.Shot(d, 0.6f);
+        if (d.sort == Sort.Bolt) return;
+        Fx.Muzzle(at, dir, false, quiet || d.sort == Sort.Nail);
+        Fx.Tracer(at, Physics.Raycast(at, dir, out var h, 60, Layers.WorldMask, QueryTriggerInteraction.Ignore) ? h.point : at + dir * 60);
+        if (h.collider != null) Fx.Impact(h, dir, Surface.Of(h), true);
+    }
+
+    public void Free()
+    {
+        if (!remote) return;
+        remote = false;
+        if (life == Life.Dead) return;
+        body.enabled = true;
+        Pass();
+        bot = new BotBrain(this);
+        cmd.yaw = yaw;
     }
 
     public void Step(Cmd c, float dt)
@@ -154,6 +305,14 @@ public class Survivor : MonoBehaviour
 
         if (life == Life.Down)
         {
+            if (Alone)
+            {
+                revived += dt / 4;
+                if (revived >= 1) { GetUp(); hp = 45; foreach (var z in Zombie.All.ToArray()) if (!z.dead && (z.transform.position - Position).sqrMagnitude < 12) z.Stagger((z.transform.position - Position).normalized); }
+                Move(c, dt, true, w);
+                Hands(c, dt, false);
+                return;
+            }
             down -= dt * (reviver != null ? 0 : 3);
             if (down <= 0) { Die(); return; }
             if (reviver == null) revived = Mathf.MoveTowards(revived, 0, dt * 0.5f);
@@ -172,6 +331,8 @@ public class Survivor : MonoBehaviour
     void Move(Cmd c, float dt, bool busy, Weapon w)
     {
         bool ground = body.isGrounded;
+        if (ground && holder == null) planar = Quaternion.Euler(0, Mathf.DeltaAngle(headed, c.yaw), 0) * planar;
+        headed = c.yaw;
         crouching = c.crouch && life == Life.Up;
         if (c.fire || c.fireDown || c.aim || c.shove) noSprint = 0.3f;
         noSprint -= dt;
@@ -203,7 +364,7 @@ public class Survivor : MonoBehaviour
             unsteady = Mathf.Max(unsteady, 0.55f);
             sprinting = false;
         }
-        float rate = holder != null ? 16 : !ground ? 3 : goal.sqrMagnitude < planar.sqrMagnitude * 0.8f ? 14 : sprinting ? 6 : 10.5f;
+        float rate = holder != null ? 16 : !ground ? 3 : goal.sqrMagnitude < planar.sqrMagnitude * 0.8f ? 24 : sprinting ? 11 : 20;
         planar = Vector3.MoveTowards(planar, goal, dt * rate);
         if (ground)
         {
@@ -227,7 +388,13 @@ public class Survivor : MonoBehaviour
             velocity.y -= 13.5f * dt;
             fall = Mathf.Max(fall, -velocity.y);
         }
+        Vector3 was3 = transform.position;
         if (body.enabled) body.Move((planar + Vector3.up * velocity.y) * dt);
+        if (isPlayer && holder == null && goal.magnitude > 1 && new Vector2(transform.position.x - was3.x, transform.position.z - was3.z).magnitude < goal.magnitude * dt * 0.06f)
+        {
+            if ((jammed += dt) > 3.5f) Unstick(goal.normalized);
+        }
+        else jammed = 0;
         if (transform.position.y < -30) transform.position = Game.Map.start[id];
         speed = planar.magnitude;
         moving = speed > 0.6f;
@@ -253,7 +420,7 @@ public class Survivor : MonoBehaviour
     {
         var w = Active;
         w.Tick(this, dt);
-        bool aim = c.aim && !w.def.blade && life != Life.Dead && !busy && w.reloading <= 0 && sprint < 0.4f && shoveTime < 0 && w.ready < w.def.interval + 0.1f && !Airborne;
+        bool aim = c.aim && !w.def.blade && !w.def.hip && life != Life.Dead && !busy && w.reloading <= 0 && sprint < 0.4f && shoveTime < 0 && w.ready < w.def.interval + 0.1f && !Airborne;
         if (aim != aiming) { aiming = aim; if (isPlayer) Sfx.Play2D(aim ? "ads_in" : "ads_out", 0.35f); }
         aimT = Mathf.MoveTowards(aimT, aim ? 1 : 0, dt / w.def.aimTime);
         trigger = c.fireDown ? 0.28f : trigger - dt;
@@ -307,6 +474,7 @@ public class Survivor : MonoBehaviour
         old.Cancel(this);
         old.pump = 0;
         old.swing = -1;
+        Special.Hush(old);
         useBlade = to == 4;
         if (to != 4) usePistol = to == 2;
         var w = Active;
@@ -333,7 +501,7 @@ public class Survivor : MonoBehaviour
         float half = Mathf.Floor(rig.phase * 2);
         if (half == lastPhase) return;
         lastPhase = half;
-        if (speed < 0.6f || Airborne || life != Life.Up || !body.enabled) return;
+        if (speed < 0.6f || Airborne || life != Life.Up || !body.enabled && !remote) return;
         Vector3 at = isPlayer ? Position + Quaternion.Euler(0, yaw, 0) * new Vector3(half > 0 ? 0.12f : -0.12f, 0, 0.2f) : rig.World(half > 0 ? B.foot_r : B.foot_l);
         Steps.Foot(at, speed, crouching, isPlayer, 1);
         float loud = Steps.Loudness(speed, crouching);
@@ -353,7 +521,7 @@ public class Survivor : MonoBehaviour
             reviving += dt;
             mate.reviver = this;
             mate.revived = reviving / 4f;
-            if (reviving >= 4) { mate.GetUp(); reviving = 0; mate.reviver = null; Bark.Say(this, "go", 0.7f); }
+            if (reviving >= 4) { if (mate.remote) Net.Revive(mate.id); else mate.GetUp(); reviving = 0; mate.reviver = null; Bark.Say(this, "go", 0.7f); }
         }
         else
         {
@@ -370,6 +538,43 @@ public class Survivor : MonoBehaviour
         if (isPlayer && c.useDown && mate == null) Usable.Try(this);
     }
 
+    public void Unstick(Vector3 way)
+    {
+        jammed = 0;
+        for (int ring = 1; ring < 7; ring++)
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 p = transform.position + Quaternion.Euler(0, (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 45, 0) * way * (ring * 0.6f);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 0.7f, UnityEngine.AI.NavMesh.AllAreas) || (h.position - transform.position).magnitude < 0.5f || Mathf.Abs(h.position.y - transform.position.y) > 1.3f) continue;
+                if (!Layers.Clear(Eye, h.position + Vector3.up * 1.2f)) continue;
+                Jump(h.position);
+                return;
+            }
+    }
+
+    public void Rescue()
+    {
+        var path = Game.Map.path;
+        Vector3 p = Director.Along(path, Director.Progress(Position) * Director.Length(path));
+        if (UnityEngine.AI.NavMesh.SamplePosition(p, out var h, 6, UnityEngine.AI.NavMesh.AllAreas)) Jump(h.position);
+    }
+
+    void Pass()
+    {
+        foreach (var o in All) if (o != this && o.body != null) Physics.IgnoreCollision(body, o.body);
+    }
+
+    void Jump(Vector3 p)
+    {
+        body.enabled = false;
+        transform.position = p + Vector3.up * 0.06f;
+        body.enabled = true;
+        Pass();
+        planar = Vector3.zero;
+    }
+
+    public void Step(Vector3 v) => planar = Vector3.ClampMagnitude(planar + v, Mathf.Max(planar.magnitude, 3.6f));
+
     void Shove()
     {
         if (shoveTime > -0.45f) return;
@@ -377,6 +582,7 @@ public class Survivor : MonoBehaviour
         Active.Cancel(this);
         Active.swing = -1;
         bool any = false;
+        if (isPlayer) Vision.Swipe(this, 2.2f);
         for (int i = Zombie.All.Count - 1; i >= 0; i--)
         {
             var z = Zombie.All[i];
@@ -409,7 +615,8 @@ public class Survivor : MonoBehaviour
     public void Hurt(float dmg, Vector3 from)
     {
         if (life == Life.Dead || Game.State != GameState.Playing) return;
-        dmg *= isPlayer ? 0.85f : 0.52f;
+        if (remote) { Net.Hurt(this, dmg, from); return; }
+        dmg *= isPlayer ? Mathf.Lerp(0.5f, 0.95f, Mathf.InverseLerp(0.5f, 1, Director.Crew)) : 0.55f;
         lastHurt = Time.time;
         hurtFlash = Mathf.Min(1, hurtFlash + 0.25f + dmg * 0.02f);
         hurtFrom = from;
@@ -435,6 +642,7 @@ public class Survivor : MonoBehaviour
         useBlade = false;
         pistol.reloading = 0;
         if (primary != null) primary.reloading = primary.pump = 0;
+        Special.Hush(primary);
         Sfx.Own(this, "body_fall", 0.8f, 24);
         Score.Cue("cue_down", isPlayer ? 0.9f : 0.6f);
         Bark.Say(this, "medic", 1);
@@ -450,7 +658,7 @@ public class Survivor : MonoBehaviour
         else Sfx.Own(this, "breath_hurt_in", 0.7f, 20, 1.18f);
     }
 
-    void GetUp()
+    public void GetUp()
     {
         life = Life.Up;
         hp = 1;
@@ -462,6 +670,8 @@ public class Survivor : MonoBehaviour
     void Die()
     {
         life = Life.Dead;
+        if (isPlayer) Talk.Close();
+        Special.Hush(primary);
         hp = temp = 0;
         body.enabled = false;
         if (torch != null) torch.enabled = false;
@@ -490,6 +700,7 @@ public class Survivor : MonoBehaviour
 
     public void Knock(Vector3 v)
     {
+        if (remote) { Net.Push(this, v); return; }
         planar += new Vector3(v.x, 0, v.z);
         velocity.y = Mathf.Max(velocity.y, v.y);
         if (body.enabled) body.Move(Vector3.up * 0.06f);
@@ -512,21 +723,27 @@ public class Survivor : MonoBehaviour
         downBlend = Mathf.MoveTowards(downBlend, life == Life.Up ? 0 : 1, dt * 3.2f);
         float s = rig.scale;
         Vector3 local = Quaternion.Euler(0, -yaw, 0) * planar;
-        Vector3 dir = speed > 0.1f ? local / Mathf.Max(speed, 0.01f) : Vector3.forward;
 
         if (life != Life.Up || downBlend > 0.01f) { Fallen(dt); return; }
 
-        float cr = crouching ? 1 : 0, lean = Mathf.Clamp(local.z, -2, 5.9f) * 2.2f;
-        float bob = rig.Bob(speed), sway = Mathf.Sin(rig.phase * Mathf.PI * 2) * Mathf.Clamp01(speed);
-        rig.Begin(new Vector3(sway * 0.02f, bob - cr * 0.36f - 0.02f, -cr * 0.08f) * s, Quaternion.Euler(lean * 0.6f + cr * 12, sway * 7, sway * -2));
-        rig.Turn(B.spine_01, Quaternion.Euler(lean * 0.4f + cr * 8 + pitch * 0.12f, -sway * 5, 0));
-        rig.Turn(B.spine_02, Quaternion.Euler(pitch * 0.14f, -sway * 4, 0));
-        rig.Turn(B.spine_03, Quaternion.Euler(pitch * 0.14f, -sway * 3, 0));
+        cr = Mathf.MoveTowards(cr, crouching ? 1 : 0, dt * 4.5f);
+        float lean = Mathf.Clamp(local.z, -2, 5.9f) * 2.2f;
+        stride.limp = Total < 40 ? 0.5f : 0;
+        bool near = PlayerView.Cam != null && (transform.position - PlayerView.Cam.transform.position).sqrMagnitude < 500;
+        stride.Tick(dt, near, Airborne);
+        float feet = Mathf.DeltaAngle(yaw, Mathf.LerpAngle(stride.Yaw(true), stride.Yaw(false), 0.5f));
+        hips = Mathf.Lerp(hips, Mathf.Clamp(feet * 0.7f + (speed > 0.4f ? Mathf.Clamp(Mathf.Atan2(local.x, Mathf.Abs(local.z) + 0.2f) * Mathf.Rad2Deg, -55, 55) * 0.6f * Mathf.Sign(local.z + 0.05f) : 0), -48, 48), 1 - Mathf.Exp(-10 * dt));
+        float counter = -(hips + stride.yaw) / 3, tilt = -stride.roll * 0.3f;
+        Quaternion low3 = Quaternion.Euler(lean * 0.6f + cr * 12, hips + stride.yaw, stride.roll);
+        rig.Begin(stride.Settle(stride.pelvis + new Vector3(0, -cr * 0.36f - 0.012f, -cr * 0.08f) * s, low3, dt), low3);
+        rig.Turn(B.spine_01, Quaternion.Euler(lean * 0.4f + cr * 8 + pitch * 0.12f, counter, tilt));
+        rig.Turn(B.spine_02, Quaternion.Euler(pitch * 0.14f, counter, tilt));
+        rig.Turn(B.spine_03, Quaternion.Euler(pitch * 0.14f, counter, tilt));
         rig.Turn(B.neck_01, Quaternion.Euler(pitch * 0.25f - lean * 0.4f - cr * 8, 0, 0));
         rig.Turn(B.head, Quaternion.Euler(pitch * 0.3f - lean * 0.4f - cr * 8, 0, 0));
-        if (w.def != WeaponDef.Pistol) rig.Turn(B.clavicle_l, Quaternion.Euler(0, 34, 0));
+        if (!w.def.small) rig.Turn(B.clavicle_l, Quaternion.Euler(0, 34, 0));
         rig.Spine();
-        rig.Legs(speed, dir, cr, dt, Total < 40 ? 0.7f : 0);
+        stride.Legs(Airborne, 0.5f, dt);
 
         Quaternion aim = Quaternion.Euler(pitch, 0, 0);
         bool ready = Time.time - lastShot < 4 || Director.Danger;
@@ -536,10 +753,16 @@ public class Survivor : MonoBehaviour
         if (healing > 0 || reviving > 0) low = 1.4f;
         Quaternion g = aim * Quaternion.Euler(low * 26, low * -24, 0);
         Vector3 shoulder = (rig.pos[(int)B.upperarm_r] + rig.pos[(int)B.upperarm_l]) * 0.5f;
-        bool pis = w.def == WeaponDef.Pistol;
+        bool pis = w.def.small;
         float push = shoveTime > 0 ? Mathf.Sin(shoveTime / Push * Mathf.PI) * 0.22f : 0;
         Vector3 at = shoulder + g * (pis ? new Vector3(0.03f, 0.05f, 0.46f + push) : new Vector3(0.09f, 0.0f, 0.2f + push)) * s;
         at.z -= Mathf.Min(w.recoil.view.x, 5) * 0.02f;
+        if (w.def.blade)
+        {
+            float k = w.swing >= 0 ? Blade.Arc(w.swing) : 0, up = w.swing >= 0 ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, 0.28f, w.swing)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.7f, 1, w.swing))) : 0;
+            g = aim * Quaternion.Slerp(Quaternion.Euler(-48, -18, 0), Quaternion.Euler(-10 + 20 * k, Mathf.Lerp(85, -75, k), 60), up);
+            at = shoulder + aim * Vector3.Lerp(new Vector3(0.16f, -0.12f, 0.34f), new Vector3(Mathf.Lerp(0.38f, -0.25f, k), 0.02f, 0.42f), up) * s;
+        }
         Arms(g, at, w, s);
         rig.Apply();
         if (gun != null)
@@ -555,11 +778,12 @@ public class Survivor : MonoBehaviour
         Vector3 lg = w.def.gripL;
         if (w.reloading > 0) lg = w.def.well + new Vector3(0, -0.06f - 0.08f * Mathf.Sin(w.reloading * 7), 0);
         parts?.Tick(w, lg);
-        lg.z -= Pump(w);
-        bool pis = w.def == WeaponDef.Pistol;
+        lg.z -= Rack(w);
+        bool pis = w.def.small;
         rig.Grip(true, at + g * lg, g * (pis ? new Vector3(0.3f, 0.12f, 0.9f) : new Vector3(0.38f, 0.16f, 0.9f)), g * (pis ? new Vector3(0.1f, 1, 0.1f) : new Vector3(-0.85f, 0.4f, 0.2f)), new Vector3(-0.7f, -0.8f, -0.1f), s);
     }
 
+    public static float Rack(Weapon w) => w.def.sort == Sort.Long ? 0 : Pump(w);
     public static float Pump(Weapon w) => w.pump > 0 && w.pump < 0.44f ? Mathf.Sin(Mathf.Clamp01(1 - Mathf.Abs(w.pump - 0.29f) / 0.15f) * Mathf.PI * 0.5f) * 0.1f : 0;
 
     void Fallen(float dt)

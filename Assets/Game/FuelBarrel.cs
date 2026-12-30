@@ -12,7 +12,9 @@ public class FuelBarrel : MonoBehaviour
     public void Hurt(float d)
     {
         hp -= d;
-        if (hp <= 0 && fuse < 0) fuse = 0.18f;
+        if (hp > 0 || fuse >= 0) return;
+        fuse = 0.18f;
+        Net.Boom(this);
     }
 
     void Update()

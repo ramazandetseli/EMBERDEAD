@@ -8,6 +8,7 @@ public class Spit : MonoBehaviour
 
     public static void Launch(Zombie owner, Vector3 from, Vector3 to)
     {
+        Net.Spit(owner, from, to);
         float t = Mathf.Clamp(Vector3.Distance(from, to) / 13, 0.25f, 1.1f);
         Vector3 v = (to - from) / t;
         v.y += 4.9f * t;
@@ -43,8 +44,8 @@ public class Spit : MonoBehaviour
         foreach (var s in Survivor.All)
         {
             if (!s.Alive || (s.Chest - p).magnitude > 1.5f || !Layers.Clear(p, s.Chest)) continue;
-            s.Smear(p);
-            foreach (var z in Zombie.All)
+            if (!s.remote) s.Smear(p);
+            if (!Net.Guest) foreach (var z in Zombie.All)
                 if (!z.dead && z != owner && (z.transform.position - s.Position).sqrMagnitude < 26 * 26) z.Hunt(s, z.mind != Mind.Chase && Random.value < 0.3f);
         }
         Destroy(gameObject);

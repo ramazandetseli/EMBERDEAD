@@ -1,0 +1,44 @@
+# ne zaman|kim|Türkçe|English
+# ne zaman: avm, ustkat, tunel, baslangic, cikis, yol27, yol45, yol60, yol82 (yolun yüzdesi), asansor, binis
+# Satırlar yazıldığı sırayla konuşulur. Dövüş varken bekler. Konuşacak biri öldüyse o sahne atlanır.
+# Ses dosyası: Assets/Resources/Ses/Konusma/tr_hikaye_yol27_a.ogg (sahnedeki satır sırasına göre a, b, c...)
+
+baslangic|june|Tamam, sakin olalım. Hepimiz yabancıyız, bu klasik bir açılış sahnesi.|Okay, stay calm. We're all strangers, this is a classic opening scene.
+baslangic|wade|Kızım, bu film değil.|Kid, this isn't a movie.
+baslangic|hank|Tanışmayı yolda yaparız. Herkes eline bir şey alsın.|We'll do introductions on the way. Everybody grab something.
+
+cikis|eli|Madendeki asansör hâlâ çalışıyor. Duvara yazmışlar.|The mine elevator still works. Somebody wrote it on the wall.
+cikis|wade|Duvardaki yazıya güvenip madene mi iniyoruz? Harika.|We're trusting graffiti and heading for a mine? Wonderful.
+cikis|eli|Babam orada. B vardiyası pazartesi indi, bir daha çıkmadılar.|My dad's there. Shift B went down Monday and never came back up.
+
+yol27|june|Şu ilana bakın. Baban eve dönerse içeri alma, yazıyor.|Look at this poster. It says if your father came home, don't let him in the house.
+yol27|hank|Kim bir çocuğa böyle bir şey yazdırır?|Who makes somebody write that to a kid?
+yol27|wade|Ne olduğunu bilen biri.|Somebody who knew what was happening.
+
+yol45|wade|Yollar kapalı, telefon yok. Biri bu kasabayı kutuya koymuş.|Roads blocked, phones dead. Somebody put this town in a box.
+yol45|hank|Ordu mu?|The army?
+yol45|wade|Hayır. Şu barikatlardaki damgaya bak. Harlow Kömür.|No. Look at the stamp on those barricades. Harlow Coal.
+
+yol60|eli|Babam yangından bahsederdi. Aşağısı yıllardır yanıyormuş.|My dad used to talk about the fire. It's been burning down there for years.
+yol60|june|Yani şirket biliyordu ve onları yine de indirdi mi?|So the company knew, and sent them down anyway?
+yol60|eli|On dört kişi. Babam dahil.|Fourteen men. My dad was one of them.
+
+yol82|hank|Evlat, baban aşağıdaysa...|Kid, if your dad is down there...
+yol82|eli|Biliyorum. Yine de görmem lazım.|I know. I still need to see him.
+yol82|wade|O zaman beraber ineriz. Bu sefer yalan söylemiyorum.|Then we go down together. I'm not lying this time.
+
+asansor|june|Bu gürültüyle herkes bizi duymuştur, değil mi?|Everybody heard that noise, didn't they?
+asansor|hank|Son çeyrek takım! Asansör gelene kadar kimse düşmüyor!|Fourth quarter, team! Nobody goes down until that elevator gets here!
+
+binis|eli|Geliyorum baba.|I'm coming, Dad.
+
+avm|june|Biri mi bağırdı, yoksa bu mağazanın müziği mi?|Was that somebody screaming, or is that the store music?
+avm|hank|Müzik değil bu. Herkes arkamda kalsın!|That's not music. Everybody stay behind me!
+avm|wade|Arkanda mı? Dostum, seni iki dakikadır tanıyorum.|Behind you? Buddy, I've known you for two minutes.
+avm|eli|Ana kapının kepengi inmiş. Üst kattan otoparka geçiliyor, eskiden buraya yük taşırdım.|The main shutter is down. You can reach the garage from upstairs. I used to haul deliveries here.
+
+ustkat|june|Filmlerde hep üst kata çıkanlar ölür. Biz niye çıkıyoruz?|In the movies, the ones who go upstairs always die. Why are we going upstairs?
+ustkat|wade|Çünkü alt kat artık onların.|Because downstairs belongs to them now.
+
+tunel|eli|Tünelin öbür ucu kasaba. İtfaiyenin kapısı sağlamdır, orada nefesleniriz.|The town is on the other side of this tunnel. The firehouse has a solid door. We can catch our breath there.
+tunel|hank|Tek sıra olun, sessiz yürüyün. Feneri de yere tutun.|Single file, walk quiet. Keep your light on the ground.

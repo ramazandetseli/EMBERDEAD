@@ -15,10 +15,10 @@ public static class Setup
 {
     const string Art = "Assets/Art/", Mats = "Assets/Art/Materials/", Fabs = "Assets/Prefabs/", ScenePath = "Assets/Scenes/HarlowCreek.unity", Cfg = "Assets/Settings/";
     static readonly StringBuilder log = new StringBuilder();
-    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c", "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca" };
+    static readonly string[] Flat = { "grass_a", "grass_b", "fern", "wires", "pistol", "shotgun", "rifle", "dynamite", "medkit", "ammobox", "pine_a", "pine_b", "pine_c", "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca", "arbalet", "alev", "civi", "matkap", "tufek", "ok", "avm_sus" };
     static readonly string[] People = { "wade", "nora", "eli", "june", "inf_miner", "inf_plaid", "inf_heavy", "inf_woman", "inf_suit", "sp_kazici", "sp_ciglik", "sp_ciger" };
     const string LiveFabs = "Assets/Resources/Fab/", LiveMats = "Assets/Resources/Mat/";
-    static readonly string[] NewPeople = { "inf_kosucu", "inf_zirhli", "inf_kor", "sp_kancaci", "sp_katranci", "sp_grizu" }, NewProps = { "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca" }, NewArms = { "wade_eller", "nora_eller", "eli_eller", "june_eller" }, NewFx = { "fx_drop", "fx_spray", "fx_pool", "fx_akan", "fx_fiskiye", "yara" };
+    static readonly string[] NewPeople = { "inf_kosucu", "inf_zirhli", "inf_kor", "sp_kancaci", "sp_katranci", "sp_grizu" }, NewProps = { "helmet", "gib_a", "gib_b", "gib_c", "stump", "bicak", "pala", "balta", "katana", "m4", "m1911", "m870", "kovan", "kovan45", "kartus", "kesik", "kafatasi_a", "kafatasi_b", "beyin", "bagirsak", "kaburga", "zincir", "kanca", "arbalet", "alev", "civi", "matkap", "tufek", "ok", "avm", "avm_sus" }, NewArms = { "wade_eller", "nora_eller", "eli_eller", "june_eller" }, NewFx = { "fx_drop", "fx_spray", "fx_pool", "fx_akan", "fx_fiskiye", "yara" };
     static bool fresh;
 
     [Serializable] class MapData { public string name, state; public string[] statics; public PropData[] props; public LightData[] lights; public ItemData[] items; public V[] start, path; public InstData[] instances; }
@@ -72,7 +72,8 @@ public static class Setup
         if (Tex("inf_kosucu_hair_A") != null) Lit("inf_kosucu_hair", "inf_kosucu_hair", Color.white, true, 0);
         Lit("gore", "gore", Color.white, false, 0);
         Lit("celik", "celik", Color.white, false, 0);
-        foreach (var n in new[] { "m4", "m1911", "m870", "reddot", "susturucu", "fisek", "kesik", "kafa", "bagir" }) Lit(n, n, Color.white, false, 0);
+        foreach (var n in new[] { "m4", "m1911", "m870", "reddot", "susturucu", "fisek", "kesik", "kafa", "bagir", "arbalet", "alev", "civi", "matkap", "tufek" }) Lit(n, n, Color.white, false, 0);
+        Lit("avmtabela", "avmtabela", Color.white, false, 2.4f);
         foreach (var h in new[] { "7a1a16", "a8761a", "2b2d2f" })
         {
             ColorUtility.TryParseHtmlString("#" + h, out var c);
@@ -103,6 +104,17 @@ public static class Setup
     {
         log.AppendLine(s);
         File.WriteAllText("KurulumRaporu.txt", log.ToString());
+    }
+
+    [MenuItem("EMBERDEAD/Oyunu paketle (arkadaşlara gönder)")]
+    public static void Package()
+    {
+        const string dir = "Build/EMBERDEAD/";
+        Directory.CreateDirectory(dir);
+        var r = BuildPipeline.BuildPlayer(new[] { ScenePath }, dir + "EMBERDEAD.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        bool ok = r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
+        EditorUtility.DisplayDialog("EMBERDEAD", ok ? "Oyun hazır. Build/EMBERDEAD klasörünü ziple, arkadaşlarına gönder." : "Paketlenemedi. Console'daki kırmızı hatalara bak.", "Tamam");
+        if (ok) EditorUtility.RevealInFinder(dir + "EMBERDEAD.exe");
     }
 
     [MenuItem("EMBERDEAD/Projeyi baştan kur")]

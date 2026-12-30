@@ -18,6 +18,41 @@ public class BotBrain
     }
 
     Vector3? order;
+    Vector3 roam;
+    float roamT;
+
+    void Wander(Survivor player)
+    {
+        roamT = Random.Range(5f, 12f);
+        var path = Game.Map.path;
+        float all = Director.Length(path), here = Director.Progress(player.Position) * all;
+        for (int i = 0; i < 6; i++)
+        {
+            Vector3 p = Director.Along(path, Mathf.Clamp(here + Random.Range(-4f, 11f), 0, all)) + new Vector3(Random.Range(-6f, 6f), 0, Random.Range(-3f, 3f));
+            if (!NavMesh.SamplePosition(p, out var h, 2.5f, NavMesh.AllAreas) || Mathf.Abs(h.position.y - player.Position.y) > 2.6f) continue;
+            float d = Vector3.Distance(h.position, player.Position);
+            if (d < 3.5f || d > 13) continue;
+            roam = h.position;
+            return;
+        }
+        roam = me.Position;
+    }
+    Vector3 ghost;
+    float spook;
+
+    public bool Spook()
+    {
+        if (target != null || me.life != Life.Up) return false;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 p = me.Position + Quaternion.Euler(0, me.yaw + Random.Range(-70f, 70f), 0) * Vector3.forward * Random.Range(9f, 16f);
+            if (!NavMesh.SamplePosition(p, out var h, 3, NavMesh.AllAreas) || !Layers.Clear(me.Eye, h.position + Vector3.up * 1.3f) || Friendly(h.position + Vector3.up * 1.3f)) continue;
+            ghost = h.position + Vector3.up * 1.3f;
+            spook = Random.Range(2.2f, 3.4f);
+            return true;
+        }
+        return false;
+    }
 
     public void Drive(ref Cmd c, float dt, Vector3 to)
     {
@@ -69,17 +104,31 @@ public class BotBrain
             goal = Game.Map.cage + Quaternion.Euler(0, me.id * 90, 0) * new Vector3(0.55f, 0, 0.55f);
             Walk(ref c, dt, 0.4f);
         }
+        else if (Talk.Stay)
+        {
+            goal = Talk.Post(me);
+            Walk(ref c, dt, 0.8f);
+            c.crouch = target == null && !Director.Danger && player != null && player.crouching;
+        }
         else if (player != null && player.Alive && !player.Equals(me))
         {
-            float a = player.yaw + 150 + me.id * 40;
-            Vector3 spot = player.Position + Quaternion.Euler(0, a, 0) * Vector3.forward * 2.8f;
             float far = Vector3.Distance(player.Position, me.Position);
+            bool near = Director.Danger || player.life == Life.Down || far > 17;
+            if ((roamT -= dt) <= 0 || Vector3.Distance(roam, player.Position) > 16) Wander(player);
+            Vector3 spot = near ? player.Position + Quaternion.Euler(0, player.yaw + 150 + me.id * 40, 0) * Vector3.forward * 3.4f : roam;
             if (far > 45) { Teleport(player); return; }
-            if (Vector3.Distance(spot, goal) > 1.5f && far > 3.6f) goal = spot;
-            Walk(ref c, dt, far > 5 ? 0.8f : 1.6f);
+            if (Vector3.Distance(spot, goal) > 1.5f && (!near || far > 4.4f)) goal = spot;
+            Walk(ref c, dt, near ? far > 5 ? 0.8f : 1.8f : 1);
+            if (player.moving && far < 1.7f && Vector3.Dot(player.Moving.normalized, (me.Position - player.Position).normalized) > 0.2f)
+            {
+                Vector3 side3 = Vector3.Cross(Vector3.up, player.Moving.normalized), off = me.Position - player.Position;
+                Vector3 away = (side3 * (Vector3.Dot(off, side3) >= 0 ? 1 : -1) + player.Moving.normalized * 0.8f).normalized;
+                Vector3 own = Quaternion.Euler(0, -me.yaw, 0) * away;
+                c.move = new Vector2(own.x, own.z);
+            }
             bool quiet = target == null && !Director.Danger;
-            if (far < 9 && quiet) { c.crouch = player.crouching; c.walk = player.cmd.walk || !player.moving; }
-            if (far > 8.5f || (player.sprinting && far > 4)) c.sprint = target == null;
+            if (far < 9 && quiet) { c.crouch = player.crouching; c.walk = player.cmd.walk || !near; }
+            if (far > 15 || (player.sprinting && far > 9)) c.sprint = target == null;
         }
         else
         {
@@ -92,6 +141,7 @@ public class BotBrain
 
         if (target != null)
         {
+            spook = 0;
             float d = threat;
             Vector3 p = target.AimPoint;
             LookAt(ref c, p, dt, 9);
@@ -107,9 +157,22 @@ public class BotBrain
                 c.fireDown = Time.time % 0.3f < 0.12f;
             }
         }
+        else if (spook > 0)
+        {
+            spook -= dt;
+            ghost = Vector3.MoveTowards(ghost, me.Eye + Vector3.down * 0.3f, dt * 2.4f);
+            LookAt(ref c, ghost, dt, 9);
+            c.aim = true;
+            if (Vector3.Angle(me.AimDir, ghost - me.Eye) < 8 && !Friendly(ghost) && !(player != null && player != me && Vector3.Angle(me.AimDir, player.Chest - me.Eye) < 12))
+            {
+                c.fire = true;
+                c.fireDown = Time.time % 0.3f < 0.12f;
+            }
+            return;
+        }
         else
         {
-            Vector3 look = c.move.sqrMagnitude > 0.1f ? me.Eye + (goal - me.Position).normalized * 6 : player != null ? player.Eye + Quaternion.Euler(0, player.yaw + Mathf.Sin(Time.time * 0.4f + side) * 70, 0) * Vector3.forward * 12 : me.Eye + me.AimDir;
+            Vector3 look = c.move.sqrMagnitude > 0.1f ? me.Eye + (goal - me.Position).normalized * 6 : player != null ? me.Eye + Quaternion.Euler(0, Mathf.Atan2(me.Position.x - player.Position.x, me.Position.z - player.Position.z) * Mathf.Rad2Deg + Mathf.Sin(Time.time * 0.4f + side) * 70, 0) * Vector3.forward * 12 : me.Eye + me.AimDir;
             look.y = me.Eye.y - 0.3f;
             LookAt(ref c, look, dt, 3.5f);
         }

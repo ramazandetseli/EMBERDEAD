@@ -13,7 +13,19 @@ Sonuç `KurulumRaporu.txt` dosyasına yazılır. Baştan kurmak için menüde EM
 
 ## Tuşlar
 
-WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1 ana silah, 2 tabanca, 4 kesici alet (bıçak her zaman yanında; elindeyken sol tık savurma, sağ tık ağır vuruş), Q sıradaki silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, F basılıyken fare tekerleği fener ışığı, Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma.
+WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V veya orta tık itme, Shift koşma, sol Alt sessiz yürüme, Ctrl eğilme, R doldur, E kullan ve kaldır, H iyileş, 1 ana silah, 2 tabanca, 4 kesici alet (bıçak her zaman yanında; elindeyken sol tık savurma, sağ tık ağır vuruş), Q sıradaki silah, T tabancaya susturucu tak/çıkar, 3 dinamit, F fener, F basılıyken fare tekerleği fener ışığı, X basılı tut, fareyi seçeneğe sürükle, bırak: konuş. Esc durdur. Menüdeki düğmeyle sağ tık yeniden itme olur. Oyun kolu: LT nişan, LB itme, sol çubuğa basınca koşma, yön tuşu sol ve sağ çubuk konuşma.
+
+Bütün klavye ve fare tuşları oyun içinde Tuşlar ekranından değiştirilir. Unity editöründe F1 arbalet, F2 av tüfeği, F3 çivi tabancası, F4 alev püskürtücü, F5 kaya matkabı verir (derlenmiş oyunda yoktur).
+
+## Arkadaşlarla oynamak
+
+1. Herkeste aynı sürüm olmalı (aynı commit ya da aynı exe).
+2. Bir kişi menüden Arkadaşlarla oyna > Oda kur der. Ekranda adresleri yazar.
+3. Diğerleri aynı ekranda odayı listeden seçer ya da adresi yazıp Katıl der, karakterini seçer.
+4. Oda sahibi Oyunu başlat der. Oyun başladıktan sonra yeni kişi giremez.
+
+Aynı evde değilseniz hepiniz Radmin VPN ya da Hamachi ile aynı ağa girin. Windows güvenlik duvarı sorarsa izin verin (TCP 27850, UDP 27851).
+Unity kurmak istemeyen arkadaş için: Unity'de EMBERDEAD > Oyunu paketle, çıkan Build/EMBERDEAD klasörünü gönderin.
 
 ## Kod
 
@@ -26,9 +38,19 @@ WASD hareket, fare nişan, sol tık ateş, sağ tık basılı nişan alma, V vey
 - `Ragdoll.cs`: ölen zombinin fizikle düşmesi
 - `Director.cs`: sürü ve gerilim yönetimi
 - `Weapon.cs`: silah değerleri, şarjör adımları, ateş
+- `Special.cs`: arbalet oku, alev, matkap, yeni silahların sesleri
+- `Stride.cs`: zombi yürüyüşü (yere kilitlenen ayak, kalça, denge adımı) ve `Jolt` (kurşun, kesici sarsıntısı)
+- `Blade.cs`: kesici savurma, ete saplanma, çekip çıkarma
+- `Mall.cs`: AVM ve tünel bölümü, yanan variller, anonslar
+- `Net.cs`: arkadaşlarla oynama (oda, bağlantı, mesajlar). Zombileri oda sahibi yönetir
+- `Keys.cs`: tuş atama, bas/aç-kapa seçenekleri, kayıt
 - `Blade.cs`: bıçak, pala, katana, balta savurma ve isabet
 - `Score.cs`: tehlikeye göre müzik katmanları, dövüş sonrası sessizlik
 - `Bark.cs`: arkadaş replikleri ve altyazı
+- `Talk.cs`: konuşma çarkı, arkadaş cevapları, hikâye sahneleri
+- `Vision.cs`: dumandan gelen halüsinasyonlar, sahte sürü
+- `Radar.cs`: mini harita, arkadaşların görünmesi ve uzaklaşınca kaybolması
+- `Lang.cs`: Türkçe ve İngilizce metin. Yazılar `Assets/Resources/Metin` klasöründe
 - `Walls.cs`: duvar yazıları
 - `Mood.cs`: renk, karanlık, şimşek ve gök gürültüsü
 - `Handling.cs`: harekete göre saçılma, tepme, nişan salınımı

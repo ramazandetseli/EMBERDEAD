@@ -27,6 +27,29 @@ public class Director : MonoBehaviour
 
     public static void Say(string s) { Message = s; MessageTime = 5; }
 
+    public static void Echo(string cue, string sound, Vector3 at)
+    {
+        if (cue != "") Score.Cue(cue, 0.8f);
+        if (sound == "tank") { Sfx.Play("zk_roar", at, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
+        else if (sound != "") Sfx.Play(sound, at, 0.9f, 160, 1, 2, 1.1f);
+    }
+
+    static void Announce(string cue, float vol, string sound = null, Vector3 at = default)
+    {
+        Score.Cue(cue, vol);
+        Net.Cue(cue, sound, at);
+    }
+
+    public static float Crew
+    {
+        get
+        {
+            int n = 0;
+            foreach (var s in Survivor.All) if (s.Alive) n++;
+            return n >= 4 ? 1 : n == 3 ? 0.85f : n == 2 ? 0.68f : 0.5f;
+        }
+    }
+
     public static void Stress(Survivor s, float dmg)
     {
         if (I != null) I.stress[s.id] = Mathf.Min(1, I.stress[s.id] + dmg / 45f);
@@ -42,9 +65,11 @@ public class Director : MonoBehaviour
     public static void Horde(int n)
     {
         if (I == null) return;
+        n = Mathf.CeilToInt(n * Crew);
         for (int i = 0; i < n; i++) I.queue.Enqueue(Mix(0.25f));
-        Score.Cue("cue_horde", I.finale ? 0.55f : 0.95f);
-        Sfx.Play("horde", Behind(34), 0.9f, 160, 1, 2, 1.1f);
+        Vector3 from = Behind(34);
+        Announce("cue_horde", I.finale ? 0.55f : 0.95f, "horde", from);
+        Sfx.Play("horde", from, 0.9f, 160, 1, 2, 1.1f);
         Bark.Any("contact", 0.9f, 2.6f);
         I.spawnT = Mathf.Max(I.spawnT, 2.2f);
     }
@@ -67,7 +92,7 @@ public class Director : MonoBehaviour
 
     static Kind Mix(float rare)
     {
-        float far = Game.Player != null ? Progress(Game.Player.Position) : 0, r = Random.value / (rare * (0.6f + 0.6f * far));
+        float far = Game.Player != null ? Mathf.Clamp01(Mall.Town(Game.Player.Position)) : 0, r = Random.value / (rare * (0.6f + 0.6f * far));
         return r < 0.3f ? Kind.Kosucu : r < 0.55f ? Kind.Surungen : r < 0.78f ? Kind.Zirhli : r < 1 ? Kind.Kor : Kind.Common;
     }
 
@@ -83,15 +108,26 @@ public class Director : MonoBehaviour
     {
         var path = Game.Map.path;
         float total = Length(path);
-        for (float d = 58; d < total - 6; d += Random.Range(4, 6.6f))
+        float thin = Crew;
+        for (float d = Mall.On ? 34 : 58; d < total - 6; d += Random.Range(3.2f, 5.4f) / thin)
         {
             Vector3 p = Along(path, d);
-            int n = Random.value < 0.25f ? 3 : 1;
+            int n = Random.value < 0.25f * thin && d > 70 ? 3 : 1;
             for (int i = 0; i < n; i++)
             {
-                Vector3 q = p + new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-4f, 4f));
-                if (NavMesh.SamplePosition(q, out var h, 5, NavMesh.AllAreas) && Connected(h.position)) Zombie.Spawn(d > 75 ? Mix(0.25f + 0.35f * d / total) : Kind.Common, h.position, Random.Range(0, 360), false);
+                Vector3 q = p + (Mall.On && d > Mall.Extra - 70 && d < Mall.Extra ? new Vector3(Random.Range(-2.4f, 2.4f), 0, Random.Range(-3f, 3f)) : new Vector3(Random.Range(-15f, 15f), 0, Random.Range(-4f, 4f)));
+                if (NavMesh.SamplePosition(q, out var h, 5, NavMesh.AllAreas) && Connected(h.position)) Zombie.Spawn(d > 75 + Mall.Extra ? Mix(0.25f + 0.35f * d / total) : Kind.Common, h.position, Random.Range(0, 360), false);
             }
+        }
+        if (Mall.On) Church();
+    }
+
+    public static void Church()
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            Vector3 q = new Vector3(-21.5f + Random.Range(-5f, 5f), 0.3f, 97 + Random.Range(-3.4f, 3.4f));
+            if (NavMesh.SamplePosition(q, out var h, 1.2f, NavMesh.AllAreas) && I.Connected(h.position)) Zombie.Spawn(Kind.Common, h.position, 180 + Random.Range(-25f, 25f), false).Sleep();
         }
     }
 
@@ -106,6 +142,7 @@ public class Director : MonoBehaviour
         float dt = Time.deltaTime;
         MessageTime -= dt;
         Bark.Tick();
+        Talk.Tick(dt);
         Shake = Mathf.MoveTowards(Shake, 0, dt * 1.6f);
 #if UNITY_EDITOR
         if (Gosteri.On != null) return;
@@ -122,6 +159,7 @@ public class Director : MonoBehaviour
         for (int i = 0; i < 4; i++) { stress[i] = Mathf.MoveTowards(stress[i], 0, dt * 0.035f); peak = Mathf.Max(peak, stress[i]); }
         dangerT = awake > 2 ? 3 : dangerT - dt;
         Danger = dangerT > 0;
+        if (Net.Guest) return;
         if (peak > 0.85f && relax <= 0 && !finale) { relax = Random.Range(30f, 45f); queue.Clear(); }
         relax -= dt;
 
@@ -132,15 +170,15 @@ public class Director : MonoBehaviour
         }
         if (hordeTimer <= 0)
         {
-            hordeTimer = finale ? Random.Range(21f, 28f) : Random.Range(75f, 125f);
-            Horde(finale ? 10 : Random.Range(19, 27));
+            hordeTimer = finale ? Random.Range(19f, 26f) : Random.Range(60f, 100f);
+            Horde(finale ? 13 : Random.Range(20, 29));
         }
         if (specialTimer <= 0)
         {
             specialTimer = finale ? Random.Range(16f, 26f) : Random.Range(22f, 36f);
             queue.Enqueue(Special());
         }
-        float progress = Game.Player != null ? Progress(Game.Player.Position) : 0;
+        float progress = Game.Player != null ? Mall.Town(Game.Player.Position) : 0;
         if (!tankDone && progress > 0.6f) { tankDone = true; queue.Enqueue(Kind.Kazici); }
         if (finale && finaleTanks == 0 && Game.ElevatorTime < 38) { finaleTanks++; queue.Enqueue(Kind.Kazici); }
 
@@ -154,12 +192,12 @@ public class Director : MonoBehaviour
                 var k = queue.Dequeue();
                 var z = Zombie.Spawn(k, p, Random.Range(0, 360), k != Kind.Ciglik);
                 if (k == Kind.Ciglik) { z.hunter = true; z.Hunt(null, false); }
-                if (k == Kind.Ciglik) Score.Cue("cue_ciglik", 0.7f);
-                if (k == Kind.Ciger) Score.Cue("cue_ciger", 0.7f);
-                if (k == Kind.Kanca) Score.Cue("cue_kanca", 0.75f);
-                if (k == Kind.Katran) Score.Cue("cue_katran", 0.75f);
-                if (k == Kind.Grizu) Score.Cue("cue_grizu", 0.75f);
-                if (k == Kind.Kazici) { Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); }
+                if (k == Kind.Ciglik) Announce("cue_ciglik", 0.7f);
+                if (k == Kind.Ciger) Announce("cue_ciger", 0.7f);
+                if (k == Kind.Kanca) Announce("cue_kanca", 0.75f);
+                if (k == Kind.Katran) Announce("cue_katran", 0.75f);
+                if (k == Kind.Grizu) Announce("cue_grizu", 0.75f);
+                if (k == Kind.Kazici) { Sfx.Play("zk_roar", p + Vector3.up * 2, 1, 220, 0.9f, 3); Sfx.Music("tank_music"); Net.Cue("", "tank", p + Vector3.up * 2); }
             }
         }
     }
@@ -181,7 +219,7 @@ public class Director : MonoBehaviour
             var s = up[Random.Range(0, up.Count)];
             float a = Random.Range(0, Mathf.PI * 2), r = Random.Range(min, min + 24);
             Vector3 p = s.Position + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
-            if (!finale && Random.value < 0.7f) p = Behind(r) + new Vector3(Random.Range(-13f, 13f), 0, 0);
+            if (!finale && Random.value < 0.7f) p = Behind(r) + (Mall.Hidden(s.Position) ? new Vector3(Random.Range(-3f, 3f), -1.6f, Random.Range(-3f, 3f)) : new Vector3(Random.Range(-13f, 13f), 0, 0));
             if (!NavMesh.SamplePosition(p, out var h, 4, NavMesh.AllAreas) || !Connected(h.position)) continue;
             bool seen = false;
             foreach (var o in up)

@@ -16,15 +16,19 @@ public class Cue
     }
 }
 
+public enum Sort { Gun, Bolt, Long, Nail, Flame, Drill }
+
 public class WeaponDef
 {
+    public Sort sort;
+    public bool scope, hip;
     public string model, title, audio;
     public int mag, pellets = 1, reserve;
     public float damage, interval, reload, spread, range = 90;
     public bool auto, perShell, dot, blade, two, stab;
     public string hit;
     public int targets;
-    public float reach, arc, roll, heavyTime, heavyHit, heavyArc, heavyRoll, armor, sever, tire;
+    public float reach, arc, roll, heavyTime, heavyHit, heavyArc, heavyRoll, armor, sever, tire, bite;
     public Vector3 gripR, gripL, muzzle, view, port, well, bolt;
     public float travel;
     public float loud = 1, noise, bloom, aimSpread, up, side, bias, settle, settleDelay, draw, raise, aimTime, aimMove, weight, aimFov, sightY, sightZ;
@@ -41,26 +45,26 @@ public class WeaponDef
     public static readonly WeaponDef Bicak = Tune(Edge("bicak", "BIÇAK", "blade_hit"), d =>
     {
         d.damage = 46; d.interval = 0.46f; d.reach = 1.7f; d.arc = 38; d.roll = 52; d.targets = 1; d.stab = true;
-        d.heavyTime = 0.8f; d.heavyHit = 2; d.heavyArc = 24; d.armor = 0.1f; d.sever = 0.1f; d.tire = 0.025f; d.weight = 0.15f; d.draw = 0.34f;
-        d.gripR = new Vector3(0, 0, -0.012f); d.view = new Vector3(0.17f, -0.2f, 0.4f);
+        d.heavyTime = 0.8f; d.heavyHit = 2; d.heavyArc = 24; d.armor = 0.1f; d.sever = 0.1f; d.bite = 0.17f; d.tire = 0.025f; d.weight = 0.15f; d.draw = 0.34f;
+        d.muzzle = new Vector3(0, 0, 0.17f); d.gripR = new Vector3(0, 0, -0.012f); d.view = new Vector3(0.17f, -0.2f, 0.4f);
     });
     public static readonly WeaponDef Pala = Tune(Edge("pala", "PALA", "blade_hit"), d =>
     {
         d.damage = 74; d.interval = 0.6f; d.reach = 2; d.arc = 55; d.roll = 62; d.targets = 3;
-        d.heavyTime = 0.98f; d.heavyHit = 1.8f; d.heavyArc = 30; d.heavyRoll = -10; d.armor = 0.3f; d.sever = 0.45f; d.tire = 0.05f; d.weight = 0.45f; d.draw = 0.45f;
+        d.heavyTime = 0.98f; d.heavyHit = 1.8f; d.heavyArc = 30; d.heavyRoll = -10; d.armor = 0.3f; d.sever = 0.45f; d.bite = 0.11f; d.tire = 0.05f; d.weight = 0.45f; d.draw = 0.45f;
         d.gripR = new Vector3(0, 0, -0.012f); d.view = new Vector3(0.19f, -0.24f, 0.4f);
     });
     public static readonly WeaponDef Katana = Tune(Edge("katana", "KATANA", "blade_hit"), d =>
     {
         d.damage = 96; d.interval = 0.64f; d.reach = 2.3f; d.arc = 68; d.roll = 70; d.targets = 4; d.two = true;
         d.heavyTime = 1.02f; d.heavyHit = 1.7f; d.heavyArc = 60; d.heavyRoll = -38; d.armor = 0.35f; d.sever = 0.8f; d.tire = 0.06f; d.weight = 0.5f; d.draw = 0.6f;
-        d.gripR = new Vector3(0, 0, 0.035f); d.gripL = new Vector3(0, 0, -0.105f); d.view = new Vector3(0.13f, -0.24f, 0.38f);
+        d.muzzle = new Vector3(0, 0, 0.5f); d.gripR = new Vector3(0, 0, 0.035f); d.gripL = new Vector3(0, 0, -0.105f); d.view = new Vector3(0.13f, -0.24f, 0.38f);
     });
     public static readonly WeaponDef Balta = Tune(Edge("balta", "YANGIN BALTASI", "axe_hit"), d =>
     {
         d.damage = 125; d.interval = 0.95f; d.reach = 2.15f; d.arc = 46; d.roll = 56; d.targets = 2; d.two = true;
-        d.heavyTime = 1.3f; d.heavyHit = 1.9f; d.heavyArc = 28; d.heavyRoll = -6; d.armor = 1; d.sever = 0.6f; d.tire = 0.09f; d.weight = 1; d.draw = 0.7f;
-        d.gripR = new Vector3(0, -0.004f, 0.04f); d.gripL = new Vector3(0, -0.012f, -0.2f); d.view = new Vector3(0.14f, -0.27f, 0.36f);
+        d.heavyTime = 1.3f; d.heavyHit = 1.9f; d.heavyArc = 28; d.heavyRoll = -6; d.armor = 1; d.sever = 0.6f; d.bite = 0.2f; d.tire = 0.09f; d.weight = 1; d.draw = 0.7f;
+        d.muzzle = new Vector3(0, -0.12f, 0.47f); d.gripR = new Vector3(0, -0.004f, 0.04f); d.gripL = new Vector3(0, -0.012f, -0.2f); d.view = new Vector3(0.14f, -0.27f, 0.36f);
     });
 
     public static WeaponDef Named(string n) => n == "pala" ? Pala : n == "katana" ? Katana : n == "balta" ? Balta : n == "bicak" ? Bicak : null;
@@ -89,20 +93,77 @@ public class WeaponDef
         loud = 0.95f, noise = 54, bloom = 0.27f, aimSpread = 0.26f, up = 0.82f, side = 0.46f, bias = 0.5f, settle = 6.5f, settleDelay = 0.11f, draw = 0.66f, raise = 0.29f, aimTime = 0.3f, aimMove = 0.7f, weight = 0.8f, aimFov = 41, sightY = 0.012f, sightZ = 0.22f,
         cues = new[] { new Cue(0.13f, "rifle_mag_out"), new Cue(0.36f, "pouch_rifle", 0.5f), new Cue(0.62f, "rifle_mag_in", 0.85f), new Cue(0.83f, "rifle_bolt_release", 0.9f, true) }
     };
+
+    public bool small => this == Pistol || sort == Sort.Nail;
+    static Cue[] Four(string a, string b, string c, string d) => new[] { new Cue(0.13f, a), new Cue(0.36f, b, 0.5f), new Cue(0.64f, c, 0.85f), new Cue(0.84f, d, 0.85f) };
+
+    public static readonly WeaponDef Arbalet = new WeaponDef
+    {
+        sort = Sort.Bolt, model = "arbalet", title = "ARBALET", audio = "rifle", mag = 1, reserve = 18, damage = 240, interval = 0.4f, reload = 2.15f, spread = 0.7f, range = 90, scope = true,
+        gripR = new Vector3(0, -0.165f, -0.02f), gripL = new Vector3(0, -0.075f, 0.225f), muzzle = new Vector3(0, -0.018f, 0.55f), view = new Vector3(0.11f, -0.12f, 0.31f), port = new Vector3(0, 0, 0.1f),
+        well = new Vector3(0, 0, 0.13f), bolt = new Vector3(0, -0.01f, 0.09f), travel = 0,
+        loud = 0.5f, noise = 9, bloom = 0.1f, aimSpread = 0.08f, up = 1.9f, side = 0.5f, bias = 0.1f, settle = 7, settleDelay = 0.08f, draw = 0.75f, raise = 0.33f, aimTime = 0.36f, aimMove = 0.6f, weight = 0.8f, aimFov = 22, sightY = 0.038f, sightZ = 0.3f,
+        cues = Four("rifle_charge", "pouch_rifle", "rifle_mag_in", "rifle_bolt_release")
+    };
+    public static readonly WeaponDef Tufek = new WeaponDef
+    {
+        sort = Sort.Long, model = "tufek", title = "AV TÜFEĞİ", audio = "rifle", mag = 5, reserve = 35, damage = 185, interval = 1.35f, reload = 0.72f, spread = 1.3f, range = 140, perShell = true, scope = true,
+        gripR = new Vector3(0, -0.098f, -0.105f), gripL = new Vector3(0, -0.08f, 0.205f), muzzle = new Vector3(0, -0.032f, 0.757f), view = new Vector3(0.1f, -0.1f, 0.35f), port = new Vector3(0.015f, -0.02f, 0.06f),
+        well = new Vector3(0, -0.012f, 0.05f), bolt = new Vector3(0.066f, -0.08f, -0.074f), travel = 0.085f,
+        loud = 1, noise = 72, bloom = 0.2f, aimSpread = 0.03f, up = 5.2f, side = 1.2f, bias = 0.25f, settle = 4.6f, settleDelay = 0.12f, draw = 0.8f, raise = 0.36f, aimTime = 0.38f, aimMove = 0.55f, weight = 1, aimFov = 15, sightY = 0.018f, sightZ = 0.3f,
+        cues = new[] { new Cue(0.5f, "av_shell", 0.8f) }
+    };
+    public static readonly WeaponDef Civi = new WeaponDef
+    {
+        sort = Sort.Nail, model = "civi", title = "ÇİVİ TABANCASI", audio = "pistol", mag = 40, reserve = 240, damage = 27, interval = 0.12f, reload = 1.9f, spread = 1.5f, range = 30, auto = true,
+        gripR = new Vector3(0, -0.14f, -0.022f), gripL = new Vector3(-0.005f, -0.15f, 0.11f), muzzle = new Vector3(0, -0.031f, 0.38f), view = new Vector3(0.105f, -0.09f, 0.37f), port = new Vector3(0.03f, 0, 0.05f),
+        well = new Vector3(0, -0.17f, 0.12f), bolt = new Vector3(-0.03f, 0, 0.02f), travel = 0,
+        loud = 0.6f, noise = 17, bloom = 0.22f, aimSpread = 0.5f, up = 0.5f, side = 0.35f, bias = 0.2f, settle = 9, settleDelay = 0.07f, draw = 0.5f, raise = 0.22f, aimTime = 0.24f, aimMove = 0.8f, weight = 0.5f, aimFov = 47, sightY = 0.042f, sightZ = 0.36f,
+        cues = Four("pistol_mag_out", "pouch_pistol", "pistol_mag_in", "pistol_bolt_release")
+    };
+    public static readonly WeaponDef Alev = new WeaponDef
+    {
+        sort = Sort.Flame, model = "alev", title = "ALEV PÜSKÜRTÜCÜ", audio = "rifle", mag = 100, reserve = 200, damage = 6.5f, interval = 0.055f, reload = 3.1f, spread = 5, range = 8.5f, auto = true, hip = true,
+        gripR = new Vector3(0, -0.12f, -0.02f), gripL = new Vector3(0, -0.13f, 0.35f), muzzle = new Vector3(0, -0.03f, 0.69f), view = new Vector3(0.135f, -0.145f, 0.23f), port = new Vector3(0, 0, 0.1f),
+        well = new Vector3(0.034f, -0.16f, 0.16f), bolt = new Vector3(0.034f, -0.12f, 0.31f), travel = 0,
+        loud = 0.8f, noise = 38, bloom = 0, aimSpread = 1, up = 0.04f, side = 0.05f, settle = 9, settleDelay = 0.05f, draw = 0.9f, raise = 0.36f, aimTime = 0.3f, aimMove = 0.7f, weight = 1.1f, aimFov = 55, sightY = 0.05f, sightZ = 0.26f,
+        cues = Four("rifle_mag_out", "pouch_rifle", "rifle_mag_in", "rifle_bolt_release")
+    };
+    public static readonly WeaponDef Matkap = new WeaponDef
+    {
+        sort = Sort.Drill, model = "matkap", title = "KAYA MATKABI", audio = "rifle", mag = 90, reserve = 180, damage = 21, interval = 0.1f, reload = 2.8f, spread = 1, range = 1.65f, auto = true, hip = true, stab = true, hit = "body_flesh", armor = 1, sever = 0.8f,
+        gripR = new Vector3(0, -0.03f, -0.18f), gripL = new Vector3(0, -0.165f, 0.225f), muzzle = new Vector3(0, -0.03f, 0.77f), view = new Vector3(0.15f, -0.19f, 0.34f), port = new Vector3(0, 0, 0.1f),
+        well = new Vector3(0.06f, -0.12f, -0.02f), bolt = new Vector3(0.06f, -0.1f, 0), travel = 0,
+        loud = 0.8f, noise = 48, bloom = 0, aimSpread = 1, up = 0.05f, side = 0.1f, settle = 9, settleDelay = 0.05f, draw = 0.95f, raise = 0.4f, aimTime = 0.3f, aimMove = 0.7f, weight = 1.3f, aimFov = 55, sightY = 0.05f, sightZ = 0.26f,
+        cues = Four("rifle_mag_out", "gear_up", "rifle_mag_in", "rifle_charge")
+    };
+
+    public static readonly WeaponDef[] Rare = { Arbalet, Tufek, Civi, Alev, Matkap };
+    public static WeaponDef Long(string kind)
+    {
+        if (kind == "shotgun") return Shotgun;
+        if (kind == "rifle") return Rifle;
+        foreach (var d in Rare) if (d.model == kind) return d;
+        return null;
+    }
 }
 
 public class Weapon
 {
+    public AudioSource loop;
+    public float press, spin;
     public WeaponDef def;
     public int ammo, reserve;
     public float ready, reloading, heat, pump, jolt, fired = -9;
     public bool quiet, dry;
     public readonly Recoil recoil = new Recoil();
-    public float swing = -1, stick, rest = 9;
+    public float swing = -1, rest = 9, bite, yank, drag, hold, end = 1;
+    public Zombie victim;
     public bool heavy, blocked;
     public int combo;
     public readonly System.Collections.Generic.List<Zombie> struck = new System.Collections.Generic.List<Zombie>();
     int cue;
+    float whirl;
     bool pumped;
 
     public Weapon(WeaponDef d)
@@ -145,15 +206,20 @@ public class Weapon
     public void Tick(Survivor s, float dt)
     {
         ready -= dt;
+        press = Mathf.MoveTowards(press, 0, dt);
+        if (def.sort == Sort.Drill) { whirl = Mathf.MoveTowards(whirl, Time.time - fired < 0.2f ? 1 : 0, dt * 4); spin = Mathf.Repeat(spin + dt * whirl * 2400, 360); }
+        if (loop != null && Time.time - fired > 0.16f) Special.Hush(this);
         jolt = Mathf.MoveTowards(jolt, 0, dt * 6);
         heat = Mathf.MoveTowards(heat, 0, dt * (ready > -0.1f ? 3.5f : 8));
         if (pump > 0)
         {
             float before = pump;
             pump -= dt;
-            if (before > 0.38f && pump <= 0.38f) { Sfx.Own(s, "shotgun_pump_back", 0.8f, s.isPlayer ? 26 : 9); if (!pumped) Fx.Casing(s.PortPoint, s.AimRight, s.Position, true); }
-            if (before > 0.2f && pump <= 0.2f) { Sfx.Own(s, "shotgun_pump_forward", 0.85f, s.isPlayer ? 26 : 9); jolt = 0.6f; }
+            bool turn = def.sort == Sort.Long;
+            if (before > 0.38f && pump <= 0.38f) { Sfx.Own(s, turn ? "av_bolt_back" : "shotgun_pump_back", 0.8f, s.isPlayer ? 26 : 9); if (!pumped) Fx.Casing(s.PortPoint, s.AimRight, s.Position, !turn); }
+            if (before > 0.2f && pump <= 0.2f) { Sfx.Own(s, turn ? "av_bolt_fwd" : "shotgun_pump_forward", 0.85f, s.isPlayer ? 26 : 9); jolt = 0.6f; }
         }
+        if (def.sort == Sort.Bolt && ammo == 0 && reserve > 0 && reloading <= 0 && ready <= 0 && s.isPlayer && s.sprint < 0.2f) StartReload(s);
         if (reloading <= 0) return;
         reloading -= dt;
         float k = 1 - reloading / def.reload;
@@ -205,10 +271,25 @@ public class Weapon
         fired = Time.time;
         heat = Mathf.Min(heat + 1, 8);
         Vector3 muzzle = s.Muzzle;
-        Sfx.Shot(s, this, muzzle);
+        Net.Fire(s, this, muzzle);
+        if (def.sort != Sort.Gun)
+        {
+            Special.Sound(s, this, muzzle);
+            if (def.sort == Sort.Flame || def.sort == Sort.Drill)
+            {
+                if (def.sort == Sort.Flame) Flames.Spray(s, this, muzzle);
+                else Special.Grind(s, this);
+                recoil.Shot(def, 1);
+                s.OnShot();
+                if (ammo % 6 == 0) Director.Noise(s.Position, Noise, s);
+                return true;
+            }
+        }
+        else Sfx.Shot(s, this, muzzle);
         if (def.perShell) { pump = 0.46f + 0.14f; pumped = false; }
-        else Fx.Casing(s.PortPoint, s.AimRight, s.Position, false);
-        for (int i = 0; i < def.pellets; i++)
+        else if (def.sort == Sort.Gun) Fx.Casing(s.PortPoint, s.AimRight, s.Position, false);
+        if (def.sort == Sort.Bolt) Arrow.Shoot(s, def, muzzle);
+        else for (int i = 0; i < def.pellets; i++)
         {
             Vector2 r = Random.insideUnitCircle * spread;
             Vector3 dir = Quaternion.Euler(s.pitch + r.y, s.yaw + r.x, 0) * Vector3.forward;
@@ -216,7 +297,7 @@ public class Weapon
         }
         recoil.Shot(def, Handling.Kick(stance) * (quiet ? 0.8f : 1));
         s.OnShot();
-        Fx.Muzzle(muzzle, s.AimDir, s.isPlayer, quiet);
+        if (def.sort != Sort.Bolt) Fx.Muzzle(muzzle, s.AimDir, s.isPlayer, quiet || def.sort == Sort.Nail);
         Director.Noise(s.Position, Noise, s);
         return true;
     }
@@ -233,11 +314,23 @@ public class Weapon
                 return;
             }
             var zone = hit.collider.GetComponent<HitZone>();
+            if (zone != null && zone.owner.fake)
+            {
+                if (s.isPlayer) zone.owner.Vanish();
+                left -= hit.distance + 0.55f;
+                from = hit.point + dir * 0.55f;
+                if (left <= 0) return;
+                pass--;
+                continue;
+            }
             if (zone != null)
             {
-                float fall = Mathf.Lerp(1, def.perShell ? 0.25f : 0.6f, Mathf.Clamp01(hit.distance / def.range * 1.6f));
+                float fall = Mathf.Lerp(1, def.pellets > 1 ? 0.25f : def.sort == Sort.Long ? 0.9f : 0.6f, Mathf.Clamp01(hit.distance / def.range * 1.6f));
+                Zombie.Caliber = def.sort == Sort.Long ? 1.5f : def.pellets > 1 && hit.distance < 6 && index == 0 ? 0.8f : 0;
                 zone.owner.Hurt(dmg * zone.mult * fall, hit.point, dir, s, zone.mult > 1.5f);
-                dmg *= 0.55f;
+                Zombie.Caliber = 0;
+                if (def.sort == Sort.Nail && !zone.owner.dead) zone.owner.Nail(0.8f);
+                dmg *= def.sort == Sort.Long ? 0.8f : 0.55f;
                 left -= hit.distance;
                 from = hit.point + dir * 0.55f;
                 if (index == 0 && pass == 0) Fx.Tracer(muzzle, hit.point);

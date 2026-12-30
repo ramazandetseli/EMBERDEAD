@@ -12,6 +12,7 @@ public class Dynamite : MonoBehaviour
 
     public static void Throw(Vector3 at, Vector3 v, Survivor by)
     {
+        Net.Throw(by, at, v);
         var g = Bank.Make("dynamite", null);
         g.transform.position = at;
         g.layer = Layers.Item;
@@ -78,7 +79,7 @@ public static class Blast
         if (far > 25) Sfx.Play("amb_explosion_far", up, 1, 500, 1, 3, far / 343);
         Director.Quake(at, 1);
         Director.Noise(at, 85, null);
-        for (int i = Zombie.All.Count - 1; i >= 0; i--)
+        for (int i = Net.Guest ? -1 : Zombie.All.Count - 1; i >= 0; i--)
         {
             var z = Zombie.All[i];
             float d = Vector3.Distance(z.transform.position, at);
@@ -86,6 +87,7 @@ public static class Blast
         }
         foreach (var s in Survivor.All.ToArray())
         {
+            if (s.remote) continue;
             float d = Vector3.Distance(s.Position, at);
             if (d < radius * 0.7f && Layers.Clear(at + Vector3.up * 0.4f, s.Chest)) { s.Hurt(38 * (1 - d / radius), at); s.Knock((s.Position - at).normalized * 6 + Vector3.up * 3); }
         }
@@ -102,6 +104,7 @@ public class DustCloud : MonoBehaviour
 
     public static void Make(Vector3 at, float r, float life)
     {
+        Net.Dust(at, r, life);
         var d = new GameObject("dust").AddComponent<DustCloud>();
         d.transform.position = at;
         d.radius = r;
@@ -121,8 +124,9 @@ public class DustCloud : MonoBehaviour
         tick = 0.5f;
         foreach (var s in Survivor.All)
         {
-            if (!s.Alive || Vector3.Distance(s.Eye, transform.position) > radius) continue;
+            if (s.remote || !s.Alive || Vector3.Distance(s.Eye, transform.position) > radius) continue;
             s.dust = Mathf.Min(1.6f, s.dust + 0.5f);
+            s.haze = Mathf.Min(1, s.haze + 0.06f);
             s.Hurt(2, transform.position);
         }
     }

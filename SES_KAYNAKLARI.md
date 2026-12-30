@@ -430,3 +430,11 @@ AR-15, 1911 ve Remington 870 atışlarının ve mekanik seslerinin ana kaydı: [
 ## Yapılan işlemler
 
 Kırpma, gürlük eşitleme, bazı seslerde hız değişimi ve katmanlama. Yakın atışlar üç ayrı kayıttan (patlama, gövde, mekanizma) karıştırıldı; yankı kuyrukları oyunda mekâna göre ayrıca çalınıyor.
+
+## Aralık 2026 eklemeleri
+
+- `pistol_shot`, `rifle_shot`, `shotgun_shot`: aynı Free Firearm Sound Library kayıtlarından, daha az işlenerek yeniden hazırlandı.
+- `av_*` (av tüfeği atışı, sürgü, fişek): Tikka T3 .30-06 kayıtları, aynı kütüphane (depodaki LICENSE geçerli).
+- `loop_alev`, `alev_ates`: Freesound CC0 [395039](https://freesound.org/s/395039/), [572395](https://freesound.org/s/572395/), [244229](https://freesound.org/s/244229/), brandonMccoy/ZombiePlague deposunun hazırladığı kesimler.
+- `loop_ates`: ChrisWu132/game-sfx deposundaki opengameart/campfire kaydı.
+- `Konusma/`, `tr_zsoz_*`, `tr_anons_*`, `en_*`: Piper ile üretilen yapay seslerdir, gerçek oyuncu kaydı değildir. Modeller: tr fettah ve fahrettin (CC0), en joe (CC0), norman, bryce, ljspeech (kamu malı).

@@ -43,7 +43,7 @@ public class Pilot : MonoBehaviour
         if (p == null || p.brain == null) return false;
         float far = Director.Length(Game.Map.path);
         if (!Game.LeftSafeRoom && p.t > 14) foreach (var u in Usable.All) if (u is SafeDoor) { u.Use(s); break; }
-        if (p.t < 14) foreach (var u in Usable.All.ToArray()) if (u is Pickup k && (k.kind != "shotgun" && k.kind != "rifle" || s.primary == null) && u.Prompt(s) != null && Vector3.Distance(u.transform.position, s.Position) < 9) { u.Use(s); break; }
+        if (p.t < 14) foreach (var u in Usable.All.ToArray()) if (u is Pickup k && (WeaponDef.Long(k.kind) == null || s.primary == null) && u.Prompt(s) != null && Vector3.Distance(u.transform.position, s.Position) < 9) { u.Use(s); break; }
         float at = Director.Progress(s.Position) * far;
         if (p.t > 16) p.goal = Mathf.Max(p.goal, at + 8);
         Vector3 g = Director.Along(Game.Map.path, Mathf.Min(p.goal, far - 1));

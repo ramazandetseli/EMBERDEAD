@@ -10,7 +10,7 @@ public class Gun
     }
 
     readonly Transform root;
-    readonly Part slide, mag, pump, can, shell;
+    readonly Part slide, mag, pump, can, shell, bolt, cord, slack, bit;
 
     public Gun(Transform root)
     {
@@ -23,9 +23,14 @@ public class Gun
             else if (t.name == "Pump") pump = p;
             else if (t.name == "Can") can = p;
             else if (t.name == "Shell") shell = p;
+            else if (t.name == "Bolt") bolt = p;
+            else if (t.name == "String") cord = p;
+            else if (t.name == "Slack") slack = p;
+            else if (t.name == "Bit") bit = p;
         }
         Show(can, false);
         Show(shell, false);
+        Show(slack, false);
     }
 
     static void Show(Part p, bool on)
@@ -44,7 +49,17 @@ public class Gun
         float since = Time.time - w.fired, back = since < 0.022f ? since / 0.022f : Mathf.Clamp01(1 - (since - 0.022f) / 0.05f), rack = Survivor.Pump(w), k = w.Progress;
         bool swap = w.reloading > 0 && !d.perShell;
         if (!d.perShell && w.ammo == 0 && since > 0.02f && !(swap && k > d.cues[3].at)) back = 1;
-        Shift(slide, Vector3.back * (d.perShell ? rack : back * d.travel));
+        if (bit != null) bit.t.localRotation = Quaternion.AngleAxis(w.spin, bit.t.parent.InverseTransformDirection(root.forward)) * bit.turn;
+        if (d.sort == Sort.Bolt)
+        {
+            bool busy = w.reloading > 0, set = !busy && w.ammo > 0, tight = set || busy && k > 0.3f;
+            Show(cord, tight);
+            Show(slack, !tight);
+            Show(bolt, set || busy && k > d.cues[1].at + 0.06f);
+            Shift(bolt, busy && k < d.cues[2].at ? hand - d.well : Vector3.zero);
+            return;
+        }
+        Shift(slide, Vector3.back * (d.sort == Sort.Long ? rack / 0.1f * d.travel : d.perShell ? rack : back * d.travel));
         Shift(pump, Vector3.back * rack);
         Show(can, w.quiet);
         if (mag != null)

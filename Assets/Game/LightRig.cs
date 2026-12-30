@@ -35,13 +35,14 @@ public class LightRig : MonoBehaviour
             var l = map.lamps[i];
             if (l == null) continue;
             float d = Vector3.Distance(at, l.transform.position);
-            bool on = d < 70;
+            float reach = i >= Mall.First ? 30 : 70;
+            bool on = d < reach && (i >= Mall.First || !Mall.Inside(at));
             if (l.enabled != on) l.enabled = on;
             if (!on) continue;
             float f = 1;
             if (map.lampKinds[i] == "flash") f = Mathf.Sin(t * 9 + phase[i]) > 0 ? 1 : 0.05f;
             else if (Broken(i)) { float q = Mathf.PerlinNoise(t * 3.5f, phase[i]); f = q > 0.62f ? Mathf.PerlinNoise(t * 31, phase[i]) : 1; }
-            f *= Mathf.Clamp01((70 - d) / 12);
+            f *= Mathf.Clamp01((reach - d) / (i >= Mall.First ? 6 : 12));
             l.intensity = power[i] * f;
             bool cast = l.type == LightType.Spot && d < 26 && shadows < 3;
             if (cast) shadows++;

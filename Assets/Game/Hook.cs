@@ -18,6 +18,7 @@ public class Hook : MonoBehaviour
 
     public static Hook Throw(Zombie owner, Vector3 from, Vector3 dir)
     {
+        Net.Hook(owner, from, dir);
         var h = new GameObject("kanca").AddComponent<Hook>();
         h.owner = owner;
         h.at = from;
@@ -85,12 +86,12 @@ public class Hook : MonoBehaviour
             s.holder = this;
             act = Act.Drag;
             hurt = 0.9f;
-            s.Hurt(6, at);
+            if (!s.remote) s.Hurt(6, at);
             s.OnHooked();
             Fx.Blood(s.Chest, -dir, false, 40);
             Sfx.Play("zn_hook", s.Chest, 1, 60, 1, 3);
-            if (s.isPlayer) Director.Say("Kancaya takıldın! Kancacıyı vur ya da yanına gelince it (V)");
-            else { Bark.Say(s, "medic", 1); Director.Say(s.Name + " kancaya takıldı! Kancacıyı vur"); }
+            if (s.isPlayer) Director.Say(Lang.F("Kancaya takıldın! Kancacıyı vur ya da yanına gelince it ({0})", Lang.T(Keys.Name(global::Act.Shove))));
+            else { Bark.Say(s, "medic", 1); if (Radar.Link(s) > 0.5f) Director.Say(Lang.F("{0} kancaya takıldı! Kancacıyı vur", Talk.Name(s))); }
             return;
         }
         if (Physics.Raycast(at, dir, out var h, step + 0.1f, Layers.WorldMask, QueryTriggerInteraction.Ignore))
@@ -112,7 +113,7 @@ public class Hook : MonoBehaviour
         hurt -= dt;
         if (hurt > 0) return;
         hurt = 1.1f;
-        prey.Hurt(3, owner.transform.position);
+        if (!prey.remote) prey.Hurt(3, owner.transform.position);
         Fx.Splat(prey.Position + Vector3.up * 0.2f, Random.Range(0.25f, 0.5f));
     }
 

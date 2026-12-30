@@ -39,6 +39,9 @@ public abstract class Usable : MonoBehaviour
     public static void Try(Survivor s)
     {
         var u = Looked(s);
-        if (u != null) u.Use(s);
+        if (u == null) return;
+        var old = s.primary;
+        u.Use(s);
+        Net.Used(u, s, old);
     }
 }

@@ -34,11 +34,12 @@ public class Fx : MonoBehaviour
         mist = Make("mist", "fx_mist", 300, 0.25f, 0);
         spark = Make("spark", "fx_spark", 600, 1.2f, 0.06f);
         smoke = Make("smoke", "fx_smoke", 300, -0.03f, 0);
-        fire = Make("fire", "fx_fire", 200, -0.15f, 0);
+        fire = Make("fire", "fx_fire", 420, -0.15f, 0);
         dust = Make("dust", "fx_dust", 400, -0.005f, 0);
         chips = Make("chips", "fx_chip", 500, 1.5f, 0);
         ember = Make("ember", "fx_spark", 500, -0.06f, 0);
         drop = Make("drop", Bank.Mat("fx_drop") != null ? "fx_drop" : "fx_blood", 1600, 1, 0.028f);
+        drop.GetComponent<ParticleSystemRenderer>().maxParticleSize = 0.011f;
         spray = Make("spray", Bank.Mat("fx_spray") != null ? "fx_spray" : "fx_mist", 160, 0.3f, 0);
         flash = Make("flash", "fx_flash", 40, 0, 0);
         ash = Make("ash", "fx_ash", 700, 0.012f, 0);
@@ -336,16 +337,30 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Vector3 v = Cone(dir, 0.38f) * Random.Range(1.6f, 8.5f) + Vector3.up * Random.Range(0, 1.8f);
-            Emit(I.drop, at, v, Random.Range(0.012f, 0.042f), Random.Range(0.45f, 1), Red(Random.Range(0.7f, 1.5f)));
+            Emit(I.drop, at, v, Random.Range(0.007f, 0.023f), Random.Range(0.45f, 1), Red(Random.Range(0.7f, 1.5f)));
             if (i < 6) Land(at, v, Random.Range(0.12f, 0.38f));
         }
-        for (int i = 0; i < 8 * k; i++) Emit(I.drop, at, Cone(-dir + Vector3.up * 0.35f, 0.7f) * Random.Range(0.8f, 3.8f), Random.Range(0.01f, 0.028f), 0.55f, Red(1.2f));
+        for (int i = 0; i < 8 * k; i++) Emit(I.drop, at, Cone(-dir + Vector3.up * 0.35f, 0.7f) * Random.Range(0.8f, 3.8f), Random.Range(0.006f, 0.015f), 0.55f, Red(1.2f));
         Spurt(at, dir + Vector3.up * 0.12f + Random.insideUnitSphere * 0.12f, Random.Range(0.42f, 0.7f) * Mathf.Sqrt(k), Random.Range(0.16f, 0.24f));
         if (k > 0.8f) Spurt(at, -dir + Vector3.up * 0.4f + Random.insideUnitSphere * 0.3f, Random.Range(0.2f, 0.34f) * k, 0.14f);
-        Emit(I.spray, at + dir * 0.06f, dir * 1.2f, Random.Range(0.26f, 0.42f) * Mathf.Sqrt(k), 0.11f, Red(1.35f));
-        for (int i = 0; i < 4; i++) Emit(I.mist, at, dir * Random.Range(0.4f, 2) + Random.insideUnitSphere * 0.35f, Random.Range(0.24f, 0.55f) * k, Random.Range(0.3f, 0.6f), new Color(0.2f, 0.014f, 0.014f, 0.5f));
+        Emit(I.spray, at + dir * 0.06f, dir * 1.2f, Random.Range(0.13f, 0.2f), 0.09f, Red(1.2f));
+        for (int i = 0; i < 3; i++) Emit(I.mist, at + dir * 0.1f * i, dir * Random.Range(1f, 3.4f) + Random.insideUnitSphere * 0.3f, Random.Range(0.09f, 0.2f), Random.Range(0.18f, 0.36f), new Color(0.17f, 0.012f, 0.012f, 0.32f));
         Wall(at, dir + Vector3.down * 0.16f + Random.insideUnitSphere * 0.12f, 4.2f, Random.Range(0.45f, 0.85f) * k);
         if (Cam && (at - PlayerView.Cam.transform.position).sqrMagnitude < 4.4f) Hud.Splash(k);
+    }
+
+    public static void Through(Vector3 at, Vector3 dir, float power)
+    {
+        for (int i = 0; i < 34 * power; i++)
+        {
+            Vector3 v = Cone(dir, 0.16f) * Random.Range(5f, 15f) + Vector3.up * Random.Range(-0.3f, 1.2f);
+            Emit(I.drop, at, v, Random.Range(0.007f, 0.028f), Random.Range(0.4f, 0.9f), Red(Random.Range(0.6f, 1.3f)));
+            if (i % 4 == 0) Land(at, v, Random.Range(0.12f, 0.36f));
+        }
+        for (int i = 0; i < 3 * power; i++) Throw(at, Cone(dir, 0.3f) * Random.Range(4f, 8f) + Vector3.up * Random.Range(0.5f, 2), Random.Range(0.35f, 0.75f), Random.Range(0, 3));
+        Spurt(at, dir + Vector3.up * 0.08f, Random.Range(0.5f, 0.8f), 0.16f);
+        Wall(at, dir, 9, Random.Range(0.8f, 1.3f));
+        Wall(at, Cone(dir, 0.25f), 9, Random.Range(0.4f, 0.7f));
     }
 
     public static void Slash(Vector3 at, Vector3 dir, float dmg)
@@ -355,7 +370,7 @@ public class Fx : MonoBehaviour
         {
             float k = i / (float)n;
             Vector3 v = Cone(dir + Vector3.up * 0.25f, 0.22f) * Mathf.Lerp(1.4f, 6.4f, k);
-            Emit(I.drop, at + dir * (0.18f * k), v, Random.Range(0.012f, 0.036f), Random.Range(0.45f, 0.9f), Red(Random.Range(0.8f, 1.6f)));
+            Emit(I.drop, at + dir * (0.18f * k), v, Random.Range(0.007f, 0.020f), Random.Range(0.45f, 0.9f), Red(Random.Range(0.8f, 1.6f)));
             if (i % 5 == 0) Land(at, v, Random.Range(0.12f, 0.34f));
         }
         Emit(I.spray, at + dir * 0.12f, dir * 2.2f, 0.42f, 0.14f, Red(1.4f));
@@ -387,7 +402,7 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             Vector3 v = Cone(dir, 0.12f) * Random.Range(1.6f, 4.4f) * Mathf.Lerp(0.5f, 1, power);
-            Emit(I.drop, at, v, Random.Range(0.014f, 0.04f), 0.95f, Red(Random.Range(0.8f, 1.4f)));
+            Emit(I.drop, at, v, Random.Range(0.008f, 0.022f), 0.95f, Red(Random.Range(0.8f, 1.4f)));
             if (Random.value < 0.09f) Land(at, v, Random.Range(0.1f, 0.26f));
         }
         if (Random.value < power * 6 * dt) Emit(I.mist, at, dir * 0.8f, 0.2f, 0.3f, new Color(0.2f, 0.014f, 0.014f, 0.4f));
@@ -398,12 +413,12 @@ public class Fx : MonoBehaviour
         for (int i = 0; i < 38 * power; i++)
         {
             Vector3 v = Cone(dir * 0.7f + Vector3.up * 0.5f, 0.9f) * Random.Range(1.5f, 7.5f);
-            Emit(I.drop, at, v, Random.Range(0.016f, 0.056f), Random.Range(0.5f, 1.2f), Red(Random.Range(0.7f, 1.5f)));
+            Emit(I.drop, at, v, Random.Range(0.010f, 0.031f), Random.Range(0.5f, 1.2f), Red(Random.Range(0.7f, 1.5f)));
             if (i % 4 == 0) Land(at, v, Random.Range(0.16f, 0.5f));
         }
         for (int i = 0; i < 2 + kind; i++) Spurt(at, Cone(dir + Vector3.up * 0.8f, 0.8f), Random.Range(0.55f, 1) * power, Random.Range(0.2f, 0.34f));
-        for (int i = 0; i < 3; i++) Emit(I.spray, at + Random.insideUnitSphere * 0.08f, dir * 0.8f, Random.Range(0.4f, 0.7f) * power, Random.Range(0.1f, 0.17f), Red(1.4f));
-        for (int i = 0; i < 8; i++) Emit(I.mist, at, Random.insideUnitSphere * 1.1f + dir * 0.8f, Random.Range(0.4f, 0.95f) * power, Random.Range(0.4f, 0.9f), new Color(0.2f, 0.014f, 0.014f, 0.55f));
+        for (int i = 0; i < 2; i++) Emit(I.spray, at + Random.insideUnitSphere * 0.08f, dir * 0.8f, Random.Range(0.18f, 0.3f), Random.Range(0.08f, 0.13f), Red(1.3f));
+        for (int i = 0; i < 6; i++) Emit(I.mist, at, Random.insideUnitSphere * 1.3f + dir * 1.6f, Random.Range(0.14f, 0.32f), Random.Range(0.25f, 0.5f), new Color(0.17f, 0.012f, 0.012f, 0.34f));
         for (int i = 0; i < 3; i++) Wall(at, Cone(dir + Vector3.up * 0.15f, 0.55f), 4.5f, Random.Range(0.4f, 0.95f) * power);
         Splat(at, 0.7f * power);
         for (int i = 0; i < chunks; i++) Throw(at, Fling(dir, 2, 5.5f), Random.Range(0.6f, 1.15f), Random.Range(0, 3));
@@ -484,9 +499,27 @@ public class Fx : MonoBehaviour
         if (Random.value < 0.3f) Embers(at, 1);
     }
 
+    public static void Stream(Vector3 at, Vector3 dir, float reach, Vector3 carry)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            float v = Random.Range(13f, 17.5f), life = reach / v * Random.Range(0.8f, 1.1f);
+            Emit(I.fire, at + dir * Random.Range(0, 0.5f), Cone(dir, 0.075f) * v + carry, Random.Range(0.3f, 0.62f), Mathf.Max(0.08f, life), new Color(2.6f, Random.Range(0.8f, 1.2f), 0.24f, 0.8f));
+        }
+        Emit(I.fire, at + dir * 0.1f, dir * 6 + carry, 0.16f, 0.07f, new Color(1.4f, 1.6f, 3, 0.9f));
+        if (Random.value < 0.35f) Emit(I.smoke, at + dir * reach * Random.Range(0.5f, 0.95f), dir * 2 + Vector3.up * 1.4f, 0.8f, 1.3f, new Color(0.045f, 0.043f, 0.042f, 0.35f));
+        if (Random.value < 0.4f) Embers(at + dir * reach * Random.Range(0.4f, 1), 1);
+    }
+
     public static void Clang(Vector3 at, Vector3 n)
     {
         for (int i = 0; i < 9; i++) Emit(I.spark, at, Cone(n, 0.8f) * Random.Range(2, 6.5f), 0.013f, Random.Range(0.15f, 0.35f), new Color(4, 2.2f, 0.8f));
+    }
+
+    public static void Wisp(Vector3 at)
+    {
+        for (int i = 0; i < 5; i++) Emit(I.smoke, at + Random.insideUnitSphere * 0.25f, Random.insideUnitSphere * 0.5f + Vector3.up * 0.7f, Random.Range(0.5f, 1), Random.Range(0.6f, 1.3f), new Color(0.06f, 0.058f, 0.055f, 0.5f));
+        for (int i = 0; i < 4; i++) Emit(I.ember, at + Random.insideUnitSphere * 0.3f, Random.insideUnitSphere * 0.7f + Vector3.up, Random.Range(0.012f, 0.025f), Random.Range(0.6f, 1.4f), new Color(4, 1.3f, 0.25f));
     }
 
     static float casing;

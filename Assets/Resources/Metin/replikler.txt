@@ -1,0 +1,150 @@
+# kim|ne|Türkçe|English
+# Aynı satırdan birden fazla olabilir, oyun rastgele birini seçer.
+# Ses dosyası: Assets/Resources/Ses/Konusma/tr_wade_yes_a.ogg (ikinci satır b, üçüncü c; İngilizcesi en_wade_yes_a.ogg)
+# wade: eski dolandırıcı, hank: antrenör, eli: çiftçi genç, june: öğrenci
+
+wade|yes|Anlaştık dostum.|You got a deal, friend.
+wade|yes|Tabii, neden olmasın.|Sure, why not.
+wade|no|Bu işte ben yokum.|Count me out of that one.
+wade|no|Hayır. İçgüdüm hayır diyor.|No. My gut says no.
+wade|thanks|Sana bir borcum olsun. Ciddiyim bu sefer.|I owe you one. I mean it this time.
+wade|thanks|Sağ ol dostum.|Thanks, friend.
+wade|follow|Arkamdan gelin, çıkış bulmakta iyiyimdir.|Stay behind me. Finding exits is my talent.
+wade|follow|Bu taraftan, sessizce.|This way, nice and quiet.
+wade|wait|Durun bir saniye. Acele eden kaybeder.|Hold on a second. Rushing loses the game.
+wade|wait|Bekleyin, hoşuma gitmedi burası.|Wait. I don't like this place.
+wade|help|Biri bana el atsın, hemen!|Somebody give me a hand, now!
+wade|help|Yardım edin, parasını öderim!|Help me! I'll pay you!
+wade|joke|Bir keresinde bir adama kendi arabasını sattım. İki kere.|I once sold a man his own car. Twice.
+wade|joke|Bunların cüzdanı bile yok. Hiçbir işe yaramıyorlar.|They don't even carry wallets. Useless, all of them.
+wade|where|Peki, şimdi nereye?|All right, where to now?
+wade|meet|Adım Wade. Emlak işindeyim. Yani, sayılır.|Name's Wade. I'm in real estate. Sort of.
+wade|howru|İyi misin? Dürüst cevap ver, yalanı anlarım.|You all right? Be honest, I can smell a lie.
+wade|fine|Hiç bu kadar iyi olmamıştım. Bu bir yalandı.|Never been better. That was a lie.
+wade|hurt|Kanıyorum. Bu gömlek pahalıydı.|I'm bleeding. This was an expensive shirt.
+wade|item|Bakın burada ne buldum.|Well, look what I found.
+wade|door|Kapıyı ben açarım. Alışkınım.|I'll get the door. I've had practice.
+wade|zombie|Misafirimiz var!|We've got company!
+wade|welcome|Lafı olmaz.|Don't mention it.
+wade|agree|Peki, sen bilirsin.|Fine, your call.
+wade|coming|Geliyorum, kıpırdama!|I'm coming, don't move!
+wade|laugh|Fena değildi. Bunu çalarım.|Not bad. I'm stealing that.
+wade|dunno|Bana bakma, ben de uyduruyorum.|Don't look at me, I'm making this up too.
+wade|kanca|Zincirli herif! Kancaya dikkat!|The one with the chain! Watch the hook!
+wade|katran|Tükürüyor! Uzak durun!|It's a spitter! Keep your distance!
+wade|grizu|Şişmiş bu! Yaklaşmayın, patlar!|That one's swollen! Stay back, it'll blow!
+wade|ciglik|Susturun şu bağıranı!|Somebody shut that screamer up!
+wade|ciger|Öksüreni gördünüz mü? Toz bulutu yapıyor!|See the one coughing? It makes a dust cloud!
+wade|kazici|Büyük olan geliyor! Ben kaçmayı öneriyorum!|The big one's coming! I vote we run!
+
+hank|yes|Aynen öyle takım!|That's it, team!
+hank|yes|Tamamdır, sahadayız.|All right, we're on the field.
+hank|no|Hayır. Bu maç planında yok.|No. That's not in the game plan.
+hank|no|Olmaz evlat.|No way, kid.
+hank|thanks|İyi pastı, sağ ol.|Good pass. Thanks.
+hank|thanks|Eyvallah, işte takım budur.|Thank you. That's what a team does.
+hank|follow|Arkama dizilin! Yolu ben açıyorum!|Line up behind me! I'm clearing the way!
+hank|follow|Hadi hadi hadi, durmak yok!|Move, move, move! No stopping!
+hank|wait|Mola! Herkes olduğu yerde.|Time out! Everybody hold.
+hank|wait|Bekleyin, önce sahayı okuyalım.|Wait. Let's read the field first.
+hank|help|Takım! Buraya yardım!|Team! Help over here!
+hank|help|Üstüme çöktüler, gelin!|They're piling on me, get over here!
+hank|joke|Takımımdan daha iyi koşuyorlar, utanç verici.|They run better than my team. It's embarrassing.
+hank|joke|Bu herifler savunmayı hiç bilmiyor.|These guys have no defense at all.
+hank|where|Sıradaki oyun ne, nereye gidiyoruz?|What's the next play? Where are we going?
+hank|meet|Ben Hank. Üniversitenin futbol takımını çalıştırıyorum. Çalıştırıyordum.|I'm Hank. I coach the college football team. Coached.
+hank|howru|İyi misin evlat? Devam edebilecek misin?|You okay, kid? Can you keep playing?
+hank|fine|Taş gibiyim!|Solid as a rock!
+hank|hurt|Dizim gitti ama oyundayım.|My knee's gone, but I'm still in the game.
+hank|item|Burada malzeme var, alın!|Supplies here, grab them!
+hank|door|Kapı! Hazır olun, açıyoruz.|Door! Get ready, we're opening it.
+hank|zombie|Geliyorlar! Yerinizi alın!|Here they come! Take positions!
+hank|welcome|Takım bunun için var.|That's what a team is for.
+hank|agree|Anlaşıldı!|Got it!
+hank|coming|Dayan, geliyorum!|Hang on, I'm coming!
+hank|laugh|Ha! Bunu soyunma odasında anlatacağım.|Ha! I'm telling that one in the locker room.
+hank|dunno|Bunun için taktiğim yok evlat.|I've got no play for this one, kid.
+hank|kanca|Kancalı! Kimse açıkta durmasın!|Hook! Nobody stand in the open!
+hank|katran|Katran atıyor, dağılın!|It's throwing tar, spread out!
+hank|grizu|Buna omuz atmayın! Uzaktan vurun!|Don't tackle that one! Shoot it from range!
+hank|ciglik|Çığlık atan var, önce onu indirin!|Screamer! Take it down first!
+hank|ciger|Nefesinizi tutun, toz geliyor!|Hold your breath, dust coming!
+hank|kazici|Aman tanrım, bu tam bir savunma hattı! Koşun!|Good lord, that's a whole defensive line! Run!
+
+eli|yes|Olur, yaparız.|Sure, we can do that.
+eli|yes|Tamam, ben hazırım.|Okay, I'm ready.
+eli|no|Yok, içime sinmedi.|No, that doesn't sit right with me.
+eli|no|Hayır, bunu yapmayalım.|No, let's not do that.
+eli|thanks|Teşekkür ederim, gerçekten.|Thank you, really.
+eli|thanks|Sağ olun, iyi insanlarsınız.|Thanks. You're good people.
+eli|follow|Bu yolu biliyorum, gelin.|I know this road, come on.
+eli|follow|Bu taraftan, çabuk!|This way, quick!
+eli|wait|Durun, bir ses duydum.|Stop, I heard something.
+eli|wait|Biraz bekleyelim mi?|Can we wait a little?
+eli|help|Yardım edin, n'olur!|Help me, please!
+eli|help|Buradayım! Biri gelsin!|I'm here! Somebody come!
+eli|joke|Bizim inek bunlardan daha akıllı. Adı Daisy.|Our cow is smarter than these things. Her name's Daisy.
+eli|joke|Ahırdaki koku bundan iyiydi, yemin ederim.|The barn smelled better than this, I swear.
+eli|where|Hangi yoldan gidiyoruz?|Which way are we going?
+eli|meet|Ben Eli, ahırda çalışıyorum. Babamı arıyorum, B vardiyasındaydı.|I'm Eli, I work in a barn. I'm looking for my dad. He was on Shift B.
+eli|howru|İyi misin? Çok solgun görünüyorsun.|Are you okay? You look really pale.
+eli|fine|İyiyim. Sadece çok yorucu bir gün.|I'm fine. It's just been a long day.
+eli|hurt|Çok acıyor ama yürürüm.|It hurts a lot, but I can walk.
+eli|item|Burada işe yarar bir şey var.|There's something useful here.
+eli|door|Bir kapı var. Açalım mı?|There's a door. Should we open it?
+eli|zombie|Orada, orada! Geliyor!|There, there! It's coming!
+eli|welcome|Ne demek, her zaman.|Of course, anytime.
+eli|agree|Tamam, sana güveniyorum.|Okay, I trust you.
+eli|coming|Geliyorum, sakın bırakma!|I'm coming, don't let go!
+eli|laugh|Bu komikti. Gülmeyi unutmuşum.|That was funny. I forgot how to laugh.
+eli|dunno|Bilmiyorum. Keşke babam burada olsaydı.|I don't know. I wish my dad was here.
+eli|kanca|Zinciri olan geliyor, saklanın!|The one with the chain is coming, hide!
+eli|katran|Ağzından katran akıyor, yaklaşmayın!|There's tar coming out of its mouth, stay away!
+eli|grizu|Madendeki gaz gibi kokuyor! Uzaklaşın!|It smells like mine gas! Get away from it!
+eli|ciglik|Bağırırsa hepsi gelir!|If it screams, they'll all come!
+eli|ciger|Babam da böyle öksürürdü. Tozdan uzak durun!|My dad used to cough like that. Stay out of the dust!
+eli|kazici|O şey boğadan büyük! Kaçın!|That thing's bigger than a bull! Run!
+
+june|yes|Aynen! Yani evet!|Totally! I mean, yes!
+june|yes|Tamam, bunu filmde de böyle yapmışlardı.|Okay, that's how they did it in the movie.
+june|no|Yok artık, orası ölüm sahnesi!|No way, that's a death scene!
+june|no|Hayır, bunu yapan hep ilk ölüyor.|No, whoever does that always dies first.
+june|thanks|Ay çok teşekkürler!|Oh my god, thank you!
+june|thanks|Sen kesin finale kalırsın.|You're definitely making it to the ending.
+june|follow|Beni takip edin! Sanırım!|Follow me! I think!
+june|follow|Bu taraf, içimden bir ses öyle diyor.|This way, I've got a feeling about it.
+june|wait|Durun! Müzik kesildi, bu hiç iyi değil.|Stop! The music went quiet, that's never good.
+june|wait|Bir dakika, saçım takıldı.|One second, my hair's caught.
+june|help|İmdat! Ben başroldüm!|Help! I'm supposed to be the main character!
+june|help|Biri yardım etsin, çabuk!|Somebody help me, quick!
+june|joke|Bunların hepsi oyuncuysa makyajları harika.|If these are all actors, the makeup is amazing.
+june|joke|Final ödevim yarındı. Yani güzel yanı da var.|My final paper was due tomorrow. So there's a bright side.
+june|where|Plan ne? Bir planımız var, değil mi?|What's the plan? We have a plan, right?
+june|meet|Selam, ben June! Yüz on iki zombi filmi izledim, benimle güvendesin.|Hi, I'm June! I've seen a hundred and twelve zombie movies, you're safe with me.
+june|howru|Isırıldın mı? Doğru söyle, filmlerde hep saklıyorlar!|Were you bitten? Tell the truth, in movies they always hide it!
+june|fine|Harikayım! Ellerim niye titriyor bilmiyorum.|I'm great! No idea why my hands are shaking.
+june|hurt|Bu benim kanım mı? Bu benim kanım!|Is this my blood? This is my blood!
+june|item|Aa, ganimet!|Ooh, loot!
+june|door|Kapının arkasında kesin bir şey var.|There's definitely something behind that door.
+june|zombie|Zombi! Gerçek zombi!|Zombie! An actual zombie!
+june|welcome|Rica ederim canım.|You're welcome, hon.
+june|agree|Tamam, yönetmen sensin.|Okay, you're the director.
+june|coming|Geliyorum! Işığa doğru gitme!|Coming! Don't go toward the light!
+june|laugh|Ay çok komiksin, ölme sakın.|You're so funny, please don't die.
+june|dunno|Hiçbir fikrim yok ama özgüvenim tam.|I have no idea, but I'm very confident.
+june|kanca|Kancası var! Bu filmde kanca da mı var?|It has a hook! This movie has hooks too?
+june|katran|Iyy, yüzüme tükürmesin!|Ew, don't let it spit on my face!
+june|grizu|Bu kesin patlayan türden!|That's definitely the exploding kind!
+june|ciglik|Bağırtmayın onu, devam filmi gelir!|Don't let it scream or we'll get a sequel!
+june|ciger|Tozlu olan geliyor, alerjim var benim!|The dusty one's coming, I have allergies!
+june|kazici|Bu bölüm sonu canavarı! Koşun!|That's the boss! Run!
+
+# Biri olmayan bir şeye ateş edince
+wade|ghost|Dostum, orada kimse yok. Mermiyi boşa harcıyorsun.|Friend, there's nobody there. You're wasting bullets.
+wade|ghost|Neye ateş ediyorsun? Ciddi soruyorum.|What are you shooting at? Serious question.
+hank|ghost|Hey! Kendine gel! Saha boş!|Hey! Snap out of it! The field's empty!
+hank|ghost|Dur! Orada kimse yok evlat!|Stop! There's nobody there, kid!
+eli|ghost|Orada bir şey yok. Dumandan oluyor, babam anlatmıştı.|There's nothing there. It's the smoke, my dad told me about it.
+eli|ghost|Ne görüyorsun? Ben bir şey görmüyorum.|What do you see? I don't see anything.
+june|ghost|Tamam, bu filmin psikolojik kısmı başladı.|Okay, we've reached the psychological part of the movie.
+june|ghost|Şey... orada kimse yok. Beni korkutuyorsun.|Um... nobody's there. You're scaring me.

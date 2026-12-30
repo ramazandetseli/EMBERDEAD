@@ -4,7 +4,7 @@ public class Ambience : MonoBehaviour
 {
     AudioSource wind, rain, roof, inside, drips;
     readonly AudioSource[] lamps = new AudioSource[3];
-    float gust = 6, creak = 9, dogs = 25, shutter = 14, breath, heart, moan = 12, wolf = 40, owl = 18;
+    float gust = 6, creak = 9, dogs = 25, shutter = 14, breath, heart, moan = 12, guns = 30, wolf = 40, owl = 18;
     bool inhale = true;
 
     void Start()
@@ -35,6 +35,14 @@ public class Ambience : MonoBehaviour
         Lamps();
         if (Score.Hush > 0.35f) { Body(dt); return; }
         if ((gust -= dt) < 0) { gust = Random.Range(18f, 45f); Sfx.Play("amb_gust", Around(10, 25), 0.6f * (1 - 0.6f * k), 60); }
+        if ((guns -= dt) < 0)
+        {
+            guns = Random.Range(40f, 95f);
+            Vector3 far = Around(140, 200);
+            int n = Random.Range(2, 7);
+            for (int i = 0; i < n; i++) Sfx.Play("rifle_far", far, 0.55f * (1 - 0.7f * k), 700, Random.Range(0.92f, 1), 1, i * Random.Range(0.14f, 0.5f));
+            if (Random.value < 0.4f) Sfx.Play("zs_die", far, 0.5f, 500, 0.8f, 1, 2.6f);
+        }
         if ((creak -= dt) < 0) { creak = Random.Range(20f, 60f); Sfx.Play("amb_creak", Around(6, 20), 0.55f, 35); }
         if ((shutter -= dt) < 0) { shutter = Random.Range(35f, 90f); Sfx.Play(Random.value < 0.5f ? "amb_shutter" : "amb_canvas", Around(12, 26), 0.5f, 45); }
         if ((dogs -= dt) < 0) { dogs = Random.Range(50f, 110f); Sfx.Play("amb_dogs", Around(45, 70), 0.9f, 140); }
@@ -43,7 +51,7 @@ public class Ambience : MonoBehaviour
         if (Game.State != GameState.Playing) return;
         if ((moan -= dt) < 0)
         {
-            moan = Random.Range(22f, 60f);
+            moan = Random.Range(12f, 34f);
             if (!Director.Danger) Sfx.Play(Random.value < 0.5f ? "z_roam" : "z_search", Around(35, 60), 0.9f, 110, Random.Range(0.78f, 0.95f));
         }
         Body(dt);

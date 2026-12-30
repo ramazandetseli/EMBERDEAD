@@ -39,7 +39,7 @@ public static class Bark
         Survivor who = null;
         int n = 0;
         foreach (var s in Survivor.All)
-            if (!s.isPlayer && s.life == Life.Up && Bank.Set("vo" + s.id + "_" + what) != null && Random.Range(0, ++n) == 0) who = s;
+            if (!s.isPlayer && !Net.Human(s.id) && s.life == Life.Up && Bank.Set("vo" + s.id + "_" + what) != null && Random.Range(0, ++n) == 0) who = s;
         if (who != null) queue.Add(new Later { at = Time.time + delay, what = what, who = who });
     }
 
@@ -48,6 +48,7 @@ public static class Bark
         if (s == null || !s.Alive || Random.value > chance) return;
         float t = Time.time;
         bool urgent = what == "medic";
+        if (!urgent && Talk.Busy) return;
         if (t < any || (!urgent && t < mouth[s.id]) || (last.TryGetValue(what, out var l) && t < l)) return;
         string set = "vo" + s.id + "_" + what;
         if (Bank.Set(set) == null) return;

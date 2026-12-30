@@ -15,7 +15,7 @@ public class Rig
     public float hip;
     public float scale;
     public bool whole;
-    public float puff = 1;
+    public float puff = 1, bulk = 1;
     readonly int[] cut = new int[N];
 
     public Rig(Transform root)
@@ -126,11 +126,23 @@ public class Rig
 
     public void Apply()
     {
-        if (puff != 1 && bones[1] != null) bones[1].localScale = Vector3.one * puff;
+        if (puff * bulk != 1 && bones[1] != null)
+        {
+            bones[1].localScale = Vector3.one * (puff * bulk);
+            if (bulk != 1) Fill();
+        }
         var r = root.rotation;
         for (int i = 0; i < N; i++)
             if (bones[i] != null)
                 bones[i].SetPositionAndRotation(root.TransformPoint(pos[cut[i] >= 0 && !whole ? cut[i] : i]), r * (acc[i] * bindRot[i]));
+    }
+
+    void Fill()
+    {
+        float legs = 1 + (bulk - 1) * 0.8f;
+        if (whole || cut[(int)B.head] < 0) bones[(int)B.head].localScale = Vector3.one * (1 / Mathf.Lerp(1, bulk, 0.75f));
+        if (whole || cut[(int)B.thigh_l] < 0) bones[(int)B.thigh_l].localScale = Vector3.one * legs;
+        if (whole || cut[(int)B.thigh_r] < 0) bones[(int)B.thigh_r].localScale = Vector3.one * legs;
     }
 
     public float phase;

@@ -11,11 +11,13 @@ public class Game : MonoBehaviour
     public static GameState State;
     public static MapInfo Map;
     public static Survivor Player;
+    static bool armed;
     public static bool LeftSafeRoom, ElevatorCalled, Boarding;
     public static float ElevatorTime, Clock;
     public static readonly int[] Kills = new int[4];
     public static int Chosen;
     public static float Torch = 0.5f, Bob = 0.5f, Fov = 55;
+    public static bool Overlay;
     const float ElevatorWait = 90;
     Director director;
     NavMeshData nav;
@@ -29,6 +31,7 @@ public class Game : MonoBehaviour
         I = this;
         State = GameState.Menu;
         LeftSafeRoom = ElevatorCalled = Boarding = false;
+        armed = false;
         ElevatorTime = ElevatorWait;
         Clock = 0;
         Player = null;
@@ -46,12 +49,23 @@ public class Game : MonoBehaviour
         Physics.IgnoreLayerCollision(Layers.Survivor, Layers.Item);
         gameObject.AddComponent<Sfx>();
         for (int i = 0; i < 4; i++) Sfx.Levels[i] = PlayerPrefs.GetFloat("bus" + i, i == 3 ? 0.8f : 1);
-        GameInput.shoveOnRight = PlayerPrefs.GetInt("shoveRight", 0) == 1;
+        Keys.Load();
+        Overlay = false;
+        Net.Boot();
         gameObject.AddComponent<Fx>();
         Rack("balta", 17.43f, 0.515f, 4.75f, 0);
         Rack("pala", -18, 1.185f, 37.6f, 12);
         Rack("katana", 9.8f, 0.815f, 56.8f, 38);
         Rack("balta", 70, 5.765f, 221, -30);
+        Mall.Build(Map);
+        if (!Mall.On)
+        {
+            Rack("civi", -18, 1.21f, 38.6f, 70, true);
+            Rack("arbalet", -9.2f, 0.86f, 55.2f, 25, true);
+        }
+        Rack("tufek", 11, 0.86f, 103, 40, true);
+        Rack("alev", 10.6f, 0.86f, 104, -20, true);
+        Rack("matkap", 70.6f, 5.85f, 222.2f, 15, true);
         gameObject.AddComponent<Instancer>().Build(Map);
         gameObject.AddComponent<LightRig>().Build(Map);
         director = gameObject.AddComponent<Director>();
@@ -60,11 +74,15 @@ public class Game : MonoBehaviour
         gameObject.AddComponent<Mood>();
         gameObject.AddComponent<Score>();
         gameObject.AddComponent<Walls>();
+        gameObject.AddComponent<Vision>();
+        Lang.Load();
         Bark.Reset();
+        Talk.Reset();
         gameObject.AddComponent<Hud>();
         liftHome = Map.lift.position;
         Map.lift.position = liftHome + Vector3.up * 13.5f;
         BuildNav();
+        gameObject.AddComponent<Radar>();
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -99,13 +117,16 @@ public class Game : MonoBehaviour
         new Gun(g.transform);
     }
 
-    static void Rack(string kind, float x, float y, float z, float yaw)
+    public static void Rack(string kind, float x, float y, float z, float yaw, bool gun = false)
     {
         if (!Bank.Has(kind)) return;
-        var g = Bank.Make(kind, null);
+        var g = gun ? new GameObject(kind) : Bank.Make(kind, null);
+        if (gun) new Gun(Bank.Make(kind, g.transform).transform);
         g.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0, yaw, 90));
         Layers.Set(g, Layers.Item);
-        g.AddComponent<Pickup>().kind = kind;
+        var p = g.AddComponent<Pickup>();
+        p.kind = kind;
+        p.single = gun;
     }
 
     static void Need<T>(GameObject g) where T : Component
@@ -118,7 +139,7 @@ public class Game : MonoBehaviour
     void BuildNav()
     {
         var sources = new List<NavMeshBuildSource>();
-        var area = new Bounds(new Vector3(35, 20, 105), new Vector3(170, 90, 320));
+        var area = Mall.On ? new Bounds(new Vector3(35, 20, 52), new Vector3(170, 90, 430)) : new Bounds(new Vector3(35, 20, 105), new Vector3(170, 90, 320));
         NavMeshBuilder.CollectSources(area, Layers.WorldMask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
         sources.RemoveAll(s => s.component != null && (s.component.transform.IsChildOf(Map.lift) || s.component.GetComponentInParent<SafeDoor>() != null));
         var set = NavMesh.GetSettingsByIndex(0);
@@ -134,46 +155,68 @@ public class Game : MonoBehaviour
     public static void Begin()
     {
         PlayerPrefs.SetInt("survivor", Chosen);
+        bool bots = Net.On ? Net.Bots : PlayerPrefs.GetInt("bots", 1) == 1;
         for (int i = 0; i < 4; i++)
         {
-            var s = Survivor.Spawn(i, Map.start[i], -90, i == Chosen);
+            bool me = Net.Mine(i), human = Net.Human(i) && !me;
+            if (!me && !human && !bots) continue;
+            var s = Survivor.Spawn(i, Map.start[i], -90, me, human || Net.Guest && !me);
             if (i == Chosen) Player = s;
         }
         State = GameState.Playing;
-        I.director.Populate();
+        if (!Net.Guest) I.director.Populate();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        Director.Say("Silahını al, kapıyı aç.");
+        Director.Say(Mall.On ? "Alışveriş merkezinden çık. Otopark üst katın arkasında." : "Silahını al, kapıyı aç.");
+        Talk.Scene("baslangic");
+        if (Mall.On) Talk.Scene("avm");
     }
 
     public static void LeaveSafeRoom()
     {
         if (LeftSafeRoom) return;
         LeftSafeRoom = true;
+        if (Mall.On) return;
+        Armed();
+    }
+
+    public static void Armed()
+    {
+        if (armed) return;
+        armed = true;
         foreach (var s in Survivor.All)
         {
-            if (s.isPlayer || s.primary != null) continue;
+            if (s.isPlayer || s.remote || Net.Human(s.id) || s.primary != null) continue;
             s.primary = new Weapon(s.id % 2 == 0 ? WeaponDef.Rifle : WeaponDef.Shotgun);
             s.usePistol = false;
             s.Equip();
         }
         Director.Say("Madendeki asansöre ulaş.");
         Score.Cue("cue_out", 0.8f);
-        Bark.Any("go", 1, 0.8f);
+        Talk.Scene("cikis");
     }
 
     public static void CallElevator()
     {
         ElevatorCalled = true;
         Director.Say("Asansör gelene kadar dayan.");
-        Bark.Any("backup", 1, 1.5f);
+        Talk.Scene("asansor");
         Director.Finale();
         I.motor = Sfx.Loop("loop_elevator", Map.lift.position, 0.9f, 55, Bus.Effect);
     }
 
     public static void Pause(bool on)
     {
+        if (Net.On)
+        {
+            Overlay = on;
+            Talk.Close();
+            Cursor.lockState = on ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = on;
+            return;
+        }
         State = on ? GameState.Paused : GameState.Playing;
+        Talk.Close();
         Time.timeScale = on ? 0 : 1;
         AudioListener.pause = on;
         Cursor.lockState = on ? CursorLockMode.None : CursorLockMode.Locked;
@@ -183,16 +226,21 @@ public class Game : MonoBehaviour
     public static void CheckLost()
     {
         bool up = false;
-        foreach (var s in Survivor.All) if (s.life == Life.Up) up = true;
+        foreach (var s in Survivor.All) if (s.life == Life.Up || s.Alone) up = true;
         if (up && Player.Alive) return;
         if (up) return;
         End(GameState.Lost, "lose");
     }
 
-    static void End(GameState s, string sound)
+    public static void Finish(GameState s) => End(s, s == GameState.Won ? "win" : "lose", true);
+
+    static void End(GameState s, string sound, bool told = false)
     {
+        if (Net.Guest && !told) return;
         if (State == GameState.Won || State == GameState.Lost) return;
         State = s;
+        Overlay = false;
+        Net.End(s);
         Sfx.Music(null);
         Sfx.Cue(sound, 0.9f);
         Cursor.lockState = CursorLockMode.None;
@@ -201,6 +249,7 @@ public class Game : MonoBehaviour
 
     public static void Restart()
     {
+        Net.Restart();
         Time.timeScale = 1;
         AudioListener.pause = false;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex < 0 ? 0 : SceneManager.GetActiveScene().buildIndex);
@@ -208,12 +257,13 @@ public class Game : MonoBehaviour
 
     void Update()
     {
-        if (GameInput.Escape && (State == GameState.Playing || State == GameState.Paused)) Pause(State == GameState.Playing);
+        Keys.Listen();
+        if (GameInput.Escape && (State == GameState.Playing || State == GameState.Paused)) Pause(State == GameState.Playing && !Overlay);
         if (State == GameState.Won) { Map.lift.position += Vector3.up * Time.deltaTime * 1.5f; return; }
         if (State != GameState.Playing) return;
         Clock += Time.deltaTime;
         bool allDown = Survivor.All.Count > 0;
-        foreach (var s in Survivor.All) if (s.life == Life.Up) allDown = false;
+        foreach (var s in Survivor.All) if (s.life == Life.Up || s.Alone) allDown = false;
         if (allDown) End(GameState.Lost, "lose");
         if (!ElevatorCalled) return;
         ElevatorTime -= Time.deltaTime;
@@ -225,7 +275,7 @@ public class Game : MonoBehaviour
         {
             Boarding = true;
             Director.Say("Kafese gir!");
-            Bark.Any("go", 1, 0.6f);
+            Talk.Scene("binis");
             Sfx.Play("door_open", Map.lift.position, 1, 60, 0.85f, 3);
             Sfx.LoopLevel(motor, 0.3f);
         }

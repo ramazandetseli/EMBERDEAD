@@ -36,7 +36,7 @@ public class SafeDoor : Usable
         open = !open;
         Sfx.Play(open ? "door_open" : "door_close", Point, 0.95f, 45, 1, 2);
         Director.Noise(Point, 12, s);
-        if (open) Game.LeaveSafeRoom();
+        if (open) { Game.LeaveSafeRoom(); Game.Armed(); }
     }
 
     void Update()

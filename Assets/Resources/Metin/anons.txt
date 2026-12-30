@@ -1,0 +1,6 @@
+# Türkçe|English
+# AVM hoparlöründen duyulan anonslar. Ses: Assets/Resources/Ses/Ortam/tr_anons_a.ogg (satır sırasına göre a, b, c...)
+Değerli müşterilerimiz, alışveriş merkezimiz on dakika içinde kapanacaktır. Lütfen çıkışlara yöneliniz.|Attention shoppers. The mall will be closing in ten minutes. Please make your way to the exits.
+Kayıp çocuk anonsu. Küçük Tommy, annen seni danışmada bekliyor. Annen... hâlâ bekliyor.|Lost child announcement. Little Tommy, your mother is waiting at the front desk. Your mother... is still waiting.
+Harlow Kömür iyi günler diler. Dumandan korkmayın. Duman güvenlidir.|Harlow Coal wishes you a pleasant day. Do not fear the smoke. The smoke is safe.
+Güvenlik görevlisi lütfen yemek katına. Güvenlik. Lütfen. Lütfen gelin.|Security to the food court, please. Security. Please. Please come.

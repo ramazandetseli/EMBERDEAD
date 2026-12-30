@@ -1,0 +1,179 @@
+# Türkçe|English
+Başla|Start
+Ayarlar|Settings
+Tuşlar|Controls
+Çık|Quit
+Devam|Resume
+Baştan başla|Restart
+Yeniden|Play again
+Dil|Language
+Fare hassasiyeti|Mouse sensitivity
+Görüş açısı|Field of view
+Kamera sallantısı|Camera bob
+Fener ışığı|Flashlight brightness
+Ses|Volume
+Efektler|Effects
+Zombiler|Zombies
+Ortam|Ambience
+Müzik|Music
+eski dolandırıcı|former con man
+antrenör|coach
+çiftçi|farmhand
+öğrenci|student
+yerde|down
+asansör|elevator
+Öldün. Diğerleri hâlâ savaşıyor.|You died. The others are still fighting.
+{0} seni kaldırıyor|{0} is helping you up
+Yerdesin. Ateş etmeye devam et.|You're down. Keep shooting.
+{0} (basılı tut)|{0} (hold)
+yaranı sar (basılı tut)|heal (hold)
+Dördü de çıktı.|All four made it out.
+{0} kişi çıkabildi.|{0} made it out.
+Kimse çıkamadı.|Nobody made it out.
+Harlow Creek, {0} dakika {1} saniye|Harlow Creek, {0} min {1} sec
+{0} enfekte|{0} infected
+Silahını al, kapıyı aç.|Grab your weapon, open the door.
+Madendeki asansöre ulaş.|Reach the elevator at the mine.
+Asansör gelene kadar dayan.|Hold out until the elevator arrives.
+Kafese gir!|Get in the cage!
+Kancaya takıldın! Kancacıyı vur ya da yanına gelince it ({0})|You're hooked! Shoot the Hookman or shove it when it's close ({0})
+{0} kancaya takıldı! Kancacıyı vur|{0} is hooked! Shoot the Hookman
+Katran gözlerini kapattı! Sürü kokuna geliyor|Tar in your eyes! The horde smells you
+Jeneratörü çalıştır, asansörü çağır|Start the generator, call the elevator
+Kapıyı aç|Open the door
+Kapıyı kapat|Close the door
+Yangın baltasını al|Take the fire axe
+Katanayı al|Take the katana
+Palayı al|Take the machete
+Pompalıyı al|Take the shotgun
+Tüfeği al|Take the rifle
+Mermi doldur|Refill ammo
+İlk yardım çantasını al|Take the first aid kit
+Dinamiti al|Take the dynamite
+BIÇAK|KNIFE
+PALA|MACHETE
+KATANA|KATANA
+YANGIN BALTASI|FIRE AXE
+Dolduruyorum!|Reloading!
+Dikkat et!|Look out!
+Eğil!|Get down!
+Koru beni!|Cover me!
+Arkamı kolla!|Watch my back!
+Yardım edin!|Medic!
+Hadi, hadi, hadi!|Go, go, go!
+Patlayacak, çekilin!|Fire in the hole!
+Bunu hallettim.|Got him.
+Yardım çağırın!|Call for backup!
+Yanıma gelin!|On me!
+Fena yaralandım!|I'm hurt bad!
+Yabancı|Stranger
+Evet|Yes
+Hayır|No
+Teşekkürler|Thanks
+Beni takip edin|Follow me
+Bekleyin|Wait
+Yardım|Help
+Şaka yap|Tell a joke
+Tanış|Introduce yourself
+İyi misin?|You okay?
+Şimdi nereye?|Where to?
+Burada eşya var|Item here
+Kapı|Door
+Zombi!|Zombie!
+Kancacı!|Hookman!
+Katrancı!|Tar Spitter!
+Grizu!|Firedamp!
+Çığlık!|Screamer!
+Kömür Ciğer!|Black Lung!
+Kazıcı!|Digger!
+Mini harita|Minimap
+açık|on
+kapalı|off
+İleri|Forward
+Geri|Back
+Sola|Left
+Sağa|Right
+Koş|Run
+Eğil|Crouch
+Sessiz yürü|Walk quietly
+Zıpla|Jump
+Ateş et|Fire
+Nişan al|Aim
+Kesici: savur|Blade: swing
+Kesici: ağır vuruş|Blade: heavy attack
+Zombiyi it|Shove zombies
+Doldur|Reload
+Al, aç, kaldır|Take, open, revive
+Yaranı sar|Heal
+Uzun silah|Long gun
+Tabanca|Pistol
+Dinamit at|Throw dynamite
+Kesici silah|Blade
+Silah değiştir|Switch weapon
+Susturucu|Suppressor
+Fener|Flashlight
+Konuşma çarkı|Talk wheel
+tuşa bas...|press a key...
+yok|none
+basılı tut|hold
+bas, aç kapa|toggle
+Varsayılana dön|Reset to defaults
+Esc: vazgeç     Backspace: tuşu kaldır|Esc: cancel     Backspace: unbind
+Tekerlek|Wheel
+Sol tık|Left click
+Sağ tık|Right click
+Orta tık|Middle click
+Fare 4|Mouse 4
+Fare 5|Mouse 5
+Boşluk|Space
+Sağ Shift|Right Shift
+Sağ Ctrl|Right Ctrl
+Yukarı ok|Up arrow
+Aşağı ok|Down arrow
+Sol ok|Left arrow
+Sağ ok|Right arrow
+Arbaleti al|Take the crossbow
+Av tüfeğini al|Take the hunting rifle
+Çivi tabancasını al|Take the nail gun
+Alev püskürtücüyü al|Take the flamethrower
+Kaya matkabını al|Take the rock drill
+Oku al|Take the bolt
+ARBALET|CROSSBOW
+AV TÜFEĞİ|HUNTING RIFLE
+ÇİVİ TABANCASI|NAIL GUN
+ALEV PÜSKÜRTÜCÜ|FLAMETHROWER
+KAYA MATKABI|ROCK DRILL
+Alışveriş merkezinden çık. Otopark üst katın arkasında.|Get out of the mall. The garage is behind the upper floor.
+Tek başına oyna|Play solo
+Arkadaşlarla oyna|Play with friends
+Bot arkadaşlar: açık|Bot teammates: on
+Bot arkadaşlar: kapalı|Bot teammates: off
+Oyunu başlat|Start game
+Boş yerler: bot|Empty seats: bots
+Boş yerler: boş kalsın|Empty seats: stay empty
+Arkadaşların bu adreslerden birini yazsın:|Your friends should type one of these addresses:
+Odayı kapat|Close room
+Odadasın|You're in the room
+Oda sahibi başlatınca oyun açılacak. Karakterini seç.|The game starts when the host is ready. Pick your character.
+Odadan çık|Leave room
+Adın|Your name
+Oda kur|Host a room
+Adres|Address
+Katıl|Join
+Aynı ağdaki odalar|Rooms on this network
+aranıyor...|searching...
+Uzaktaysanız hepiniz ücretsiz Radmin VPN ya da Hamachi kurup aynı ağa girin, sonra oda sahibinin oradaki adresini yazın.|If you're far apart, all install the free Radmin VPN or Hamachi and join the same network, then type the host's address there.
+Oda sahibi yeniden başlatabilir|The host can restart
+boş|empty
+bot|bot
+Bağlanıyor...|Connecting...
+Odaya giriliyor...|Entering the room...
+Bağlanılamadı|Could not connect
+Bağlantı koptu|Connection lost
+Önce adres yaz|Type an address first
+Oyun sürümleri farklı|Game versions differ
+Oyun başlamış, bitmesini bekle|The game has started, wait for it to end
+Oda dolu|The room is full
+{0} oyundan çıktı|{0} left the game
+Sıkıştım, beni yola çıkar|I'm stuck, put me back on the path
+Yerdesin. Dayan, kalkıyorsun.|You're down. Hold on, you're getting up.
